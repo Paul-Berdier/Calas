@@ -14,7 +14,7 @@ export const onRequest=defineMiddleware(async(context,next)=>{
     destination.search=context.url.search;
     return Response.redirect(destination,308);
   }
-  const privateRoute=path.startsWith('/admin')||path.startsWith('/api/')||path.startsWith('/media/')||path.startsWith('/r/')||path==='/mcp'||path.startsWith('/mcp/')||path.startsWith('/oauth/')||path.startsWith('/.well-known/oauth-');
+  const privateRoute=path.startsWith('/admin')||path.startsWith('/participer')||path.startsWith('/api/')||path.startsWith('/media/')||path.startsWith('/r/')||path==='/mcp'||path.startsWith('/mcp/')||path.startsWith('/oauth/')||path.startsWith('/.well-known/oauth-');
   try{
     context.locals.cmsPreview=await isPreview(context);
     response=await next();

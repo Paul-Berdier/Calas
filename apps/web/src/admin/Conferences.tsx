@@ -1,0 +1,167 @@
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, Copy, ExternalLink, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { stressConferencePreset, type ConferenceCommand, type ConferenceDetail, type ConferenceInput, type ConferenceList, type ConferenceQuestion, type ConferenceSession, type ConferenceTemplate } from '../lib/conferences';
+import { request } from './api';
+import { Badge, Button, ConfirmDialog, EmptyState, Field, Loading, Modal, SectionHeading } from './ui';
+import { ConferenceQr, ConferenceResults, useConferenceDetail } from './ConferencePresentation';
+import './conferences.css';
+
+const base = '/api/admin/conferences/';
+const limit = 12;
+const statusLabels: Record<ConferenceSession['status'], string> = { waiting: 'En attente', open: 'Vote ouvert', closed: 'Vote fermé', ended: 'Terminée' };
+const date = (value: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+const newOption = () => ({ id: crypto.randomUUID(), label: '' });
+const newQuestion = (): ConferenceQuestion => ({ id: crypto.randomUUID(), title: '', type: 'single', options: [newOption(), newOption()] });
+const blank = (): ConferenceInput => ({ title: '', description: '', questions: [newQuestion()] });
+const duplicate = (value: ConferenceInput): ConferenceInput => ({ title: `${value.title} — copie`.slice(0, 180), description: value.description, questions: value.questions.map(question => ({ ...question, id: crypto.randomUUID(), options: question.options.map(option => ({ ...option, id: crypto.randomUUID() })) })) });
+
+function usePage<T>(path: string, revision: number) {
+  const [data, setData] = useState<ConferenceList<T> | null>(null), [error, setError] = useState(''), [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const controller = new AbortController(); setData(null); setError(''); setLoading(true);
+    const timer = setTimeout(() => {
+      void request<ConferenceList<T>>(path, { signal: controller.signal }).then(value => { if (!controller.signal.aborted) setData(value); }).catch(cause => { if (!controller.signal.aborted) setError((cause as Error).message); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    }, 150);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [path, revision]);
+  return { data, error, loading };
+}
+function Pagination({ page, offset, setOffset, loading, label }: { page: ConferenceList<unknown> | null; offset: number; setOffset: (value: number) => void; loading: boolean; label: string }) {
+  return <nav className="conference-pagination" aria-label={label}><span>{page ? page.total ? `${offset + 1}–${Math.min(offset + limit, page.total)} sur ${page.total}` : 'Aucun résultat' : 'Chargement…'}</span><div className="admin-actions"><Button variant="secondary" size="sm" disabled={loading || offset === 0} onClick={() => setOffset(Math.max(0, offset - limit))}>Précédents</Button><Button variant="secondary" size="sm" disabled={loading || !page || offset + limit >= page.total} onClick={() => setOffset(offset + limit)}>Suivants</Button></div></nav>;
+}
+
+function TemplateEditor({ initial, onSave, onCancel, onDirtyChange }: { initial: ConferenceInput | ConferenceTemplate; onSave: (value: ConferenceTemplate) => void; onCancel: () => void; onDirtyChange: (value: boolean) => void }) {
+  const [input, setInput] = useState<ConferenceInput>({ title: initial.title, description: initial.description, questions: structuredClone(initial.questions) });
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [discard, setDiscard] = useState(false);
+  const [dirty, setDirty] = useState(!('id' in initial));
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => { onDirtyChange(dirty); return () => onDirtyChange(false); }, [dirty, onDirtyChange]);
+  function change(value: ConferenceInput) { setInput(value); setDirty(true); }
+  function question(id: string, patch: Partial<ConferenceQuestion>) { change({ ...input, questions: input.questions.map(item => item.id === id ? { ...item, ...patch } : item) }); }
+  function move(index: number, direction: number) { const values = [...input.questions], target = index + direction; [values[index], values[target]] = [values[target], values[index]]; change({ ...input, questions: values }); }
+  function moveOption(item: ConferenceQuestion, index: number, direction: number) { const values = [...item.options], target = index + direction; [values[index], values[target]] = [values[target], values[index]]; question(item.id, { options: values }); }
+  async function save(event: FormEvent) {
+    event.preventDefault(); if (busy) return; setBusy(true); setError('');
+    try {
+      const saved = await request<ConferenceTemplate>(base + 'templates/' + ('id' in initial ? `${initial.id}/` : ''), { method: 'id' in initial ? 'PATCH' : 'POST', body: JSON.stringify({ ...input, ...('id' in initial ? { version: initial.version, archived: initial.archived } : {}) }) });
+      if (mounted.current) { setDirty(false); onDirtyChange(false); onSave(saved); }
+    } catch (cause) { if (mounted.current) setError((cause as Error).message); }
+    finally { if (mounted.current) setBusy(false); }
+  }
+  return <section className="conference-stack">
+    <SectionHeading eyebrow="Préparer" title={'id' in initial ? 'Modifier la conférence' : 'Nouvelle conférence'} description="Préparez vos questions. Les slides restent dans votre outil de présentation." actions={<Button variant="secondary" disabled={busy} onClick={() => dirty ? setDiscard(true) : onCancel()}><ArrowLeft size={16}/>Retour</Button>}/>
+    <form className="conference-stack" onSubmit={save}>
+      <fieldset disabled={busy} className="conference-fieldset conference-stack">
+        <div className="admin-card conference-pad conference-stack"><Field label="Titre de la conférence" required>{id => <input id={id} className="admin-input" value={input.title} required minLength={3} maxLength={180} onChange={event => change({ ...input, title: event.target.value })}/>}</Field><Field label="Description interne" hint="Cette note aide l’équipe à retrouver le bon questionnaire.">{id => <textarea id={id} className="admin-input" value={input.description} maxLength={1200} rows={3} onChange={event => change({ ...input, description: event.target.value })}/>}</Field></div>
+        {input.questions.map((item, index) => <fieldset className="admin-card conference-question-editor" key={item.id}>
+          <legend>Question {index + 1}</legend><div className="conference-question-tools"><span>{item.type === 'single' ? 'Un seul choix' : 'Plusieurs choix'}</span><div className="admin-actions"><Button variant="ghost" size="icon" aria-label={`Monter la question ${index + 1}`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16}/></Button><Button variant="ghost" size="icon" aria-label={`Descendre la question ${index + 1}`} disabled={index === input.questions.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16}/></Button><Button variant="ghost" size="icon" aria-label={`Retirer la question ${index + 1}`} disabled={input.questions.length === 1} onClick={() => change({ ...input, questions: input.questions.filter(value => value.id !== item.id) })}><Trash2 size={16}/></Button></div></div>
+          <Field label={`Texte de la question ${index + 1}`} required>{id => <textarea id={id} className="admin-input" value={item.title} required minLength={3} maxLength={700} rows={2} onChange={event => question(item.id, { title: event.target.value })}/>}</Field>
+          <Field label={`Type de réponse à la question ${index + 1}`}>{id => <select id={id} className="admin-input" value={item.type} onChange={event => question(item.id, { type: event.target.value as ConferenceQuestion['type'] })}><option value="single">Un seul choix</option><option value="multiple">Plusieurs choix</option></select>}</Field>
+          <div className="conference-stack">{item.options.map((option, optionIndex) => <div key={option.id} className="conference-option-editor"><div className="conference-option-value"><Field label={`Réponse ${optionIndex + 1} · question ${index + 1}`} required>{id => <input id={id} className="admin-input" value={option.label} required maxLength={240} onChange={event => question(item.id, { options: item.options.map(value => value.id === option.id ? { ...value, label: event.target.value } : value) })}/>}</Field>{item.type === 'multiple' && <label className="conference-checkbox"><input type="checkbox" checked={!!option.exclusive} onChange={event => question(item.id, { options: item.options.map(value => value.id === option.id ? { ...value, exclusive: event.target.checked } : value) })}/><span>Ce choix exclut les autres (ex. « Aucun »)</span></label>}</div><div className="conference-option-tools"><Button variant="ghost" size="icon" aria-label={`Monter la réponse ${optionIndex + 1} de la question ${index + 1}`} disabled={optionIndex === 0} onClick={() => moveOption(item, optionIndex, -1)}><ArrowUp size={16}/></Button><Button variant="ghost" size="icon" aria-label={`Descendre la réponse ${optionIndex + 1} de la question ${index + 1}`} disabled={optionIndex === item.options.length - 1} onClick={() => moveOption(item, optionIndex, 1)}><ArrowDown size={16}/></Button><Button variant="ghost" size="icon" aria-label={`Retirer la réponse ${optionIndex + 1} de la question ${index + 1}`} disabled={item.options.length <= 2} onClick={() => question(item.id, { options: item.options.filter(value => value.id !== option.id) })}><Trash2 size={16}/></Button></div></div>)}</div>
+          <Button variant="secondary" disabled={item.options.length >= 12} onClick={() => question(item.id, { options: [...item.options, newOption()] })}><Plus size={16}/>Ajouter une réponse</Button>
+        </fieldset>)}
+        <Button variant="secondary" disabled={input.questions.length >= 30} onClick={() => change({ ...input, questions: [...input.questions, newQuestion()] })}><Plus size={16}/>Ajouter une question</Button>
+      </fieldset>
+      {error && <div role="alert" className="admin-error">{error}</div>}
+      <div className="conference-save"><p>Les sessions déjà créées gardent leurs questions et leurs résultats.</p><Button type="submit" loading={busy}>Enregistrer la conférence</Button></div>
+    </form>
+    <ConfirmDialog open={discard} onOpenChange={setDiscard} title="Quitter sans enregistrer ?" description="Les modifications de ce formulaire seront perdues. Vos sessions existantes restent conservées." confirmLabel="Quitter le formulaire" onConfirm={() => { onDirtyChange(false); onCancel(); }}/>
+  </section>;
+}
+
+function SessionControl({ id, onBack }: { id: string; onBack: () => void }) {
+  const { data, error, accept, refresh } = useConferenceDetail(id);
+  const [busy, setBusy] = useState(false), [actionError, setActionError] = useState(''), [endConfirm, setEndConfirm] = useState(false), [copied, setCopied] = useState(false);
+  const [downloadBusy, setDownloadBusy] = useState(false);
+  const session = data?.session;
+  const expired = session ? Date.parse(session.expiresAt) <= Date.now() : false;
+  const unavailable = busy || !!error || expired || session?.status === 'ended';
+  async function command(action: ConferenceCommand, questionId?: string) {
+    if (!session || busy) return; setBusy(true); setActionError('');
+    try { accept(await request<ConferenceDetail>(`${base}sessions/${id}/control/`, { method: 'POST', body: JSON.stringify({ version: session.version, action, ...(questionId ? { questionId } : {}) }) })); setEndConfirm(false); }
+    catch (cause) { setActionError((cause as Error).message); refresh(); }
+    finally { setBusy(false); }
+  }
+  async function copy() {
+    if (!session) return;
+    try { await navigator.clipboard.writeText(`${window.location.origin}/participer/${session.code}/`); setCopied(true); setTimeout(() => setCopied(false), 3500); }
+    catch { setActionError('La copie automatique est indisponible. Sélectionnez le lien affiché pour le copier.'); }
+  }
+  async function download() {
+    setDownloadBusy(true); setActionError('');
+    try {
+      const response = await fetch(`${base}sessions/${id}/export/`, { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw new Error('L’export ne peut pas être téléchargé. Vérifiez votre connexion puis réessayez.');
+      const url = URL.createObjectURL(await response.blob()), link = document.createElement('a');
+      link.href = url; link.download = `calas-conference-${session?.code ?? id}.csv`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (cause) { setActionError((cause as Error).message); }
+    finally { setDownloadBusy(false); }
+  }
+  return <section className="conference-stack">
+    <SectionHeading eyebrow="Piloter une session" title={session?.title ?? 'Session de conférence'} description="Lancez les questions au fil de votre intervention. Vos slides restent dans leur outil habituel." actions={<Button variant="secondary" onClick={onBack} disabled={busy}><ArrowLeft size={16}/>Toutes les sessions</Button>}/>
+    {error && <div role="alert" className="admin-error"><p>{error} La synchronisation reprendra automatiquement ; les commandes sont suspendues.</p><Button variant="secondary" onClick={refresh}>Réessayer maintenant</Button></div>}
+    {actionError && <p className="admin-error" role="alert">{actionError}</p>}
+    {!data ? !error && <Loading label="Chargement de la session…"/> : <>
+      <div className="admin-card conference-pad conference-stack"><div className="conference-row"><div className="admin-actions"><Badge>{statusLabels[data.session.status]}</Badge>{data.session.rehearsal && <Badge>Répétition · réponses de test</Badge>}</div><Button variant="ghost" size="icon" aria-label="Actualiser la session" onClick={refresh}><RefreshCw size={17}/></Button></div><p>Créée le {date(data.session.createdAt)} · Lien valable jusqu’au {date(data.session.expiresAt)} (Paris).</p>{expired && <p className="conference-note">Le lien a expiré. Créez une nouvelle session pour une autre intervention.</p>}
+        <div className="admin-actions"><a className="admin-button conference-presentation-link" href={`/admin/conferences/${id}/present/`} target="_blank" rel="noopener noreferrer">Ouvrir l’écran des résultats <ExternalLink size={16}/></a><Button variant="secondary" onClick={download} loading={downloadBusy}>Exporter le bilan CSV</Button><Button variant="danger" disabled={unavailable} onClick={() => setEndConfirm(true)}>Terminer la session</Button></div><p className="admin-hint">Projetez uniquement la fenêtre des résultats, pas cette régie. L’export conserve le seuil de confidentialité de la session.</p>
+      </div>
+      {data.session.status !== 'ended' && !expired && <div className="admin-card conference-invitation"><ConferenceQr code={data.session.code}/><div className="conference-stack"><h2>Inviter le public</h2><p>Un téléphone suffit, sans compte ni application.</p><p className="conference-code">{data.session.code}</p><label className="conference-link-label" htmlFor="conference-participation-link">Lien de participation</label><input id="conference-participation-link" className="admin-input" readOnly value={`${window.location.origin}/participer/${data.session.code}/`} onFocus={event => event.target.select()}/><Button variant="secondary" onClick={copy}>{copied ? <Check size={16}/> : <Copy size={16}/>}<span role="status">{copied ? 'Lien copié' : 'Copier le lien'}</span></Button><p className="admin-hint">Ne transmettez que ce lien au public. Le lien de la régie reste privé.</p></div></div>}
+      <nav className="conference-question-nav" aria-label="Accès rapide aux questions"><span>Aller à la question</span><div>{data.session.questions.map((question, index) => <a key={question.id} href={`#conference-question-${question.id}`} aria-label={`Aller à la question ${index + 1}`} data-active={question.id === data.session.activeQuestionId || undefined} onClick={event => { event.preventDefault(); const target = document.getElementById(`conference-question-${question.id}`); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: 'start', behavior: 'instant' }); }}>{index + 1}</a>)}</div></nav>
+      <div className="conference-session-questions">{data.session.questions.map((question, index) => {
+        const active = question.id === data.session.activeQuestionId;
+        const result = data.results.find(value => value.questionId === question.id);
+        return <article className="admin-card conference-pad conference-stack" key={question.id} id={`conference-question-${question.id}`} tabIndex={-1} aria-labelledby={`conference-question-title-${question.id}`} data-active={active || undefined}>
+          <div className="conference-row"><p className="conference-kicker">Question {index + 1} · {question.type === 'single' ? 'Un seul choix' : 'Plusieurs choix'}</p>{active && <Badge>{data.session.status === 'open' ? 'En cours' : 'Dernière question'}</Badge>}</div><h2 id={`conference-question-title-${question.id}`}>{question.title}</h2>
+          <div className="admin-actions"><Button disabled={unavailable || (active && data.session.status === 'open')} onClick={() => command('open', question.id)}>{active && data.session.status === 'closed' ? 'Rouvrir le vote' : 'Ouvrir le vote'}</Button>{active && <><Button variant="secondary" disabled={unavailable || data.session.status !== 'open'} onClick={() => command('close')}>Fermer le vote</Button><Button variant="secondary" disabled={unavailable} onClick={() => command(data.session.resultsVisible ? 'hide' : 'reveal')}>{data.session.resultsVisible ? 'Masquer les résultats à l’écran' : 'Révéler les résultats à l’écran'}</Button></>}</div>
+          {active && <p className="conference-note">{data.session.resultsVisible ? 'Les résultats sont visibles dans la fenêtre de présentation.' : 'Les résultats sont masqués dans la fenêtre de présentation.'}</p>}
+          <ConferenceResults question={question} result={result} rehearsal={data.session.rehearsal}/>
+        </article>;
+      })}</div><p className="admin-hint">Une réponse par navigateur et par question ; ce compteur n’établit pas le nombre de personnes physiques présentes. Les résultats des différentes questions ne constituent pas des profils individuels. {data.session.rehearsal ? 'Cette répétition reste distincte des sessions réelles.' : 'Les répartitions restent masquées tant que la question compte moins de cinq réponses.'}</p>
+    </>}
+    <ConfirmDialog open={endConfirm} onOpenChange={value => !busy && setEndConfirm(value)} title="Terminer cette session ?" description="Les participants ne pourront plus voter. Le bilan restera accessible. Pour une nouvelle intervention, créez une autre session." confirmLabel="Terminer la session" onConfirm={() => command('end')} busy={busy}/>
+  </section>;
+}
+
+export function Conferences({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {
+  const [tab, setTab] = useState<'templates' | 'sessions'>('templates');
+  const [editor, setEditor] = useState<ConferenceInput | ConferenceTemplate | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [creating, setCreating] = useState<ConferenceTemplate | null>(null), [sessionTitle, setSessionTitle] = useState(''), [rehearsal, setRehearsal] = useState(true);
+  const [revision, setRevision] = useState(0), [offset, setOffset] = useState(0), [sessionOffset, setSessionOffset] = useState(0), [query, setQuery] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [archive, setArchive] = useState<ConferenceTemplate | null>(null);
+  const templates = usePage<ConferenceTemplate>(`${base}templates/?q=${encodeURIComponent(query)}&offset=${offset}&limit=${limit}`, revision);
+  const sessions = usePage<ConferenceSession>(`${base}sessions/?offset=${sessionOffset}&limit=${limit}`, revision);
+  const dirty = useCallback((value: boolean) => { onDirtyChange?.(value); }, [onDirtyChange]);
+  function prepare(value: ConferenceTemplate) { setCreating(value); setSessionTitle(value.title); setRehearsal(true); setError(''); }
+  async function createSession(event: FormEvent) {
+    event.preventDefault(); if (!creating || busy) return; setBusy(true); setError('');
+    try { const result = await request<ConferenceSession>(base + 'sessions/', { method: 'POST', body: JSON.stringify({ templateId: creating.id, version: creating.version, title: sessionTitle, rehearsal }) }); setCreating(null); setSessionId(result.id); setRevision(value => value + 1); }
+    catch (cause) { setError((cause as Error).message); }
+    finally { setBusy(false); }
+  }
+  async function archiveTemplate() {
+    if (!archive || busy) return; setBusy(true); setError('');
+    try { await request<ConferenceTemplate>(`${base}templates/${archive.id}/`, { method: 'PATCH', body: JSON.stringify({ title: archive.title, description: archive.description, questions: archive.questions, version: archive.version, archived: !archive.archived }) }); setArchive(null); setRevision(value => value + 1); setNotice('Le statut de la conférence est mis à jour.'); }
+    catch (cause) { setError((cause as Error).message); setArchive(null); }
+    finally { setBusy(false); }
+  }
+  if (editor) return <TemplateEditor key={'id' in editor ? editor.id : 'new'} initial={editor} onDirtyChange={dirty} onCancel={() => { setEditor(null); dirty(false); }} onSave={() => { setEditor(null); setRevision(value => value + 1); setNotice('Conférence enregistrée. Vous pouvez maintenant créer une session.'); }}/>
+  if (sessionId) return <SessionControl key={sessionId} id={sessionId} onBack={() => { setSessionId(null); setTab('sessions'); setRevision(value => value + 1); }}/>
+  return <section className="conference-stack">
+    <SectionHeading eyebrow="Échanger en direct" title="Conférences" description="Préparez vos questions, faites participer le public et retrouvez le bilan de chaque intervention." actions={<Button onClick={() => { setNotice(''); setEditor(blank()); }}><Plus size={16}/>Nouvelle conférence</Button>}/>
+    {notice && <p className="conference-notice" role="status">{notice}</p>}{error && !creating && <p className="admin-error" role="alert">{error}</p>}
+    <div className="conference-intro"><div><h2>De la question à l’échange</h2><p>Gardez votre diaporama habituel. Ici, pilotez les votes et affichez les résultats à votre rythme.</p></div><Button variant="secondary" onClick={() => setEditor(stressConferencePreset())}>Préparer « Stress et émotions »</Button></div>
+    <div className="conference-tabs" role="group" aria-label="Choisir la liste"><Button variant={tab === 'templates' ? 'primary' : 'secondary'} aria-pressed={tab === 'templates'} onClick={() => setTab('templates')}>Conférences préparées</Button><Button variant={tab === 'sessions' ? 'primary' : 'secondary'} aria-pressed={tab === 'sessions'} onClick={() => setTab('sessions')}>Sessions et bilans</Button></div>
+    {tab === 'templates' ? <div className="admin-card conference-pad conference-stack"><div className="conference-row"><Field label="Rechercher une conférence">{id => <input id={id} type="search" className="admin-input" value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setOffset(0); }}/>}</Field><Button variant="ghost" size="icon" aria-label="Actualiser les conférences" onClick={() => setRevision(value => value + 1)}><RefreshCw size={17}/></Button></div>
+      {templates.error ? <div className="admin-error" role="alert"><p>{templates.error}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>Réessayer les conférences</Button></div> : templates.loading ? <Loading/> : templates.data?.items.length ? <div className="conference-cards">{templates.data.items.map(value => <article key={value.id} className="conference-list-card"><div className="conference-row"><h2>{value.title}</h2>{value.archived && <Badge status="archived"/>}</div><p>{value.description || 'Questionnaire prêt à personnaliser.'}</p><p className="conference-note">{value.questions.length} question{value.questions.length > 1 ? 's' : ''} · Modifiée le {date(value.updatedAt)}</p><div className="admin-actions"><Button disabled={value.archived || busy} onClick={() => prepare(value)}>Créer une session</Button><Button variant="secondary" disabled={busy} onClick={() => setEditor(value)}>Modifier</Button><Button variant="secondary" disabled={busy} onClick={() => setEditor(duplicate(value))}>Dupliquer</Button><Button variant="ghost" disabled={busy} onClick={() => setArchive(value)}>{value.archived ? 'Restaurer' : 'Archiver'}</Button></div></article>)}</div> : <EmptyState title="Votre première conférence" description="Préparez vos propres questions ou utilisez les cinq questions fournies pour Stress et émotions au travail."/>}
+      <Pagination page={templates.data} offset={offset} setOffset={setOffset} loading={templates.loading} label="Pagination des conférences"/>
+    </div> : <div className="admin-card conference-pad conference-stack"><div className="conference-row"><div><h2>Chaque intervention, son bilan</h2><p>Les répétitions et les sessions réelles restent séparées.</p></div><Button variant="ghost" size="icon" aria-label="Actualiser les sessions" onClick={() => setRevision(value => value + 1)}><RefreshCw size={17}/></Button></div>
+      {sessions.error ? <div className="admin-error" role="alert"><p>{sessions.error}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>Réessayer les sessions</Button></div> : sessions.loading ? <Loading/> : sessions.data?.items.length ? <div className="conference-cards">{sessions.data.items.map(value => <article key={value.id} className="conference-list-card"><div className="conference-row"><h2>{value.title}</h2><Badge>{value.rehearsal ? 'Répétition' : 'Session réelle'}</Badge></div><p>{statusLabels[value.status]} · Créée le {date(value.createdAt)}</p><p className="conference-note">{value.questions.length} questions · Code {value.code}</p><Button variant="secondary" onClick={() => setSessionId(value.id)}>Ouvrir la session et son bilan</Button></article>)}</div> : <EmptyState title="Aucune session pour le moment" description="Depuis une conférence préparée, créez une répétition ou une session réelle. Chaque session possède son propre lien."/>}
+      <Pagination page={sessions.data} offset={sessionOffset} setOffset={setSessionOffset} loading={sessions.loading} label="Pagination des sessions"/>
+    </div>}
+    <Modal open={!!creating} onOpenChange={value => { if (!value && !busy) setCreating(null); }} title="Créer une session" description="Une session conserve ses propres questions et réponses. Modifier la conférence ensuite ne change pas cette session."><form className="conference-stack" onSubmit={createSession}><fieldset disabled={busy} className="conference-fieldset conference-stack"><Field label="Nom de la session" required hint="Ce nom est visible par les participants. Évitez les informations personnelles.">{id => <input id={id} className="admin-input" required minLength={3} maxLength={180} value={sessionTitle} onChange={event => setSessionTitle(event.target.value)}/>}</Field><fieldset className="conference-mode"><legend>Type de session</legend><label className="conference-checkbox"><input type="radio" name="conference-mode" checked={rehearsal} onChange={() => setRehearsal(true)}/><span><strong>Répétition</strong><br/>Testez avec vos téléphones. Résultats visibles dès une réponse. Lien valable 24 heures.</span></label><label className="conference-checkbox"><input type="radio" name="conference-mode" checked={!rehearsal} onChange={() => setRehearsal(false)}/><span><strong>Session réelle</strong><br/>Répartition visible à partir de cinq réponses. Lien valable sept jours.</span></label></fieldset></fieldset>{error && <p className="admin-error" role="alert">{error}</p>}<Button type="submit" loading={busy}>{rehearsal ? 'Créer la répétition' : 'Créer la session réelle'}</Button></form></Modal>
+    <ConfirmDialog open={!!archive} onOpenChange={value => !value && !busy && setArchive(null)} title={archive?.archived ? 'Restaurer cette conférence ?' : 'Archiver cette conférence ?'} description="Les sessions et leurs résultats resteront conservés. Une conférence archivée ne permet plus de créer de nouvelles sessions." confirmLabel={archive?.archived ? 'Restaurer' : 'Archiver'} onConfirm={archiveTemplate} busy={busy}/>
+  </section>;
+}

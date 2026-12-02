@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T15:55:37.421Z",
+  "checks": [
+    "templates-1440",
+    "editor-1440",
+    "create-session-1440",
+    "projection-link-readable-and-question-shortcuts-1440",
+    "control-1440",
+    "projection-1440",
+    "projection-1280-720",
+    "timeout-hides-stale-results-and-recovers",
+    "hidden-results-absent-from-dom-1440",
+    "suppressed-projection-1440",
+    "disconnected-projection-1440",
+    "templates-390",
+    "editor-390",
+    "create-session-390",
+    "projection-link-readable-and-question-shortcuts-390",
+    "control-390",
+    "projection-390",
+    "hidden-results-absent-from-dom-390",
+    "suppressed-projection-390",
+    "disconnected-projection-390"
+  ],
+  "commandCount": 4,
+  "pageErrors": [],
+  "realEmailSent": false,
+  "productionWrites": false
+}

@@ -53,6 +53,10 @@ Les écrans **Prospection** et **Connexions IA** ajoutent les contacts professio
 
 La version déployée ajoute l’historique des envois paginé et recherchable, l’état du site et des sauvegardes, l’aperçu du texte final des courriels, les dates et comparaisons statistiques, les modèles réutilisables et la programmation des envois. La migration additive `0007_outreach_management.sql` est appliquée ; l’état des sauvegardes lit les marqueurs privés de supervision. La recette distante passe sur mobile et ordinateur, sans courriel de prospection. [État de validation](docs/VALIDATION.md) · [Procédure de migration](docs/MIGRATION.md). Aucun nouveau service ni abonnement n’est ajouté.
 
+### Conférences interactives — développement du 2 décembre
+
+La rubrique **Conférences** prépare des questionnaires et crée des sessions réelles ou de répétition. Les participants rejoignent `/participer/` par code ou QR sans compte ; l’équipe pilote les questions et projette une fenêtre privée de résultats. Les slides restent dans leur logiciel habituel. Le modèle « Stress et émotions au travail » reprend les cinq questions fournies, sur choix explicite de l’éditrice. Aucune conférence ni session n’est créée pendant l’installation. Voir [le guide des conférences](docs/CONFERENCES.md), [la migration 0008](docs/MIGRATION.md) et [l’état des validations](docs/VALIDATION.md) avant mise en service.
+
 ## Commandes principales
 
 Le sélecteur **Campagne analysée** permet de consulter les résultats de chaque lien séparément, avec recherche et pagination. Le graphique, les pages, la file et l’export suivent la sélection ; **Toutes les campagnes** restaure la vue d’ensemble.
@@ -71,6 +75,8 @@ Le **Tableau de bord** réunit le suivi éditorial et les résultats de prospect
 | `pnpm test:outreach-management` | Historique, modèles, aperçu, programmation et contrats MCP ; `RUN_OUTREACH_INTEGRATION=1` pour les scénarios PostgreSQL isolés |
 | `pnpm test:operations` | États techniques, fraîcheur des sauvegardes, accès et absence de fuite de secrets |
 | `pnpm check:operations-ui` | États techniques dans le navigateur : erreurs, nouvelle tentative, dates Paris et accessibilité mobile/ordinateur |
+| `pnpm test:conferences` | Questions, votes concurrents, accès, résultats et rétention ; `RUN_CONFERENCE_INTEGRATION=1` pour PostgreSQL isolé |
+| `pnpm check:conferences-ui` | Participation mobile, régie et projection privée : parcours et accessibilité |
 | `pnpm test` | Parcours publics Chromium/Firefox, accessibilité et budgets |
 | `pnpm db:generate` / `pnpm db:migrate --apply` | Générer / appliquer explicitement les migrations |
 | `pnpm cms:prepare` / `pnpm cms:check --services` | Configuration locale / vérification sans afficher les secrets |

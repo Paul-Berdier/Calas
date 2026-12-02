@@ -1,0 +1,16 @@
+---
+import ConferencePresentation from '../../../../admin/ConferencePresentation';
+import {requireEditor} from '../../../../server/auth/permissions';
+import {HttpError} from '../../../../server/http';
+const id=Astro.params.id||'';
+Astro.response.headers.set('Cache-Control','private, no-store');
+Astro.response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive');
+try { await requireEditor(Astro.request); }
+catch(error) {
+  if(error instanceof HttpError && error.code==='MFA_REQUIRED') return Astro.redirect('/admin/security/');
+  if(error instanceof HttpError && error.status===403) return new Response('Accès réservé à l’équipe Calas Conseil.',{status:403,headers:{'Cache-Control':'private, no-store'}});
+  return Astro.redirect('/admin/login/');
+}
+if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)) return new Response('Session introuvable.',{status:404});
+---
+<!doctype html><html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/><title>Conférence — Calas Conseil</title><link rel="icon" href="/brand/favicon.svg"/></head><body style="margin:0"><ConferencePresentation sessionId={id} client:only="react"/><noscript>Activez JavaScript pour afficher les questions et leurs résultats en direct.</noscript></body></html>

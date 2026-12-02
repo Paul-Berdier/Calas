@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-02",
+  "command": "RUN_CONFERENCE_INTEGRATION=1 node --env-file=.cache/conference-postgres17/local.env apps/web/node_modules/tsx/dist/cli.mjs --test tests/conferences.test.ts",
+  "status": "passed",
+  "tests": 15,
+  "failures": 0,
+  "skipped": 0,
+  "database": "PostgreSQL 17.12, isolated temporary databases, 127.0.0.1:55439",
+  "databaseSource": "https://get.enterprisedb.com/postgresql/postgresql-17.12-2-windows-x64-binaries.zip",
+  "verifiedArchiveSha256": "520c8c6f19abb3b31fa83ec5e486e2f769eedd7593d94e60a7cda8a5bfb4df91",
+  "checks": [
+    "Production retention prerequisite",
+    "Exact deployed readiness query on migrated schema with SELECT-only role",
+    "Bounded questions and unique option identifiers",
+    "Single, multiple and exclusive choices enforced server-side",
+    "Small-group breakdown suppression",
+    "Question-scoped and session-scoped vote hashes",
+    "Changing a participant cookie cannot bypass the shared IP read ceiling",
+    "Immutable session snapshots and shared editor role checks",
+    "Minimal public response without future questions or results",
+    "Optimistic concurrency between presenters",
+    "Concurrent duplicate retries, immutable votes and close/reopen",
+    "100 simultaneous independent votes followed by a vote/closure race",
+    "Separate rehearsal sessions and safe aggregate CSV",
+    "Expiration, aggregate archive, hash deletion and idempotent retention"
+  ],
+  "existingTablesChanged": false,
+  "productionAccessed": false,
+  "emailsSent": 0
+}

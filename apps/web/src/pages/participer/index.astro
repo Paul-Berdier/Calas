@@ -1,0 +1,11 @@
+---
+import '../../components/conferences/conference-participant.css';
+const code = (Astro.url.searchParams.get('code') || '').trim().replace(/[\s-]/g, '').toUpperCase();
+const attempted = Astro.url.searchParams.has('code');
+if (attempted && /^[A-Z2-9]{12}$/.test(code)) return Astro.redirect(`/participer/${encodeURIComponent(code)}/`, 303);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+---
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><meta name="referrer" content="no-referrer" /><title>Participer à une conférence — Calas Conseil</title><link rel="icon" href="/brand/favicon.svg" /></head>
+<body class="cp-page"><a class="cp-skip" href="#participation">Aller au formulaire</a><header class="cp-brand"><a href="/" aria-label="Calas Conseil, accueil"><img src="/brand/wordmark.svg" width="320" height="46" alt="Calas Conseil" /></a></header><main class="cp-main" id="participation"><section class="cp-card"><span class="cp-kicker">Conférences Calas Conseil</span><h1>Prenez part à l’échange.</h1><p>Saisissez le code affiché par l’animatrice, ou scannez son QR code avec votre téléphone.</p><form method="get" action="/participer/"><label class="cp-code-label" for="conference-code">Code de la session</label><input class="cp-code-input" id="conference-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required value={code} aria-describedby={attempted ? 'code-help code-error' : 'code-help'} aria-invalid={attempted ? 'true' : undefined} /><p class="cp-small" id="code-help">12 lettres et chiffres. Les espaces et tirets sont acceptés.</p>{attempted && <p class="cp-code-error" id="code-error" role="alert">Vérifiez le code : il doit contenir 12 lettres et chiffres.</p>}<button class="cp-button" type="submit" style="margin-top:20px">Rejoindre la session</button></form><p class="cp-small">Aucun compte ni application à installer. Le vote nécessite JavaScript et une connexion Internet.</p></section></main><footer class="cp-page-footer">La voie de la qualité relationnelle · <a href="/confidentialite/">Confidentialité</a></footer></body></html>

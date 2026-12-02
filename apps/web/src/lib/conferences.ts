@@ -1,0 +1,42 @@
+/** Shared contract for the questions-only conference module. No slide or attendee identity. */
+export interface ConferenceOption { id: string; label: string; exclusive?: boolean }
+export interface ConferenceQuestion { id: string; title: string; type: 'single' | 'multiple'; options: ConferenceOption[] }
+export interface ConferenceInput { title: string; description: string; questions: ConferenceQuestion[] }
+export interface ConferenceTemplate extends ConferenceInput { id: string; version: number; archived: boolean; createdAt: string; updatedAt: string }
+export type ConferenceStatus = 'waiting' | 'open' | 'closed' | 'ended';
+export interface ConferenceSession {
+  id: string; templateId: string; title: string; code: string; rehearsal: boolean;
+  version: number; status: ConferenceStatus; activeQuestionId: string | null;
+  resultsVisible: boolean; questions: ConferenceQuestion[]; createdAt: string; expiresAt: string;
+}
+export interface ConferenceResult {
+  questionId: string; responses: number; suppressed: boolean;
+  options: Array<{ id: string; label: string; count: number | null; percentage: number | null }>;
+}
+export interface ConferenceDetail { session: ConferenceSession; results: ConferenceResult[]; generatedAt: string }
+export interface ConferenceList<T> { items: T[]; total: number; offset: number; limit: number }
+export interface ConferencePublicState {
+  title: string; rehearsal: boolean; status: ConferenceStatus; expiresAt: string;
+  question: ConferenceQuestion | null; selection: string[] | null; joined: boolean;
+}
+export type ConferenceCommand = 'open' | 'close' | 'reveal' | 'hide' | 'end';
+export const CONFERENCE_POLL_MS = 2500;
+export const CONFERENCE_MIN_RESULTS = 5;
+
+/** Explicitly selected by an editor; never seeded or published during installation. */
+export function stressConferencePreset(): ConferenceInput {
+  const q = (title: string, type: ConferenceQuestion['type'], labels: string[], exclusive?: number): ConferenceQuestion => ({
+    id: crypto.randomUUID(), title, type,
+    options: labels.map((label, index) => ({ id: crypto.randomUUID(), label, ...(index === exclusive ? { exclusive: true } : {}) })),
+  });
+  return {
+    title: 'Stress et émotions au travail', description: 'Cinq questions pour échanger sur le stress et les émotions au travail.',
+    questions: [
+      q('Lesquels de ces signaux de stress reconnaissez-vous chez vous ces derniers mois ?', 'multiple', ['Le corps', 'Les émotions', 'Les pensées', 'Les comportements', 'Aucun'], 4),
+      q('Quel besoin est le plus touché dans votre travail en ce moment ?', 'single', ['Exister (être reconnu, bien faire mon travail)', 'Appartenir (ma place, le soutien, l’équité, la sécurité)', 'Grandir (marges de manœuvre, apprendre, le sens)', 'Aucun en ce moment']),
+      q('Derrière votre stress, sauriez-vous dire quelle émotion il y avait ?', 'single', ['Oui, facilement', 'À peu près', 'Pas vraiment']),
+      q('Dans votre équipe, quand quelque chose coince, où peut-on en parler ?', 'multiple', ['En réunion d’équipe', 'Avec mon manager', 'Avec un collègue', 'Avec un représentant du personnel', 'Nulle part'], 4),
+      q('Avec ce que vous savez maintenant, votre stress au travail est…', 'single', ['Ponctuel, il retombe', 'En train de s’installer', 'Installé depuis plusieurs mois', 'Je ne me sens pas stressé']),
+    ],
+  };
+}

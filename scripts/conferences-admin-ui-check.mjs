@@ -1,0 +1,128 @@
+// Isolated browser checks: actual React screens, mocked APIs, no database or external messages.
+import { build } from 'esbuild';
+import { chromium, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { createServer } from 'node:http';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { basename, resolve } from 'node:path';
+import assert from 'node:assert/strict';
+import { stressConferencePreset } from '../apps/web/src/lib/conferences.ts';
+
+const output = resolve('artifacts/conferences-admin-ui'); await mkdir(output, { recursive: true });
+const bundle = await build({ stdin: { contents: `import React from 'react';import{createRoot}from'react-dom/client';import{Conferences}from'./Conferences';import Presentation from'./ConferencePresentation';import'./admin.css';const params=new URLSearchParams(location.search);createRoot(document.getElementById('root')).render(params.has('presentation')?<Presentation sessionId="11111111-1111-4111-8111-111111111111"/>:<Conferences onDirtyChange={value=>{window.__dirty=value;}}/>);`, resolveDir: resolve('apps/web/src/admin'), loader: 'tsx' }, bundle: true, write: false, outfile: 'ui.js', format: 'esm', platform: 'browser', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' } });
+const assets = Object.fromEntries(bundle.outputFiles.map(file => ['/' + basename(file.path), file.text]));
+const brand = await readFile(resolve('apps/web/public/brand/wordmark.svg'));
+const server = createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/brand/wordmark.svg') { res.setHeader('content-type', 'image/svg+xml'); res.end(brand); return; }
+  if (assets[url.pathname]) { res.setHeader('content-type', url.pathname.endsWith('css') ? 'text/css' : 'text/javascript'); res.end(assets[url.pathname]); return; }
+  res.setHeader('content-type', 'text/html;charset=utf-8');
+  const wrapper = url.searchParams.has('presentation') ? 'div' : 'main';
+  res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Conférences — recette isolée</title><link rel="stylesheet" href="/ui.css"></head><body style="margin:0"><${wrapper} ${url.searchParams.has('presentation') ? '' : 'class="admin-shell" style="display:block;padding:24px"'}><div id="root"></div></${wrapper}><script type="module" src="/ui.js"></script></body></html>`);
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const origin = `http://127.0.0.1:${server.address().port}`, browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ reducedMotion: 'reduce' }), page = await context.newPage();
+const errors = [], checks = [], commands = [], writes = [];
+page.on('pageerror', error => errors.push(error.message));
+const preset = stressConferencePreset(), now = new Date().toISOString();
+let template = { ...preset, id: '22222222-2222-4222-8222-222222222222', version: 0, archived: false, createdAt: now, updatedAt: now };
+let session = { id: '11111111-1111-4111-8111-111111111111', templateId: template.id, title: 'Répétition de recette', code: 'ABCD2345EFGH', rehearsal: true, version: 0, status: 'waiting', activeQuestionId: null, resultsVisible: false, questions: preset.questions, createdAt: now, expiresAt: new Date(Date.now() + 86400000).toISOString() };
+let sessions = [], connectionFailure = false, responseCount = 8, delayNextDetail = false;
+const detail = () => ({ session, generatedAt: new Date().toISOString(), results: session.questions.map(question => ({ questionId: question.id, responses: responseCount, suppressed: !session.rehearsal && responseCount < 5, options: question.options.map((option, index) => ({ id: option.id, label: option.label, count: !session.rehearsal && responseCount < 5 ? null : index === 0 ? responseCount : 0, percentage: !session.rehearsal && responseCount < 5 ? null : index === 0 ? 100 : 0 })) })) });
+await context.route('**/api/admin/conferences/**', async route => {
+  const req = route.request(), url = new URL(req.url()), path = url.pathname.replace('/api/admin/conferences/', ''), method = req.method();
+  const send = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  if (method === 'GET' && path === 'templates/') return send({ items: [template], total: 1, offset: 0, limit: 12 });
+  if (method === 'GET' && path === 'sessions/') return send({ items: sessions, total: sessions.length, offset: 0, limit: 12 });
+  if (method === 'GET' && path === `sessions/${session.id}/`) {
+    if (delayNextDetail) { delayNextDetail = false; const previous = detail(); await new Promise(resolve => setTimeout(resolve, 13000)); return send(previous).catch(() => {}); }
+    return connectionFailure ? send({ error: { message: 'Connexion de recette interrompue.' } }, 503) : send(detail());
+  }
+  if (method === 'GET' && path.endsWith('/export/')) return route.fulfill({ status: 200, contentType: 'text/csv', body: 'question,reponses\nrecette,8\n' });
+  const body = req.postDataJSON(); writes.push({ path, method, body });
+  if (method === 'POST' && path === 'templates/') { template = { ...template, ...body, version: 0 }; return send(template, 201); }
+  if (method === 'PATCH' && path.startsWith('templates/')) { template = { ...template, ...body, version: template.version + 1 }; return send(template); }
+  if (method === 'POST' && path === 'sessions/') { session = { ...session, title: body.title, rehearsal: body.rehearsal, questions: template.questions }; sessions = [session]; return send(session, 201); }
+  if (method === 'POST' && path.endsWith('/control/')) {
+    commands.push(body);
+    if (body.version !== session.version) return send({ error: { message: 'Une autre personne a modifié la session.' } }, 409);
+    session = { ...session, version: session.version + 1 };
+    if (body.action === 'open') session = { ...session, activeQuestionId: body.questionId, status: 'open', resultsVisible: false };
+    if (body.action === 'close') session.status = 'closed';
+    if (body.action === 'reveal') session.resultsVisible = true;
+    if (body.action === 'hide') session.resultsVisible = false;
+    if (body.action === 'end') { session.status = 'ended'; session.resultsVisible = false; }
+    return send(detail());
+  }
+  return send({ error: { message: `Unexpected request ${method} ${path}` } }, 404);
+});
+async function visual(label, target = page) {
+  const violations = (await new AxeBuilder({ page: target }).analyze()).violations;
+  assert.equal(violations.length, 0, JSON.stringify(violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))));
+  assert.equal(await target.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1), false, 'Horizontal overflow');
+  await target.screenshot({ path: resolve(output, `${label}.png`), fullPage: true }); checks.push(label);
+}
+try {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 }); await page.goto(origin);
+    await expect(page.getByRole('heading', { name: preset.title, exact: true })).toBeVisible(); await visual(`templates-${width}`);
+    await page.getByRole('button', { name: 'Préparer « Stress et émotions »', exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'Texte de la question 5', exact: true })).toBeVisible();
+    assert.equal(await page.getByRole('textbox', { name: 'Texte de la question 1', exact: true }).inputValue(), preset.questions[0].title);
+    assert.equal(await page.getByText('Ce choix exclut les autres (ex. « Aucun »)').count(), 10);
+    await visual(`editor-${width}`);
+    await page.getByRole('button', { name: 'Enregistrer la conférence', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Conférence enregistrée' })).toBeVisible();
+    await page.getByRole('button', { name: 'Créer une session', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible(); await visual(`create-session-${width}`);
+    await page.getByRole('button', { name: 'Créer la répétition', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Inviter le public' })).toBeVisible();
+    await expect(page.getByAltText(`QR code pour participer à la session ${session.code}`)).toBeVisible();
+    const projectionLink = page.getByRole('link', { name: 'Ouvrir l’écran des résultats' });
+    assert.equal(await projectionLink.evaluate(element => getComputedStyle(element).color), 'rgb(255, 255, 255)');
+    assert.equal(await projectionLink.evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(20, 33, 58)');
+    await page.getByRole('link', { name: 'Aller à la question 5', exact: true }).click();
+    await expect(page.locator(`#conference-question-${session.questions[4].id}`)).toBeFocused();
+    await page.getByRole('link', { name: 'Aller à la question 1', exact: true }).click();
+    await expect(page.locator(`#conference-question-${session.questions[0].id}`)).toBeFocused();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    checks.push(`projection-link-readable-and-question-shortcuts-${width}`);
+    await visual(`control-${width}`);
+    await page.getByRole('button', { name: 'Ouvrir le vote', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Révéler les résultats à l’écran', exact: true }).click();
+    await expect(page.getByText('Les résultats sont visibles dans la fenêtre de présentation.', { exact: true })).toBeVisible();
+    await page.goto(origin + '?presentation=1');
+    await expect(page.getByRole('heading', { name: session.questions[0].title })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Répartition des réponses' })).toBeVisible(); await visual(`projection-${width}`);
+    if (width === 1440) {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await visual('projection-1280-720');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight + 1), false, 'Projection must fit a 720px-high presentation screen');
+      await page.setViewportSize({ width, height: 1000 });
+      delayNextDetail = true;
+      await expect(page.getByRole('heading', { name: 'Connexion interrompue' })).toBeVisible({ timeout: 18000 });
+      assert.equal(await page.locator('.conference-bar-track').count(), 0);
+      await page.getByRole('button', { name: 'Réessayer maintenant' }).click();
+      await expect(page.getByRole('list', { name: 'Répartition des réponses' })).toBeVisible();
+      checks.push('timeout-hides-stale-results-and-recovers');
+    }
+    session = { ...session, resultsVisible: false, version: session.version + 1 };
+    await expect(page.getByRole('list', { name: 'Répartition des réponses' })).toHaveCount(0, { timeout: 6000 });
+    assert.equal(await page.locator('.conference-bar-track').count(), 0);
+    checks.push(`hidden-results-absent-from-dom-${width}`);
+    session = { ...session, resultsVisible: true, rehearsal: false, version: session.version + 1 }; responseCount = 3;
+    await expect(page.getByText(/Répartition masquée/)).toBeVisible({ timeout: 6000 }); await visual(`suppressed-projection-${width}`);
+    assert.equal(await page.locator('.conference-bar-track').count(), 0);
+    connectionFailure = true;
+    await expect(page.getByRole('heading', { name: 'Connexion interrompue' })).toBeVisible({ timeout: 7000 });
+    await expect(page.getByText(/réponse enregistrée/)).toHaveCount(0); await visual(`disconnected-projection-${width}`);
+    connectionFailure = false; await page.getByRole('button', { name: 'Réessayer maintenant' }).click();
+    await expect(page.getByRole('heading', { name: session.questions[0].title })).toBeVisible();
+    responseCount = 8; session = { ...session, rehearsal: true, status: 'waiting', activeQuestionId: null, resultsVisible: false, version: session.version + 1 };
+  }
+  assert.equal(errors.length, 0, errors.join('\n'));
+  assert(writes.every(value => !value.path.includes('outreach')));
+  await writeFile(resolve(output, 'report.json'), JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), checks, commandCount: commands.length, pageErrors: errors, realEmailSent: false, productionWrites: false }, null, 2));
+  process.stdout.write(JSON.stringify({ status: 'passed', checks: checks.length, report: resolve(output, 'report.json') }) + '\n');
+} catch (error) { process.stderr.write(JSON.stringify({ pageErrors: errors }) + '\n'); throw error; } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

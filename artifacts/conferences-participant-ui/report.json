@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T15:42:24.949Z",
+  "checks": [
+    {
+      "width": 390,
+      "check": "guest notice, no automatic join and accessible welcome"
+    },
+    {
+      "width": 390,
+      "check": "exclusive choice and draft preserved by polling, accessible without overflow"
+    },
+    {
+      "width": 390,
+      "check": "failed confirmation retried with same payload, restored immutable answer after reload"
+    },
+    {
+      "width": 390,
+      "check": "new question resets choices, single choice enforced, closure prevents submission"
+    },
+    {
+      "width": 390,
+      "check": "network recovery and ended session accessible"
+    },
+    {
+      "width": 390,
+      "check": "invalid or expired link, no browser storage of answers"
+    },
+    {
+      "width": 1440,
+      "check": "guest notice, no automatic join and accessible welcome"
+    },
+    {
+      "width": 1440,
+      "check": "exclusive choice and draft preserved by polling, accessible without overflow"
+    },
+    {
+      "width": 1440,
+      "check": "failed confirmation retried with same payload, restored immutable answer after reload"
+    },
+    {
+      "width": 1440,
+      "check": "new question resets choices, single choice enforced, closure prevents submission"
+    },
+    {
+      "width": 1440,
+      "check": "network recovery and ended session accessible"
+    },
+    {
+      "width": 1440,
+      "check": "invalid or expired link, no browser storage of answers"
+    }
+  ],
+  "pageErrors": [],
+  "realEmails": 0,
+  "productionRequests": 0
+}

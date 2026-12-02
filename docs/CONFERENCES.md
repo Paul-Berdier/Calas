@@ -1,0 +1,53 @@
+# Conférences : questions et votes
+
+## Périmètre
+
+Décision de Paul du 2 décembre 2026 : le site sert uniquement aux questions et aux votes. Les diapositives restent dans PowerPoint, Canva ou le logiciel choisi par les intervenantes. Aucun import de slides, visioconférence, enregistrement vidéo, replay ou questionnaire individuel de diagnostic n’est ajouté.
+
+Les comptes actuels de Sara, Agnès et Paul utilisent leurs droits existants. La rubrique Conférences est partagée entre les éditeurs et administrateurs ; le public ne peut accéder ni aux modèles, ni aux archives, ni à la régie. Une page de projection privée peut être partagée à l’écran, sans partager l’administration entière.
+
+## Préparer puis animer
+
+1. Dans **Conférences**, créer un questionnaire ou choisir le modèle **Stress et émotions au travail**. Relire le titre, les questions et les choix. « Aucun » et « Nulle part » excluent les autres choix lorsque la case d’exclusivité est cochée.
+2. Enregistrer. Les modèles se modifient, se dupliquent et s’archivent ; archiver un modèle conserve ses sessions.
+3. Créer une **répétition** pour tester avec les téléphones. Son lien expire après 24 h et ses résultats sont distincts. Aucune réponse fictive n’est créée automatiquement.
+4. Pour l’intervention, créer une **session réelle**, avec un titre visible par les participants. Le lien expire après sept jours à compter de la création ; le préparer durant la semaine de la conférence. Chaque session fige une copie des questions : modifier le modèle ne change pas une session déjà créée.
+5. Ouvrir la fenêtre de présentation, puis afficher son QR code ou son code à douze caractères. Les participants peuvent aussi ouvrir `/participer/` et saisir le code. Leur bouton « Participer » initialise un cookie technique temporaire ; aucun compte, nom ou e-mail n’est demandé.
+6. Dans la régie, ouvrir la question souhaitée. Les téléphones se mettent à jour toutes les 2,5 secondes environ, sous réserve de la connexion. Fermer le vote puis révéler les résultats, ou les afficher pendant le vote si cela convient à l’animation. Revenir à une question conserve ses réponses.
+7. Terminer la session après l’intervention. Cette action est confirmée et définitive ; pour une nouvelle intervention, créer une nouvelle session. Les bilans restent consultables et exportables en CSV.
+
+Partager uniquement la **fenêtre de présentation** dans l’outil de visioconférence. Les résultats ne sont pas insérés automatiquement à l’intérieur des diapositives.
+
+## Mesures et confidentialité
+
+Les nombres correspondent à des réponses enregistrées par question. Un identifiant de navigateur limite les doublons, mais ne garantit pas une personne physique distincte : changer de navigateur, effacer le cookie ou partager un appareil modifie cette correspondance. Aucun taux de présence ni nombre de salariés uniques n’est déduit.
+
+Pour les questions à choix multiples, chaque pourcentage utilise le nombre de réponses à la question ; leur somme peut dépasser 100 %. Les valeurs ne sont pas des scores de santé ou un diagnostic RPS.
+
+En session réelle, les répartitions sont masquées sous cinq réponses dans les API administratives, la projection et le CSV. Le total de réponses reste affiché. Une répétition permet de voir les répartitions dès une réponse. Ce seuil est une précaution, pas une garantie d’anonymat : le contexte d’une petite équipe, des catégories rares ou des observations successives peuvent permettre des déductions. L’équipe doit relire le bilan avant de le remettre à une direction ou un CSE et ne pas créer de questions identifiantes.
+
+L’API mobile ne retourne que le titre, l’état, la question active et la propre réponse du navigateur. Elle ne retourne ni autres réponses, ni résultats, ni questions futures. Les réponses sont associées à des empreintes HMAC distinctes par session **et par question**, sans nom, e-mail, adresse IP ni horodatage individuel dans la table des réponses. Les compteurs de sécurité sont séparés, hachés et conservés temporairement. Aucun lien avec les contacts de prospection ; aucune réponse envoyée à une IA.
+
+La maintenance conserve uniquement les agrégats et supprime les réponses et leurs empreintes trente jours après l’expiration du lien (au passage horaire suivant). Les petites répartitions masquées restent masquées dans les archives. Les copies de sauvegarde suivent leur propre rétention documentée dans BACKUP.md ; une restauration ancienne doit réexécuter la maintenance avant ouverture du service. Les pages sont sans cache, sans référencement et sans transmission du code par Referer.
+
+## Installation et exploitation
+
+Appliquer explicitement la migration additive `0008_conference_voting.sql` après sauvegarde. Accorder les droits de données sur `conference_templates`, `conference_sessions` et `conference_responses` au rôle applicatif ; le rôle de sauvegarde a besoin de SELECT. Aucune séquence ajoutée, aucune table existante modifiée. Les dumps PostgreSQL complets incluent ces tables.
+
+Configurer `CONFERENCE_RETENTION_ENABLED=true` sur le service web après migration. Le lanceur standalone démarre une maintenance différée d’une minute puis horaire avec un pool séparé limité à une connexion ; il n’applique jamais de migration et ne crée aucun contenu. Sans ce drapeau, aucune purge n’est exécutée. Le job ne nécessite pas de nouveau service ni d’abonnement. Contrôler ses erreurs génériques dans les logs ; aucune réponse ni clé n’y est affichée.
+
+Les mutations sont contrôlées côté serveur : session/rôle pour la régie, origine et taille de corps, limites de cadence, code de session aléatoire et cookie HttpOnly pour les votes. Le verrou de session et la contrainte SQL empêchent les doubles enregistrements et assurent un ordre cohérent entre vote et fermeture. Une version obsolète du pilotage donne un conflit plutôt qu’un écrasement silencieux. Le site et PostgreSQL restent requis pendant l’intervention ; aucune promesse de mode hors ligne.
+
+La première version utilise une actualisation HTTP bornée, sans infrastructure temps réel supplémentaire. La reprise après une coupure garde les réponses confirmées dans PostgreSQL. Un second envoi identique renvoie l’accusé déjà enregistré ; une tentative de changer sa réponse est refusée. La capacité réelle doit être vérifiée pour le volume de l’événement ; cent écritures concurrentes en recette ne constituent pas une garantie de mille participants en production.
+
+## Source du modèle
+
+Les cinq questions proviennent du document partagé par Paul : [Les 5 questions Wooclap – Conférence stress et émotions](https://docs.google.com/document/d/1rscsZg-mHpUIQJSqxd0VH2_YtIWy1VT6L2fDMfSwc0k/edit), consulté le 2 décembre 2026. Deux questions à choix multiples, trois à choix unique. Les références aux slides et le code d’événement Wooclap ne sont pas intégrés au module ; aucun lien vers un service externe n’est nécessaire pour participer.
+
+## Contrôles
+
+- `pnpm test:conferences` : validation, dédoublonnage, résultats, versions et maintenance. `RUN_CONFERENCE_INTEGRATION=1` active la base PostgreSQL isolée, la concurrence et les tests de rétention.
+- `pnpm check:conferences-ui` : vrais composants avec réponses synthétiques, accessibilité et parcours sur téléphone/ordinateur.
+- Après `pnpm build`, `pnpm --filter @calas/web exec tsx ../../scripts/conferences-http-check.ts` : vraie base locale isolée, connexion, cookies, API et navigation du serveur standalone ; aucun courriel externe.
+
+Les preuves effectivement obtenues et l’état de publication sont consignés dans VALIDATION.md. Une recette locale n’atteste pas un déploiement ni une conférence réelle.

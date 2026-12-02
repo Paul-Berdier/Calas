@@ -1,5 +1,31 @@
 # Migration vers le CMS Calas Conseil
 
+## Conférences et votes — 2 décembre 2026
+
+**État : implémenté et testé localement, pas déployé.** La demande de Paul porte uniquement sur les questions, votes et résultats ; aucun import de slides n’est ajouté. Les conférences préparées, les sessions réelles et les répétitions sont séparées. Voir [CONFERENCES.md](CONFERENCES.md) pour le fonctionnement et [VALIDATION.md](VALIDATION.md) pour les preuves locales.
+
+La migration additive `0008_conference_voting.sql` crée les trois tables `conference_templates`, `conference_sessions` et `conference_responses`, leurs contraintes et leurs index. Elle ne modifie aucune table existante, n’ajoute aucune séquence et ne crée aucun contenu ni compte. Le journal et l’instantané Drizzle sont conservés. Les recettes emploient des bases PostgreSQL locales isolées ; aucune application de cette migration en production n’est revendiquée.
+
+Avant la mise en service sur le projet Railway existant :
+
+1. Conserver une sauvegarde privée complète vérifiée de PostgreSQL et des médias ainsi que la référence du code déployé. Confirmer l’environnement cible ; ne pas lancer de seed sur la base existante.
+2. Appliquer explicitement `0008` avec le rôle opérateur via la procédure `pnpm db:migrate --apply --production-approved`. Le démarrage et le build ne doivent jamais appliquer la migration.
+3. Accorder au rôle applicatif les droits de données nécessaires et au rôle de sauvegarde la lecture des nouvelles tables. Les commandes attendues, après vérification des rôles de l’environnement, sont :
+
+   ```sql
+   GRANT SELECT, INSERT, UPDATE ON conference_templates, conference_sessions TO calas_app;
+   GRANT SELECT, INSERT, DELETE ON conference_responses TO calas_app;
+   GRANT SELECT ON conference_templates, conference_sessions, conference_responses TO calas_cloud_backup;
+   ```
+
+4. Déployer l’application recompilée puis activer `CONFERENCE_RETENTION_ENABLED=true` sur le service web existant, après présence de la migration et des droits. La sonde de disponibilité vérifie aussi la présence des trois nouvelles tables. La création de sessions en production est refusée si ce drapeau est absent. Le lanceur déclenche la maintenance une minute après démarrage puis toutes les heures avec une connexion dédiée au maximum ; aucun nouveau service n’est requis.
+5. Vérifier la connexion de l’équipe, les refus anonymes, les routes mobiles et la projection privée, puis créer une répétition explicitement pour une recette contrôlée. Vérifier les cookies, l’ouverture/fermeture, les résultats et l’export sans données personnelles. Ne pas utiliser une session réelle ou des réponses d’un public existant pour cette recette.
+6. Vérifier la lecture des trois tables par la sauvegarde, actualiser la référence de code des prochaines archives et enregistrer les preuves de migration, déploiement et recette distante. Ces opérations distantes restent à effectuer.
+
+La maintenance agrège puis efface les réponses et leurs empreintes trente jours après l’expiration du lien, au passage suivant. Les données archivées conservent les répartitions masquées sous cinq réponses réelles. Les dumps complets couvrent également les nouvelles tables ; leurs copies suivent la durée de conservation des sauvegardes documentée dans BACKUP.md. Après restauration d’une ancienne archive, réexécuter la maintenance avant d’exposer les sessions.
+
+Retour applicatif : les nouvelles tables peuvent rester en place avec le code précédent ; ne pas les supprimer pour revenir en arrière. Désactiver le module et les nouvelles participations pendant ce retour. Si la maintenance n’est plus exécutée par l’ancienne version, la reprendre explicitement avant réouverture pour respecter la conservation prévue. Les conférences et votes ne modifient ni les contenus éditoriaux ni les envois de prospection.
+
 ## IPRP d’Agnès — 12 novembre 2026
 
 Le modèle de personne reçoit un objet facultatif `iprp` contenant `registration`, `authority` et `validUntil`. Il est éditable sur la fiche Équipe et conservé dans les révisions JSON existantes : aucune migration SQL ni seed sur la base existante. La qualification globale de Sara et le numéro RPPS d’Agnès sont conservés. Les encadrés IPRP des profils sont blancs ; les deux enregistrements d’Agnès se répartissent avec retour à la ligne sur les petits écrans. Une date de validité dépassée masque l’encadré IPRP personnel.

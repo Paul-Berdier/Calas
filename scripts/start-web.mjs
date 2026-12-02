@@ -4,6 +4,7 @@ process.env.ASTRO_NODE_AUTOSTART='disabled';
 const {startServer}=await import('./server/entry.mjs');
 const {server,done}=startServer();
 let runner;
+let conferenceRetention;
 let stopping;
 
 async function shutdown(exitCode){
@@ -19,6 +20,7 @@ async function shutdown(exitCode){
    await Promise.all([
     new Promise((resolve,reject)=>server.server.close(error=>error?reject(error):resolve())),
     runner?.stop(),
+    conferenceRetention?.stop(),
    ]);
   }catch{exitCode=1;console.error('Calas : la fermeture du service a rencontré une erreur.');}
   finally{clearTimeout(deadline);process.exit(exitCode);}
@@ -36,6 +38,13 @@ try{
 }catch{
  // A background task configuration problem must not take the public website offline.
  console.error('Calas : le traitement intégré des campagnes n’a pas démarré. Vérifier le déploiement et la configuration.');
+}
+
+if(process.env.CONFERENCE_RETENTION_ENABLED==='true')try{
+ const {startConferenceRetentionRunner}=await import('./conference-retention.mjs');
+ if(!stopping)conferenceRetention=startConferenceRetentionRunner();
+}catch{
+ console.error('Calas : la maintenance des conférences n’a pas démarré. Vérifier la configuration.');
 }
 
 }

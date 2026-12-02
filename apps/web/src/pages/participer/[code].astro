@@ -1,0 +1,12 @@
+---
+import { ConferenceParticipant } from '../../components/conferences/ConferenceParticipant';
+import '../../components/conferences/conference-participant.css';
+const code = (Astro.params.code || '').toUpperCase();
+const valid = /^[A-Z2-9]{12}$/.test(code);
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+if (!valid) Astro.response.status = 404;
+---
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="noindex,nofollow" /><meta name="referrer" content="no-referrer" /><title>Questions en direct — Calas Conseil</title><link rel="icon" href="/brand/favicon.svg" /></head>
+<body class="cp-page"><a class="cp-skip" href="#participation">Aller à la participation</a><header class="cp-brand"><a href="/" aria-label="Calas Conseil, accueil"><img src="/brand/wordmark.svg" width="320" height="46" alt="Calas Conseil" /></a></header><main class="cp-main" id="participation">{valid ? <><ConferenceParticipant code={code} client:load /><noscript><div class="cp-noscript"><h1>Activez JavaScript pour participer.</h1><p>Les questions sont envoyées en direct par l’animatrice. Activez JavaScript dans votre navigateur, puis rechargez cette page.</p></div></noscript></> : <section class="cp-card"><h1>Ce lien n’est pas valide.</h1><p>Vérifiez le lien de la conférence ou saisissez le code affiché par l’animatrice.</p><a class="cp-button" href="/participer/">Saisir un code</a></section>}</main><footer class="cp-page-footer">La voie de la qualité relationnelle · <a href="/confidentialite/">Confidentialité</a></footer></body></html>

@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-02T16:03:25.333Z",
+  "status": "passed",
+  "scope": "local-development-only",
+  "node": "24.19.0",
+  "pnpm": "11.25.0",
+  "astroCheck": {
+    "files": 162,
+    "errors": 0,
+    "warnings": 0,
+    "hints": 35
+  },
+  "mcpTypecheck": "passed",
+  "eslint": "passed",
+  "astroBuild": "passed",
+  "backgroundRunnersBuild": "passed",
+  "backendTests": 15,
+  "retentionTests": 2,
+  "launcherTests": 3,
+  "adminUiChecks": 20,
+  "participantUiGroups": 12,
+  "httpGroups": 8,
+  "productionRequests": 0,
+  "externalEmails": 0,
+  "deployed": false
+}

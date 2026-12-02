@@ -1,0 +1,96 @@
+import {createHmac, randomBytes, randomInt} from 'node:crypto';
+import type {PoolClient} from 'pg';
+import type {Actor} from '../auth/permissions';
+import {getPool} from '../db';
+import {HttpError} from '../http';
+import {CONFERENCE_MIN_RESULTS, type ConferenceDetail, type ConferenceInput, type ConferenceList, type ConferencePublicState, type ConferenceQuestion, type ConferenceResult, type ConferenceSession, type ConferenceTemplate} from '../../lib/conferences';
+import {codePattern, conferenceInputSchema, conferenceUpdateSchema, controlSchema, pageSchema, participantPattern, sessionInputSchema, validated, validateSelection, voteSchema} from './validation';
+
+interface TemplateRow {id:string;version:number;title:string;description:string;questions:ConferenceQuestion[];archived:boolean;created_at:Date;updated_at:Date}
+interface SessionRow {id:string;template_id:string;title:string;code:string;rehearsal:boolean;version:number;status:ConferenceSession['status'];active_question_id:string|null;results_visible:boolean;questions:ConferenceQuestion[];archived_results:ConferenceResult[]|null;created_at:Date;expires_at:Date}
+const templateDto=(row:TemplateRow):ConferenceTemplate=>({id:row.id,version:row.version,title:row.title,description:row.description,questions:row.questions,archived:row.archived,createdAt:row.created_at.toISOString(),updatedAt:row.updated_at.toISOString()});
+const sessionDto=(row:SessionRow):ConferenceSession=>({id:row.id,templateId:row.template_id,title:row.title,code:row.code,rehearsal:row.rehearsal,version:row.version,status:row.status,activeQuestionId:row.active_question_id,resultsVisible:row.results_visible,questions:row.questions,createdAt:row.created_at.toISOString(),expiresAt:row.expires_at.toISOString()});
+const notFound=()=>new HttpError(404,'NOT_FOUND','Cette session est introuvable ou son lien a expiré.');
+function authorize(actor:Actor){if(!actor?.id||!['administrator','editor'].includes(actor.role))throw new HttpError(403,'FORBIDDEN','Cet accès est réservé à l’équipe Calas Conseil.');}
+function uuid(value:string){if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value))throw notFound();}
+function checkVersion(actual:number,expected:number){if(actual!==expected)throw new HttpError(409,'VERSION','Une autre personne a modifié cet élément. Actualisez avant de continuer.');}
+async function transaction<T>(work:(client:PoolClient)=>Promise<T>,readOnly=false):Promise<T>{
+ const client=await getPool().connect();try{await client.query(readOnly?'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY':'BEGIN');const value=await work(client);await client.query('COMMIT');return value;}catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+}
+async function audit(client:PoolClient,actor:Actor,action:string,id:string,title:string){await client.query('INSERT INTO audit_logs(action,actor_id,actor_name,resource_type,resource_id,title) VALUES($1,$2,$3,$4,$5,$6)',[action,actor.id,actor.name,'conference',id,title]);}
+function like(value:string){return '%'+value.replace(/[\\%_]/g,'\\$&')+'%';}
+export async function listConferenceTemplates(actor:Actor,query:unknown={}):Promise<ConferenceList<ConferenceTemplate>>{
+ authorize(actor);const options=validated(pageSchema,query);if(options.templateId)throw new HttpError(422,'QUERY','Ce filtre ne concerne que les sessions.');
+ return transaction(async client=>{const values=[like(options.q||'')];const total=Number((await client.query('SELECT count(*) FROM conference_templates WHERE title ILIKE $1',values)).rows[0].count);const rows=await client.query<TemplateRow>('SELECT * FROM conference_templates WHERE title ILIKE $1 ORDER BY created_at DESC,id DESC LIMIT $2 OFFSET $3',[...values,options.limit,options.offset]);return {items:rows.rows.map(templateDto),total,offset:options.offset,limit:options.limit};},true);
+}
+export async function createConferenceTemplate(input:unknown,actor:Actor):Promise<ConferenceTemplate>{
+ authorize(actor);const value=validated(conferenceInputSchema,input);return transaction(async client=>{const row=(await client.query<TemplateRow>('INSERT INTO conference_templates(title,description,questions,created_by) VALUES($1,$2,$3,$4) RETURNING *',[value.title,value.description,JSON.stringify(value.questions),actor.id])).rows[0];await audit(client,actor,'conference.template.created',row.id,row.title);return templateDto(row);});
+}
+export async function updateConferenceTemplate(id:string,input:unknown,actor:Actor):Promise<ConferenceTemplate>{
+ authorize(actor);uuid(id);const value=validated(conferenceUpdateSchema,input);return transaction(async client=>{const row=(await client.query<TemplateRow>('SELECT * FROM conference_templates WHERE id=$1 FOR UPDATE',[id])).rows[0];if(!row)throw notFound();checkVersion(row.version,value.version);const updated=(await client.query<TemplateRow>('UPDATE conference_templates SET title=$2,description=$3,questions=$4,archived=$5,version=version+1,updated_at=now() WHERE id=$1 RETURNING *',[id,value.title,value.description,JSON.stringify(value.questions),value.archived??row.archived])).rows[0];await audit(client,actor,'conference.template.updated',id,updated.title);return templateDto(updated);});
+}
+export async function listConferenceSessions(actor:Actor,query:unknown={}):Promise<ConferenceList<ConferenceSession>>{
+ authorize(actor);const options=validated(pageSchema,query);return transaction(async client=>{const values=[options.templateId??null,like(options.q||'')];const where='WHERE ($1::uuid IS NULL OR template_id=$1) AND title ILIKE $2';const total=Number((await client.query('SELECT count(*) FROM conference_sessions '+where,values)).rows[0].count);const rows=await client.query<SessionRow>('SELECT * FROM conference_sessions '+where+' ORDER BY created_at DESC,id DESC LIMIT $3 OFFSET $4',[...values,options.limit,options.offset]);return {items:rows.rows.map(sessionDto),total,offset:options.offset,limit:options.limit};},true);
+}
+function newCode(){const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:12},()=>alphabet[randomInt(alphabet.length)]).join('');}
+export async function createConferenceSession(input:unknown,actor:Actor):Promise<ConferenceSession>{
+ authorize(actor);const value=validated(sessionInputSchema,input);
+ if(process.env.SITE_ENV==='production'&&process.env.CONFERENCE_RETENTION_ENABLED!=='true')throw new HttpError(503,'MAINTENANCE_REQUIRED','La maintenance des réponses doit être activée par l’administrateur technique avant de créer une session.');
+ return transaction(async client=>{const template=(await client.query<TemplateRow>('SELECT * FROM conference_templates WHERE id=$1 FOR SHARE',[value.templateId])).rows[0];if(!template)throw notFound();checkVersion(template.version,value.version);if(template.archived)throw new HttpError(409,'ARCHIVED','Restaurez cette conférence avant de créer une session.');
+ const row=(await client.query<SessionRow>("INSERT INTO conference_sessions(template_id,title,code,rehearsal,questions,created_by,expires_at) VALUES($1,$2,$3,$4,$5,$6,now()+($7::int*interval '1 day')) RETURNING *",[template.id,value.title,newCode(),value.rehearsal,JSON.stringify(template.questions),actor.id,value.rehearsal?1:7])).rows[0];await audit(client,actor,'conference.session.created',row.id,row.title);return sessionDto(row);});
+}
+async function sessionById(client:PoolClient,id:string,lock=false){uuid(id);const row=(await client.query<SessionRow>('SELECT * FROM conference_sessions WHERE id=$1'+(lock?' FOR UPDATE':''),[id])).rows[0];if(!row)throw notFound();return row;}
+async function sessionByCode(client:PoolClient,code:string,lock=false){if(!codePattern.test(code))throw notFound();const row=(await client.query<SessionRow>('SELECT * FROM conference_sessions WHERE code=$1 AND expires_at>now()'+(lock?' FOR SHARE':''),[code])).rows[0];if(!row)throw notFound();return row;}
+export function aggregateConferenceResults(questions:ConferenceQuestion[],rehearsal:boolean,rows:Array<{question_id:string;option_ids:string[]}>):ConferenceResult[]{
+ return questions.map(question=>{const replies=rows.filter(row=>row.question_id===question.id),responses=replies.length,suppressed=responses<(rehearsal?1:CONFERENCE_MIN_RESULTS);return {questionId:question.id,responses,suppressed,options:question.options.map(option=>{const count=replies.filter(row=>row.option_ids.includes(option.id)).length;return {id:option.id,label:option.label,count:suppressed?null:count,percentage:suppressed?null:Math.round(count/responses*1000)/10};})};});
+}
+async function results(client:PoolClient,row:SessionRow):Promise<ConferenceResult[]>{
+ if(row.archived_results)return row.archived_results;
+ // Aggregate in SQL: only counts leave the database, never voter identifiers or reply rows.
+ const counts=(await client.query<{question_id:string;option_id:string;count:number;responses:number}>(`WITH totals AS (SELECT question_id,count(*)::int responses FROM conference_responses WHERE session_id=$1 GROUP BY question_id), choices AS (SELECT question_id,jsonb_array_elements_text(option_ids) option_id FROM conference_responses WHERE session_id=$1) SELECT c.question_id,c.option_id,count(*)::int count,t.responses FROM choices c JOIN totals t USING(question_id) GROUP BY c.question_id,c.option_id,t.responses`,[row.id])).rows;
+ return row.questions.map(question=>{const matching=counts.filter(count=>count.question_id===question.id),responses=matching[0]?.responses??0,suppressed=responses<(row.rehearsal?1:CONFERENCE_MIN_RESULTS);return {questionId:question.id,responses,suppressed,options:question.options.map(option=>{const count=matching.find(value=>value.option_id===option.id)?.count??0;return {id:option.id,label:option.label,count:suppressed?null:count,percentage:suppressed?null:Math.round(count/responses*1000)/10};})};});
+}
+async function detail(client:PoolClient,row:SessionRow):Promise<ConferenceDetail>{return {session:sessionDto(row),results:await results(client,row),generatedAt:new Date().toISOString()};}
+export async function getConferenceSession(id:string,actor:Actor):Promise<ConferenceDetail>{authorize(actor);return transaction(async client=>detail(client,await sessionById(client,id)),true);}
+export async function controlConferenceSession(id:string,input:unknown,actor:Actor):Promise<ConferenceDetail>{
+ authorize(actor);const value=validated(controlSchema,input);return transaction(async client=>{const row=await sessionById(client,id,true);checkVersion(row.version,value.version);if(row.status==='ended'||row.expires_at.getTime()<=Date.now())throw new HttpError(409,'ENDED','Cette session est terminée ou expirée. Créez une nouvelle session.');
+ let status:ConferenceSession['status']=row.status,active=row.active_question_id,visible=row.results_visible;
+ if(value.action==='open'){if(!row.questions.some(question=>question.id===value.questionId))throw new HttpError(422,'QUESTION','Cette question ne fait pas partie de la session.');status='open';active=value.questionId!;visible=false;}
+ else if(value.action==='close'){if(row.status!=='open')throw new HttpError(409,'STATE','Aucun vote n’est ouvert.');status='closed';}
+ else if(value.action==='end'){status='ended';visible=false;}
+ else {if(!active)throw new HttpError(409,'STATE','Ouvrez une question avant d’afficher ses résultats.');visible=value.action==='reveal';}
+ const updated=(await client.query<SessionRow>('UPDATE conference_sessions SET status=$2,active_question_id=$3,results_visible=$4,version=version+1,updated_at=now() WHERE id=$1 RETURNING *',[id,status,active,visible])).rows[0];await audit(client,actor,'conference.session.'+value.action,id,row.title);return detail(client,updated);});
+}
+export function newParticipantToken(){return randomBytes(32).toString('base64url');}
+export function participantHash(token:string,sessionId:string,questionId:string){
+ if(!participantPattern.test(token))throw new HttpError(401,'JOIN_REQUIRED','Rejoignez la session avant de répondre.');
+ const secret=process.env.BETTER_AUTH_SECRET;if(!secret||secret.length<32)throw new Error('Conference secret unavailable');
+ return createHmac('sha256',secret).update('calas-conference-v1\0'+sessionId+'\0'+questionId+'\0'+token).digest('hex');
+}
+export async function getPublicConference(code:string,token?:string):Promise<ConferencePublicState>{
+ return transaction(async client=>{const row=await sessionByCode(client,code);const question=row.status==='ended'?null:row.questions.find(question=>question.id===row.active_question_id)??null;const joined=Boolean(token&&participantPattern.test(token));let selection:string[]|null=null;if(question&&joined){selection=(await client.query<{option_ids:string[]}>('SELECT option_ids FROM conference_responses WHERE session_id=$1 AND question_id=$2 AND voter_hash=$3',[row.id,question.id,participantHash(token!,row.id,question.id)])).rows[0]?.option_ids??null;}return {title:row.title,rehearsal:row.rehearsal,status:row.status,expiresAt:row.expires_at.toISOString(),question,selection,joined};},true);
+}
+export async function recordConferenceVote(code:string,token:string,input:unknown):Promise<{accepted:true;selection:string[]}>{
+ const value=validated(voteSchema,input);return transaction(async client=>{const row=await sessionByCode(client,code,true);const question=row.questions.find(question=>question.id===value.questionId);if(!question)throw new HttpError(422,'QUESTION','Cette question ne fait pas partie de la session.');const selection=validateSelection(question,value.optionIds),hash=participantHash(token,row.id,question.id);
+ const previous=(await client.query<{option_ids:string[]}>('SELECT option_ids FROM conference_responses WHERE session_id=$1 AND question_id=$2 AND voter_hash=$3',[row.id,question.id,hash])).rows[0];
+ if(previous){if(JSON.stringify(previous.option_ids)!==JSON.stringify(selection))throw new HttpError(409,'ALREADY_VOTED','Votre réponse est déjà enregistrée. Elle ne peut pas être remplacée.');return {accepted:true,selection};}
+ if(row.status!=='open'||row.active_question_id!==question.id)throw new HttpError(409,'VOTE_CLOSED','Le vote de cette question est fermé.');
+ const inserted=await client.query('INSERT INTO conference_responses(session_id,question_id,voter_hash,option_ids) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING question_id',[row.id,question.id,hash,JSON.stringify(selection)]);
+ if(!inserted.rowCount){const winner=(await client.query<{option_ids:string[]}>('SELECT option_ids FROM conference_responses WHERE session_id=$1 AND question_id=$2 AND voter_hash=$3',[row.id,question.id,hash])).rows[0];if(JSON.stringify(winner?.option_ids)!==JSON.stringify(selection))throw new HttpError(409,'ALREADY_VOTED','Votre réponse est déjà enregistrée. Elle ne peut pas être remplacée.');}
+ return {accepted:true,selection};});
+}
+const csvCell=(value:unknown)=>'"'+String(value??'').replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+export function conferenceCsv(value:ConferenceDetail):string{
+ const lines:unknown[][]=[['Session','Mode','Date','Question','Réponses enregistrées','Choix','Nombre','Pourcentage des répondants','Résultat protégé']];
+ for(const question of value.session.questions){const result=value.results.find(result=>result.questionId===question.id)!;for(const option of result.options)lines.push([value.session.title,value.session.rehearsal?'Répétition':'Réelle',value.session.createdAt,question.title,result.responses,option.label,option.count,option.percentage,result.suppressed?'Oui':'Non']);}
+ return '\uFEFF'+lines.map(line=>line.map(csvCell).join(';')).join('\r\n')+'\r\n';
+}
+/** Explicit maintenance only, never invoked from GET, build or application startup.
+ * Retain aggregate results; discard all question-scoped deduplication identifiers.
+ * The suppressed breakdowns stay suppressed after archival. */
+export async function archiveExpiredConferenceResponses():Promise<{sessions:number;responses:number}>{
+ return transaction(async client=>{const rows=(await client.query<SessionRow>("SELECT * FROM conference_sessions WHERE expires_at < now()-interval '30 days' AND archived_results IS NULL ORDER BY expires_at LIMIT 100 FOR UPDATE SKIP LOCKED")).rows;let responses=0;for(const row of rows){const aggregates=await results(client,row);await client.query("UPDATE conference_sessions SET archived_results=$2,status='ended',results_visible=false,version=version+1,updated_at=now() WHERE id=$1",[row.id,JSON.stringify(aggregates)]);responses+=(await client.query('DELETE FROM conference_responses WHERE session_id=$1',[row.id])).rowCount??0;}return {sessions:rows.length,responses};});
+}
+
+// Kept exported for scripts that construct explicit, reviewed conference inputs.
+export type {ConferenceInput};

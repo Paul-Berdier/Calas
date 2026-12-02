@@ -233,7 +233,7 @@
     margin-top: 0;
   }
 }
-@media (max-height: 710px) {
+@media (max-height: 760px) {
   .admin-sidebar {
     padding: 12px 16px;
   }
@@ -262,6 +262,11 @@
   .admin-sidebar-footer a {
     margin-bottom: 4px;
   }
+}
+@media (max-height: 650px) {
+  .admin-nav a { min-height: 30px; padding-block: 6px; }
+  .admin-brand { margin-bottom: 6px; }
+  .admin-sidebar-footer { padding-top: 6px; }
 }
 /* At extreme zoom/short heights, use the page's scroll instead of hiding links. */
 @media (max-height: 590px) and (min-width: 801px) {

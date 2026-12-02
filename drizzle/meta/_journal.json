@@ -57,6 +57,13 @@
       "when": 1794447381610,
       "tag": "0007_outreach_management",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796226070233,
+      "tag": "0008_conference_voting",
+      "breakpoints": true
     }
   ]
 }
