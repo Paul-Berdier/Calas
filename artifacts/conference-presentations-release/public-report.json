@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T18:25:25.767Z",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/diagnostic-rps/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/admin/login/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/participer/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/participer/confidentialite/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/api/health/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/api/ready/",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "https": true
+    },
+    {
+      "path": "ancienne adresse Railway",
+      "status": 308,
+      "canonicalRedirect": true
+    }
+  ],
+  "mutations": 0
+}

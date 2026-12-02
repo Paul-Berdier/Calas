@@ -2,7 +2,7 @@
 
 ## Présentations privées et réponses révélées — 2 décembre 2026
 
-**État : réalisation et recette locales en cours ; migration 0010 non encore appliquée en production.** La demande complémentaire remplace le périmètre initial limité aux votes : diapositives créées ou importées, notes privées, copie figée par session, résultats sur téléphone et explication facultative.
+**État : migration 0010 appliquée, déploiement et recette de production réussis.** La demande complémentaire remplace le périmètre initial limité aux votes : diapositives créées ou importées, notes privées, copie figée par session, résultats sur téléphone et explication facultative.
 
 La migration additive `0010_conference_presentations.sql` ajoute trois tables (fichiers et références modèles/sessions), les colonnes de diapositives et de révélation, et autorise un support sans question s’il contient des diapositives. Elle conserve tous les contenus existants. Les seules sessions mises à jour sont celles dont les résultats étaient encore visibles : leur question active est enregistrée comme révélée, leur version incrémentée et un vote ouvert est fermé. Les révélations masquées avant cette migration ne peuvent pas être reconstituées.
 
@@ -19,6 +19,8 @@ GRANT MAINTAIN ON conference_assets, media, media_deletions TO calas_cloud_backu
 ```
 
 Le rôle applicatif ne peut pas modifier les octets ou les métadonnées d’un fichier ; `UPDATE(id)` permet les verrous de ligne `FOR SHARE` / `FOR KEY SHARE` / `FOR UPDATE`. Le rôle de sauvegarde utilise `MAINTAIN` pour le verrou de table `SHARE`, qui échoue avec `SELECT` seul sous PostgreSQL 17. Pour les deux anciennes tables `media` et `media_deletions`, inspecter les droits puis ajouter uniquement le `MAINTAIN` manquant, sans retirer les droits existants. Pour chaque rôle de sauvegarde déjà présent, vérifier les nouvelles tables sans droits de modification/suppression, puis tester le verrou exact sous `SET LOCAL ROLE` dans un savepoint et rétablir le rôle opérateur par rollback du savepoint. Ces contrôles et les droits des nouvelles tables font partie de la transaction de migration.
+
+Migration appliquée le 2 décembre à 17 h 58 UTC après sauvegarde chiffrée vérifiée de 53 objets. Onze migrations et droits contrôlés, aucune session réelle active, aucun changement des contenus/comptes/envois/questions/réponses existants. Version `c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f` déployée à 18 h 24 UTC ; sauvegarde reconstruite avec cette version. Quatre groupes de recette privée et dix contrôles publics réussissent. Les seuls ajouts de recette sont un modèle archivé, une répétition terminée, deux réponses fictives et deux actifs privés. Voir `artifacts/conference-presentations-release/` et VALIDATION.md pour les preuves et limites.
 
 Retour applicatif : garder les tables et fichiers, fermer le module au public pendant le retour, puis rétablir le code compatible avant reprise des votes. L’ancien code ne connaît pas la fermeture définitive après révélation ; il ne doit pas servir des sessions révélées sans garde supplémentaire. Aucune suppression de données pour revenir en arrière.
 

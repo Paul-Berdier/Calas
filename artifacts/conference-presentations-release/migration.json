@@ -1,0 +1,111 @@
+{
+  "checkedAt": "2026-12-02T17:58:02.136Z",
+  "mode": "--migrate",
+  "deployedRevision": "01675ae6fbbd2c43cf30187d9a297e56df086093",
+  "migrationCount": 10,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "backupRoles": [
+    "calas_cloud_backup"
+  ],
+  "legacyPermissions": [
+    {
+      "role": "calas_cloud_backup",
+      "table": "media",
+      "read": true,
+      "maintain": true
+    },
+    {
+      "role": "calas_cloud_backup",
+      "table": "media_deletions",
+      "read": true,
+      "maintain": true
+    }
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4,
+    "templates": 2,
+    "sessions": 3,
+    "responses": 7
+  },
+  "activeRealSessions": 0,
+  "applied": "0010_conference_presentations",
+  "migrationCountAfter": 11,
+  "permissions": {
+    "conference_assets": {
+      "appRead": true,
+      "appInsert": true,
+      "appDelete": true,
+      "appUpdateIdOnly": true,
+      "publicAccess": false,
+      "backupRead": true,
+      "backupMaintain": true,
+      "backupDataMutation": false
+    },
+    "conference_template_assets": {
+      "appRead": true,
+      "appInsert": true,
+      "appDelete": true,
+      "appUpdateIdOnly": false,
+      "publicAccess": false,
+      "backupRead": true,
+      "backupMaintain": false,
+      "backupDataMutation": false
+    },
+    "conference_session_assets": {
+      "appRead": true,
+      "appInsert": true,
+      "appDelete": false,
+      "appUpdateIdOnly": false,
+      "publicAccess": false,
+      "backupRead": true,
+      "backupMaintain": false,
+      "backupDataMutation": false
+    }
+  },
+  "legacyBackupPermissionsAfter": [
+    {
+      "role": "calas_cloud_backup",
+      "table": "media",
+      "read": true,
+      "maintain": true
+    },
+    {
+      "role": "calas_cloud_backup",
+      "table": "media_deletions",
+      "read": true,
+      "maintain": true
+    }
+  ],
+  "backupShareLocksVerified": [
+    "calas_cloud_backup"
+  ],
+  "existingDataPreserved": true,
+  "questionnaireAndRepliesUnchanged": true,
+  "existingGrantScopesUnchanged": true,
+  "beforeCounts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4,
+    "templates": 2,
+    "sessions": 3,
+    "responses": 7
+  },
+  "afterCounts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4,
+    "templates": 2,
+    "sessions": 3,
+    "responses": 7
+  },
+  "backfilledSessions": 0,
+  "completedAt": "2026-12-02T17:58:04.923Z"
+}

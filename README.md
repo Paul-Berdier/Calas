@@ -59,7 +59,7 @@ La rubrique **Conférences** prépare des questionnaires et crée des sessions r
 
 L’onglet **Comparer les sessions** rapproche deux à quatre interventions sur leurs questions identiques, avec effectifs, pourcentages, écarts et export CSV. Les répétitions restent séparées et les petits effectifs protégés. Le connecteur IA peut lire les bilans et, avec la permission explicite `conferences`, préparer les questionnaires et piloter les votes. La migration `0009` autorise ce nouveau droit sans élargir les accès existants ; les personnes doivent reconnecter l’assistant pour le lui accorder. [Validation de cette évolution](docs/VALIDATION.md).
 
-La migration additive `0008` et les droits des rôles applicatif et de sauvegarde sont appliqués. La version `851161c3a309a95a5225b401643033cd132fcb72` est déployée sur le service Railway existant ; la maintenance de conservation est activée et le job de sauvegarde reconstruit avec cette version. Sept groupes de recette authentifiée et dix contrôles publics passent. Aucun e-mail, campagne ou contenu éditorial existant n’est modifié, aucun service ni abonnement ajouté. [Migration et exploitation](docs/MIGRATION.md) · [Preuves et limites](docs/VALIDATION.md).
+La version avec présentations `c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f` est en production, avec les onze migrations jusqu’à `0010` et le job de sauvegarde actualisé. Quatre groupes de recette authentifiée et dix contrôles publics passent. Aucun e-mail, campagne ou contenu éditorial existant n’est modifié, aucun service ni abonnement ajouté. Le Google Slides fourni reste à exporter en PDF puis à importer explicitement. [Migration et exploitation](docs/MIGRATION.md) · [Preuves et limites](docs/VALIDATION.md).
 
 ## Commandes principales
 

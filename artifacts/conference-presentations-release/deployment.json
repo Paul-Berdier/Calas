@@ -1,0 +1,194 @@
+{
+  "checkedAt": "2026-12-02T18:26:40.706Z",
+  "sourceRevision": "c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f",
+  "webDeployment": {
+    "id": "3801d711-3b17-4f4f-ae22-057e554cd927",
+    "status": "SUCCESS",
+    "createdAt": "2026-12-02T18:23:31.853Z",
+    "updatedAt": "2026-12-02T18:24:36.303Z",
+    "serviceId": "4811b664-6212-4cdf-a1b5-3f998d317367",
+    "environmentId": "cc59f611-8119-46f6-8f8d-d7c5d0d909a2",
+    "url": null,
+    "snapshotId": "01ae9b80-1195-4470-8e79-f5b0016b06a9",
+    "creator": {
+      "id": "bcd9f06d-4c05-4851-a809-510734d2619c",
+      "name": null,
+      "email": "paul.berdo@hotmail.com"
+    },
+    "canRollback": true,
+    "canRedeploy": true,
+    "regions": [
+      "europe-west4-drams3a"
+    ],
+    "meta": {
+      "reason": "deploy",
+      "commitMessage": "feat: add private conference decks and revealed participant results",
+      "commitHash": "c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f",
+      "branch": "codex/prospection-mcp"
+    }
+  },
+  "backupDeployment": {
+    "id": "c63c949a-c0f3-4542-82db-5dbfb2658843",
+    "status": "SUCCESS",
+    "createdAt": "2026-12-02T18:23:46.303Z",
+    "updatedAt": "2026-12-02T18:24:21.039Z",
+    "serviceId": "a9cf00aa-44e8-418a-a4ad-42dbf649f066",
+    "environmentId": "cc59f611-8119-46f6-8f8d-d7c5d0d909a2",
+    "url": null,
+    "snapshotId": "68c0f2c3-5dc3-4515-bed2-855b72aa982f",
+    "creator": {
+      "id": "bcd9f06d-4c05-4851-a809-510734d2619c",
+      "name": null,
+      "email": "paul.berdo@hotmail.com"
+    },
+    "canRollback": true,
+    "canRedeploy": true,
+    "regions": [
+      "europe-west4-drams3a"
+    ],
+    "meta": {
+      "reason": "deploy"
+    }
+  },
+  "environment": {
+    "environment": {
+      "id": "cc59f611-8119-46f6-8f8d-d7c5d0d909a2",
+      "name": "production"
+    },
+    "services": [
+      {
+        "serviceId": "a9cf00aa-44e8-418a-a4ad-42dbf649f066",
+        "serviceName": "Calas-Backup",
+        "state": "cronSucceeded",
+        "statusText": "Last run succeeded",
+        "activeDeployments": [
+          {
+            "id": "c63c949a-c0f3-4542-82db-5dbfb2658843",
+            "status": "SUCCESS",
+            "createdAt": "2026-12-02T18:23:46.303Z",
+            "statusUpdatedAt": "2026-12-02T18:24:21.038Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 0,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": {
+          "lastExecutionStatus": "succeeded",
+          "lastExecutionAt": "2026-12-02T18:25:59.907Z"
+        },
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": true,
+        "hasVolume": false
+      },
+      {
+        "serviceId": "4811b664-6212-4cdf-a1b5-3f998d317367",
+        "serviceName": "Calas-Web-Test",
+        "state": "online",
+        "statusText": "Online",
+        "activeDeployments": [
+          {
+            "id": "3801d711-3b17-4f4f-ae22-057e554cd927",
+            "status": "SUCCESS",
+            "createdAt": "2026-12-02T18:23:31.853Z",
+            "statusUpdatedAt": "2026-12-02T18:24:36.302Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 1,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": null,
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": false,
+        "hasVolume": false
+      },
+      {
+        "serviceId": "90e3bca8-9717-4e63-9518-4a56237e48e4",
+        "serviceName": "Calas-Monitor",
+        "state": "cronSucceeded",
+        "statusText": "Last run succeeded",
+        "activeDeployments": [
+          {
+            "id": "54213f0d-6df5-4880-892f-a7cfac807690",
+            "status": "SUCCESS",
+            "createdAt": "2026-11-11T23:06:28.357Z",
+            "statusUpdatedAt": "2026-11-11T23:06:56.828Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 0,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": {
+          "lastExecutionStatus": "succeeded",
+          "lastExecutionAt": "2026-12-02T18:25:46.167Z"
+        },
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": true,
+        "hasVolume": true
+      },
+      {
+        "serviceId": "bfe26d62-f97f-45ab-ba63-afa9e8fbbad8",
+        "serviceName": "Postgres",
+        "state": "online",
+        "statusText": "Online",
+        "activeDeployments": [
+          {
+            "id": "f35fec16-91da-46bd-ae75-af341773a6d4",
+            "status": "SUCCESS",
+            "createdAt": "2026-10-25T14:02:24.025Z",
+            "statusUpdatedAt": "2026-10-25T14:02:34.617Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 1,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": null,
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": false,
+        "hasVolume": true
+      }
+    ],
+    "pendingWork": [],
+    "summary": {
+      "totalServices": 4,
+      "servicesWithIssues": 0,
+      "totalFailures": 0
+    }
+  },
+  "limits": [
+    "Google Slides source not imported: official export returned 401",
+    "Backup run reverified existing daily archive, not a new capture of slides",
+    "Only synthetic rehearsal; no real participant or external email"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "checkedAt": "2026-12-02T18:26:02.943Z",
+  "mode": "--inspect",
+  "deployedRevision": "c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f",
+  "migrationCount": 11,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "backupRoles": [
+    "calas_cloud_backup"
+  ],
+  "legacyPermissions": [
+    {
+      "role": "calas_cloud_backup",
+      "table": "media",
+      "read": true,
+      "maintain": true
+    },
+    {
+      "role": "calas_cloud_backup",
+      "table": "media_deletions",
+      "read": true,
+      "maintain": true
+    }
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4,
+    "templates": 3,
+    "sessions": 4,
+    "responses": 9
+  },
+  "activeRealSessions": 0,
+  "permissions": {
+    "conference_assets": {
+      "appRead": true,
+      "appInsert": true,
+      "appDelete": true,
+      "appUpdateIdOnly": true,
+      "publicAccess": false,
+      "backupRead": true,
+      "backupMaintain": true,
+      "backupDataMutation": false
+    },
+    "conference_template_assets": {
+      "appRead": true,
+      "appInsert": true,
+      "appDelete": true,
+      "appUpdateIdOnly": false,
+      "publicAccess": false,
+      "backupRead": true,
+      "backupMaintain": false,
+      "backupDataMutation": false
+    },
+    "conference_session_assets": {
+      "appRead": true,
+      "appInsert": true,
+      "appDelete": false,
+      "appUpdateIdOnly": false,
+      "publicAccess": false,
+      "backupRead": true,
+      "backupMaintain": false,
+      "backupDataMutation": false
+    }
+  }
+}
