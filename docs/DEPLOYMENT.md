@@ -2,6 +2,20 @@
 
 Le projet Railway **Calas** héberge l’application Astro SSR, PostgreSQL et le bucket privé. Le service web historique `Calas-Web-Test` porte la production sous `www.calas-conseil.fr`. Le domaine est géré chez OVH, qui héberge également la boîte de contact. Les étapes de recette datées ci-dessous documentent les versions précédentes.
 
+## Conférences et votes — 2 décembre 2026
+
+Sur instruction de Paul, le service web existant est épinglé à `851161c3a309a95a5225b401643033cd132fcb72`, branche `codex/prospection-mcp`. Le déploiement `61b8f6df-1b75-4645-b419-e4857b2dc45e` réussit à 16 h 13 min 57 s UTC (17 h 13 à Paris). Les questionnaires, répétitions, votes mobiles et projection privée sont en production ; les slides restent dans leur logiciel habituel. `CONFERENCE_RETENTION_ENABLED=true` active la maintenance intégrée au service web. Aucun service ni abonnement n’est ajouté.
+
+Avant la bascule, une sauvegarde fraîche chiffrée PostgreSQL et médias est vérifiée à 16 h 11 UTC : 53 objets, 7 218 272 octets. La migration additive `0008` est appliquée explicitement par le propriétaire via le tunnel privé, terminée à 16 h 11 min 50 s UTC. Les neuf migrations et les droits minimaux de `calas_app` et `calas_cloud_backup` sont contrôlés après révocation des droits hérités trop larges sur les trois nouvelles tables. Les 33 documents, 14 médias, six comptes et quatre envois existants restent identiques. Aucun seed ou import éditorial n’est exécuté.
+
+Le job de sauvegarde existant est reconstruit depuis le même commit avec la migration `0008`, déploiement `3accad6c-9ba2-41e5-bd99-8ee818ba3b5e` réussi. `BACKUP_SOURCE_REVISION` correspond au commit web et le cron `0 6 * * *` reste inchangé. La reconstruction ne force pas une nouvelle archive quotidienne ; la sauvegarde immédiate avant migration est distincte.
+
+Sept groupes de recette distante passent avec une vraie connexion de Paul et deux navigateurs : accès et origine, cookies Secure, absence d’indexation, votes et fermeture, projection privée, export collectif et navigation mobile/ordinateur. La répétition est terminée, son modèle archivé et la session opérateur fermée. Trois réponses fictives restent soumises à la maintenance normale, sans donnée de public réel. Dix contrôles publics HTTPS passent, dont accueil, Diagnostic, santé PostgreSQL/S3, robots et sitemap. Aucun e-mail, campagne ni contenu éditorial existant n’est modifié. Rapports et captures : `artifacts/conferences-release/` ; détails dans [VALIDATION.md](VALIDATION.md).
+
+Les validations locales et le build Railway passent ; aucun workflow GitHub n’est déclenché sur cette branche sans pull request. Les commits documentaires suivants ne redéploient pas automatiquement le service épinglé. Le retour applicatif conserve les tables additives et exige la reprise de la maintenance avant réouverture ; voir [MIGRATION.md](MIGRATION.md).
+
+Le contrôle final à 16 h 17 UTC confirme le web et PostgreSQL en ligne, la sauvegarde prête avec son cron à 06 h UTC et la dernière exécution du moniteur réussie. Aucun service en anomalie, travail en attente ou erreur de maintenance observée depuis la bascule. Preuve : `artifacts/conferences-release/deployment.json` ; cette observation courte ne vaut pas vérification de la première purge ou de la prochaine sauvegarde quotidienne.
+
 ## IPRP personnel d’Agnès — 12 novembre 2026
 
 Le service web est épinglé à `22b36810657fd1605452ee4670f120695c4be637`, déploiement réussi `07c8f033-ba57-4512-9dfb-7e540a2d9bea`. Le contrat CMS accepte l’enregistrement IPRP personnel et le composant partagé affiche les encadrés blancs sur les profils. Aucune migration SQL ni import de média. Après bascule, seule la propriété `iprp` d’Agnès est publiée par API avec version attendue (v9 → v11), selon son récépissé DREETS Occitanie. Les dix contrôles publics distants et la préservation des données passent ; voir [VALIDATION.md](VALIDATION.md) et `artifacts/agnes-iprp-20261112/`.

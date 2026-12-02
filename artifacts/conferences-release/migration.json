@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-02T16:11:49.321Z",
+  "mode": "--migrate",
+  "deployedRevision": "22b36810657fd1605452ee4670f120695c4be637",
+  "migrationCount": 8,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "applied": "0008_conference_voting",
+  "checks": {
+    "app_access": true,
+    "backup_access": true,
+    "migrations": 9,
+    "templates": 0,
+    "sessions": 0,
+    "responses": 0
+  },
+  "limited": {
+    "minimum_privileges": true
+  },
+  "afterCounts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "completedAt": "2026-12-02T16:11:50.573Z"
+}

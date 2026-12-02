@@ -1,0 +1,46 @@
+{
+  "status": "success",
+  "checkedAt": "2026-12-02T16:17:50.716Z",
+  "origin": "https://www.calas-conseil.fr",
+  "projectId": "e030d2f5-36b9-4fad-817d-7a146a3c3c31",
+  "environmentId": "cc59f611-8119-46f6-8f8d-d7c5d0d909a2",
+  "sourceCommit": "851161c3a309a95a5225b401643033cd132fcb72",
+  "branch": "codex/prospection-mcp",
+  "webDeploymentId": "61b8f6df-1b75-4645-b419-e4857b2dc45e",
+  "webSucceededAt": "2026-12-02T16:13:57.701Z",
+  "previousWebDeploymentId": "07c8f033-ba57-4512-9dfb-7e540a2d9bea",
+  "previousSourceCommit": "22b36810657fd1605452ee4670f120695c4be637",
+  "migration": "0008_conference_voting",
+  "migrationCount": 9,
+  "conferenceRetentionEnabled": true,
+  "conferenceRetentionErrorsObserved": 0,
+  "backupDeploymentId": "3accad6c-9ba2-41e5-bd99-8ee818ba3b5e",
+  "backupSourceCommit": "851161c3a309a95a5225b401643033cd132fcb72",
+  "backupSchedule": "0 6 * * *",
+  "newScheduledArchiveClaimed": false,
+  "servicesWithIssues": 0,
+  "pendingWork": 0,
+  "newServices": 0,
+  "newSubscriptions": 0,
+  "authenticatedChecks": 7,
+  "publicChecks": 10,
+  "existingCountsPreserved": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "recipe": {
+    "realSessions": 0,
+    "rehearsals": 1,
+    "ended": true,
+    "templateArchived": true,
+    "syntheticResponses": 3,
+    "signedOut": true,
+    "emails": 0
+  },
+  "ci": {
+    "remoteRunTriggered": false,
+    "validation": "local checks, Railway builds and live acceptance"
+  }
+}

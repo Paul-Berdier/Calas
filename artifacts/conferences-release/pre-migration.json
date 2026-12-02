@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-02T16:10:44.851Z",
+  "mode": "--backup",
+  "deployedRevision": "22b36810657fd1605452ee4670f120695c4be637",
+  "migrationCount": 8,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "backup": {
+    "path": "C:\\Users\\Paul\\Documents\\Codage\\Calas\\backups\\calas-before-conferences-2026-12-02T16-10-44-852Z.calas-backup",
+    "sha256": "ef9417d409679e93592f11248d5e74096ee33f7f83796b2fac6c27c08aa9e03d",
+    "bytes": 7218272,
+    "objects": 53,
+    "verifiedAt": "2026-12-02T16:11:00.764Z"
+  }
+}

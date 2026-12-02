@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-02T16:15:11.772Z",
+  "mode": "--inspect",
+  "deployedRevision": "851161c3a309a95a5225b401643033cd132fcb72",
+  "migrationCount": 9,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "permissions": {
+    "templates_access": true,
+    "sessions_access": true,
+    "responses_access": true,
+    "backup_access": true,
+    "templates": 1,
+    "sessions": 1,
+    "responses": 3
+  }
+}

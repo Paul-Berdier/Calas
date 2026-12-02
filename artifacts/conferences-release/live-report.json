@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T16:14:58.881Z",
+  "mode": "apply",
+  "checks": [
+    "Connexion nominative réussie ; administration anonyme et origine externe refusées",
+    "Répétition distincte créée ; lien non indexable et projection/export privés",
+    "Deux navigateurs : vote unique, cookie sécurisé, accusé restauré et absence de résultats publics",
+    "Projection synchronisée, révélation/masquage et export collectif de la répétition",
+    "Choix multiples/exclusifs et refus d’un nouveau vote après fermeture",
+    "Navigation complète sans scroll interne sur ordinateur, menu mobile et régie réservée",
+    "Répétition terminée ; nouvelles participations refusées"
+  ],
+  "browserErrors": 0,
+  "blockedExternalRequests": 0,
+  "realEmails": 0,
+  "realSessionsCreated": 0,
+  "rehearsalSessionsCreated": 1,
+  "cleanup": {
+    "sessionEnded": true,
+    "templateArchived": true,
+    "signedOut": true
+  },
+  "sourceContentChanged": false,
+  "existingCampaignsChanged": false
+}

@@ -53,9 +53,11 @@ Les écrans **Prospection** et **Connexions IA** ajoutent les contacts professio
 
 La version déployée ajoute l’historique des envois paginé et recherchable, l’état du site et des sauvegardes, l’aperçu du texte final des courriels, les dates et comparaisons statistiques, les modèles réutilisables et la programmation des envois. La migration additive `0007_outreach_management.sql` est appliquée ; l’état des sauvegardes lit les marqueurs privés de supervision. La recette distante passe sur mobile et ordinateur, sans courriel de prospection. [État de validation](docs/VALIDATION.md) · [Procédure de migration](docs/MIGRATION.md). Aucun nouveau service ni abonnement n’est ajouté.
 
-### Conférences interactives — développement du 2 décembre
+### Conférences interactives — en production depuis le 2 décembre
 
-La rubrique **Conférences** prépare des questionnaires et crée des sessions réelles ou de répétition. Les participants rejoignent `/participer/` par code ou QR sans compte ; l’équipe pilote les questions et projette une fenêtre privée de résultats. Les slides restent dans leur logiciel habituel. Le modèle « Stress et émotions au travail » reprend les cinq questions fournies, sur choix explicite de l’éditrice. Aucune conférence ni session n’est créée pendant l’installation. Voir [le guide des conférences](docs/CONFERENCES.md), [la migration 0008](docs/MIGRATION.md) et [l’état des validations](docs/VALIDATION.md) avant mise en service.
+La rubrique **Conférences** prépare des questionnaires et crée des sessions réelles ou de répétition. Les participants rejoignent `/participer/` par code ou QR sans compte ; l’équipe pilote les questions et projette une fenêtre privée de résultats. Les slides restent dans leur logiciel habituel. Le modèle « Stress et émotions au travail » reprend les cinq questions fournies, sur choix explicite de l’éditrice. Aucune conférence ni session n’est créée pendant l’installation. Voir [le guide des conférences](docs/CONFERENCES.md).
+
+La migration additive `0008` et les droits des rôles applicatif et de sauvegarde sont appliqués. La version `851161c3a309a95a5225b401643033cd132fcb72` est déployée sur le service Railway existant ; la maintenance de conservation est activée et le job de sauvegarde reconstruit avec cette version. Sept groupes de recette authentifiée et dix contrôles publics passent. Aucun e-mail, campagne ou contenu éditorial existant n’est modifié, aucun service ni abonnement ajouté. [Migration et exploitation](docs/MIGRATION.md) · [Preuves et limites](docs/VALIDATION.md).
 
 ## Commandes principales
 

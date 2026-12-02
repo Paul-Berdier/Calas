@@ -2,15 +2,15 @@
 
 ## Conférences et votes — 2 décembre 2026
 
-**État : implémenté et testé localement, pas déployé.** La demande de Paul porte uniquement sur les questions, votes et résultats ; aucun import de slides n’est ajouté. Les conférences préparées, les sessions réelles et les répétitions sont séparées. Voir [CONFERENCES.md](CONFERENCES.md) pour le fonctionnement et [VALIDATION.md](VALIDATION.md) pour les preuves locales.
+**État : migration appliquée, déploiement et recette de production réussis.** La demande de Paul porte uniquement sur les questions, votes et résultats ; aucun import de slides n’est ajouté. Les conférences préparées, les sessions réelles et les répétitions sont séparées. Voir [CONFERENCES.md](CONFERENCES.md) pour le fonctionnement et [VALIDATION.md](VALIDATION.md) pour les preuves locales et distantes.
 
-La migration additive `0008_conference_voting.sql` crée les trois tables `conference_templates`, `conference_sessions` et `conference_responses`, leurs contraintes et leurs index. Elle ne modifie aucune table existante, n’ajoute aucune séquence et ne crée aucun contenu ni compte. Le journal et l’instantané Drizzle sont conservés. Les recettes emploient des bases PostgreSQL locales isolées ; aucune application de cette migration en production n’est revendiquée.
+La migration additive `0008_conference_voting.sql` crée les trois tables `conference_templates`, `conference_sessions` et `conference_responses`, leurs contraintes et leurs index. Elle ne modifie aucune table existante, n’ajoute aucune séquence et ne crée aucun contenu ni compte. Le journal et l’instantané Drizzle sont conservés. Après sauvegarde complète chiffrée et vérifiée de PostgreSQL et de 53 objets (7 218 272 octets), l’opérateur applique la migration explicitement via le tunnel privé le 2 décembre à 16 h 11 min 50 s UTC (17 h 11 à Paris). Le journal contient neuf migrations ; les 33 documents, 14 médias, six comptes et quatre envois existants sont conservés.
 
-Avant la mise en service sur le projet Railway existant :
+Procédure d’exploitation à conserver pour les prochaines installations :
 
 1. Conserver une sauvegarde privée complète vérifiée de PostgreSQL et des médias ainsi que la référence du code déployé. Confirmer l’environnement cible ; ne pas lancer de seed sur la base existante.
 2. Appliquer explicitement `0008` avec le rôle opérateur via la procédure `pnpm db:migrate --apply --production-approved`. Le démarrage et le build ne doivent jamais appliquer la migration.
-3. Accorder au rôle applicatif les droits de données nécessaires et au rôle de sauvegarde la lecture des nouvelles tables. Les commandes attendues, après vérification des rôles de l’environnement, sont :
+3. Vérifier les rôles et les privilèges hérités de l’environnement, puis limiter les droits des nouvelles tables aux besoins applicatifs et de sauvegarde. En production, les anciens droits hérités sont révoqués avant attribution et contrôle des droits suivants :
 
    ```sql
    GRANT SELECT, INSERT, UPDATE ON conference_templates, conference_sessions TO calas_app;
@@ -20,7 +20,11 @@ Avant la mise en service sur le projet Railway existant :
 
 4. Déployer l’application recompilée puis activer `CONFERENCE_RETENTION_ENABLED=true` sur le service web existant, après présence de la migration et des droits. La sonde de disponibilité vérifie aussi la présence des trois nouvelles tables. La création de sessions en production est refusée si ce drapeau est absent. Le lanceur déclenche la maintenance une minute après démarrage puis toutes les heures avec une connexion dédiée au maximum ; aucun nouveau service n’est requis.
 5. Vérifier la connexion de l’équipe, les refus anonymes, les routes mobiles et la projection privée, puis créer une répétition explicitement pour une recette contrôlée. Vérifier les cookies, l’ouverture/fermeture, les résultats et l’export sans données personnelles. Ne pas utiliser une session réelle ou des réponses d’un public existant pour cette recette.
-6. Vérifier la lecture des trois tables par la sauvegarde, actualiser la référence de code des prochaines archives et enregistrer les preuves de migration, déploiement et recette distante. Ces opérations distantes restent à effectuer.
+6. Vérifier la lecture des trois tables par la sauvegarde, reconstruire son image avec la migration, actualiser la référence de code des prochaines archives et enregistrer les preuves de migration, déploiement et recette distante.
+
+Le commit `851161c3a309a95a5225b401643033cd132fcb72` est en ligne sous le déploiement web `61b8f6df-1b75-4645-b419-e4857b2dc45e`, réussi à 16 h 13 min 57 s UTC (17 h 13 à Paris). `CONFERENCE_RETENTION_ENABLED=true` est activé. Le job de sauvegarde existant est reconstruit sous `3accad6c-9ba2-41e5-bd99-8ee818ba3b5e`, avec `BACKUP_SOURCE_REVISION` égal au commit web et le cron `0 6 * * *` conservé. Cette reconstruction prépare les prochaines archives ; elle ne force pas une nouvelle capture du jour. Aucun service ni abonnement n’est ajouté.
+
+La recette distante passe sept groupes authentifiés et dix contrôles publics. Elle conserve un modèle de recette archivé, une répétition terminée et trois réponses fictives, soumises à la maintenance normale ; aucune conférence réelle, donnée de participant, campagne ni livraison n’est créée. La session opérateur est fermée. Les nombres de documents, médias, comptes et envois restent identiques après recette. Preuves : `artifacts/conferences-release/pre-migration.json`, `migration.json`, `live-report.json`, `post-deployment-database.json`, `public-report.json` et captures associées.
 
 La maintenance agrège puis efface les réponses et leurs empreintes trente jours après l’expiration du lien, au passage suivant. Les données archivées conservent les répartitions masquées sous cinq réponses réelles. Les dumps complets couvrent également les nouvelles tables ; leurs copies suivent la durée de conservation des sauvegardes documentée dans BACKUP.md. Après restauration d’une ancienne archive, réexécuter la maintenance avant d’exposer les sessions.
 
