@@ -1,0 +1,20 @@
+{
+  "status": "verified",
+  "commit": "01675ae6fbbd2c43cf30187d9a297e56df086093",
+  "deploymentId": "995765f1-fa16-426c-a0f4-65944cbd44c6",
+  "deployedAt": "2026-12-02T17:17:48.113Z",
+  "origin": "https://www.calas-conseil.fr",
+  "migrationRequired": false,
+  "newServices": 0,
+  "unitAndDatabaseTestsPassed": 47,
+  "uiChecksPassed": 26,
+  "liveCheckGroupsPassed": 4,
+  "publicChecksPassed": 10,
+  "externalEmailsSent": 0,
+  "campaignMutations": 0,
+  "servicesWithIssues": 0,
+  "pendingOperations": 0,
+  "nativeOutlookAndGmailDeliveryTested": false,
+  "backupRevision": "80f9979ad0f74ff60aee13ff68892d175d2c0e6d",
+  "limitations": ["Previously received messages are unchanged", "Forced plain-text clients can still display rewritten URLs"]
+}

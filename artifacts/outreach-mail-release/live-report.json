@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-12-02T17:18:12.814Z",
+  "status": "passed",
+  "checks": [
+    "Authenticated HTML/text preview, anonymous/origin refusal, no-store and inactive links",
+    "Live mail preview at 1440px: HTML, text, inert links and no horizontal overflow",
+    "Live mail preview at 390px: HTML, text, inert links and no horizontal overflow",
+    "Existing delivery count unchanged; no send or campaign modification"
+  ],
+  "externalEmails": 0,
+  "campaignMutations": 0,
+  "browserErrors": [],
+  "blockedRequests": [],
+  "deliveryCountUnchanged": true,
+  "signedOut": true,
+  "completedAt": "2026-12-02T17:18:18.857Z"
+}

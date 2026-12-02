@@ -2,6 +2,10 @@
 
 Le projet Railway **Calas** héberge l’application Astro SSR, PostgreSQL et le bucket privé. Le service web historique `Calas-Web-Test` porte la production sous `www.calas-conseil.fr`. Le domaine est géré chez OVH, qui héberge également la boîte de contact. Les étapes de recette datées ci-dessous documentent les versions précédentes.
 
+## Courriels HTML et aperçu — 2 décembre 2026
+
+Le web est épinglé à `01675ae6fbbd2c43cf30187d9a297e56df086093`, déploiement `995765f1-fa16-426c-a0f4-65944cbd44c6` réussi à 17 h 17 min 48 s UTC. Les prochains messages comportent HTML et texte avec les mêmes destinations. L’aperçu privé est vérifié sur mobile et ordinateur, sans envoi externe ni mutation de campagne. Dix contrôles publics passent ; les quatre services sont sains. Aucune migration ni nouveau service. Le job de sauvegarde conserve `80f9979` et les dix migrations déjà appliquées. Voir `artifacts/outreach-mail-release/` et [VALIDATION.md](VALIDATION.md).
+
 ## Comparaison des conférences et MCP — 2 décembre 2026
 
 Le commit `80f9979ad0f74ff60aee13ff68892d175d2c0e6d` ajoute l’onglet de comparaison et huit outils MCP, avec la nouvelle permission explicite `conferences`. La migration `0009` est appliquée après sauvegarde vérifiée, sans modifier les scopes existants. Le web est déployé sous `a87025e1-2d02-4830-8f51-6a5e4f513acd`, réussi à 16 h 56 min 01 s UTC ; la sauvegarde est reconstruite sous `1339ec99-a4a0-425b-af48-00473d7cb3aa` avec cette révision, le nouveau journal et son horaire inchangé. Aucun nouveau service ni abonnement.
