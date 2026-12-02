@@ -1,5 +1,27 @@
 # Migration vers le CMS Calas Conseil
 
+## Présentations privées et réponses révélées — 2 décembre 2026
+
+**État : réalisation et recette locales en cours ; migration 0010 non encore appliquée en production.** La demande complémentaire remplace le périmètre initial limité aux votes : diapositives créées ou importées, notes privées, copie figée par session, résultats sur téléphone et explication facultative.
+
+La migration additive `0010_conference_presentations.sql` ajoute trois tables (fichiers et références modèles/sessions), les colonnes de diapositives et de révélation, et autorise un support sans question s’il contient des diapositives. Elle conserve tous les contenus existants. Les seules sessions mises à jour sont celles dont les résultats étaient encore visibles : leur question active est enregistrée comme révélée, leur version incrémentée et un vote ouvert est fermé. Les révélations masquées avant cette migration ne peuvent pas être reconstituées.
+
+Avant la migration : sauvegarde chiffrée vérifiée avec le code et le journal précédents (10 migrations), contrôle de l’absence de conférence réelle en cours et des nombres de contenus/comptes/envois. Appliquer explicitement 0010, vérifier 11 migrations, contraintes et droits des rôles applicatif/sauvegarde, puis déployer le code testé et reconstruire le job de sauvegarde existant. Le nouveau code de sauvegarde exige ces tables ; ne pas l’exécuter contre l’ancien schéma. Aucune migration au démarrage ni nouveau service.
+
+Droits après `0010`, à appliquer aux rôles confirmés dans l’environnement après vérification des privilèges hérités :
+
+```sql
+GRANT SELECT, INSERT, DELETE ON conference_assets, conference_template_assets TO calas_app;
+GRANT UPDATE(id) ON conference_assets TO calas_app;
+GRANT SELECT, INSERT ON conference_session_assets TO calas_app;
+GRANT SELECT ON conference_assets, conference_template_assets, conference_session_assets TO calas_cloud_backup;
+GRANT MAINTAIN ON conference_assets, media, media_deletions TO calas_cloud_backup;
+```
+
+Le rôle applicatif ne peut pas modifier les octets ou les métadonnées d’un fichier ; `UPDATE(id)` permet les verrous de ligne `FOR SHARE` / `FOR KEY SHARE` / `FOR UPDATE`. Le rôle de sauvegarde utilise `MAINTAIN` pour le verrou de table `SHARE`, qui échoue avec `SELECT` seul sous PostgreSQL 17. Pour les deux anciennes tables `media` et `media_deletions`, inspecter les droits puis ajouter uniquement le `MAINTAIN` manquant, sans retirer les droits existants. Pour chaque rôle de sauvegarde déjà présent, vérifier les nouvelles tables sans droits de modification/suppression, puis tester le verrou exact sous `SET LOCAL ROLE` dans un savepoint et rétablir le rôle opérateur par rollback du savepoint. Ces contrôles et les droits des nouvelles tables font partie de la transaction de migration.
+
+Retour applicatif : garder les tables et fichiers, fermer le module au public pendant le retour, puis rétablir le code compatible avant reprise des votes. L’ancien code ne connaît pas la fermeture définitive après révélation ; il ne doit pas servir des sessions révélées sans garde supplémentaire. Aucune suppression de données pour revenir en arrière.
+
 ## Conférences MCP et comparaison — 2 décembre 2026
 
 La demande de Paul ajoute les conférences au connecteur IA et la comparaison de deux à quatre sessions. Les statistiques utilisent les tables existantes, les agrégats conservés et les seuils en place. Aucun nouvel identifiant de participant ni service n’est ajouté.

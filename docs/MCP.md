@@ -2,16 +2,19 @@
 
 ## Conférences et bilans
 
-Le catalogue ajoute huit outils de conférences sur les deux transports :
+Le catalogue ajoute neuf outils de conférences sur les deux transports :
 
-- `calas_conference_templates` (`read`) : questionnaires complets, recherche et pagination, dix modèles maximum par page.
+- `calas_conference_templates` (`read`) : résumés des présentations, recherche et pagination, dix modèles maximum par page.
+- `calas_get_conference_template` (`read`) : modèle complet avec questions, diapositives et notes privées.
 - `calas_conference_sessions` (`read`) : sessions paginées, filtrables par modèle, recherche et mode réel/répétition.
 - `calas_get_conference_session` (`read`) : questions figées, état courant, version, liens et résultats collectifs protégés.
 - `calas_compare_conference_sessions` (`read`) : deux à quatre `sessionIds` distincts, dans l’ordre souhaité ; la première session sert de référence. Questions équivalentes uniquement, modes séparés, petits effectifs protégés et écarts en points. L’export CSV reste disponible dans l’administration ; il n’est pas dupliqué dans la réponse MCP.
-- `calas_create_conference_template` (`conferences`) : prépare un questionnaire avec ses questions et choix explicites.
+- `calas_create_conference_template` (`conferences`) : prépare un questionnaire et ses diapositives avec questions, choix et explications facultatives explicites. Les fichiers doivent d’abord être importés dans l’administration ; l’outil utilise leurs UUID privés.
 - `calas_update_conference_template` (`conferences`) : modifie la version relue ; la présence de `archived` exige `confirmation: true`.
 - `calas_create_conference_session` (`conferences`) : crée une session réelle ou une répétition à partir de la version relue du modèle, avec `confirmation: true`.
-- `calas_control_conference_session` (`conferences`) : ouvre, ferme, révèle, masque ou termine une session, avec sa version relue et `confirmation: true`. `questionId` est requis uniquement pour ouvrir une question.
+- `calas_control_conference_session` (`conferences`) : navigue (`navigate` + `slideId`), ouvre, ferme, révèle, masque ou termine une session, avec sa version relue et `confirmation: true`. `questionId` est requis uniquement pour ouvrir une question.
+
+Les écritures MCP restent plafonnées à 1 Mo ; les très grands supports doivent être édités dans l’administration. Une lecture complète dépassant le plafond de réponse du transport est refusée sans troncature silencieuse. Les anciens clients qui omettent `slides` lors d’une modification conservent les diapositives existantes. Une révélation ferme le vote et interdit sa réouverture ; les sessions restent des instantanés.
 
 Ces outils ne transmettent aucune réponse individuelle ni empreinte technique. Aucun outil ne vote pour le public. La confirmation signifie une instruction explicite de la personne, pas une décision autonome de l’assistant. Une clôture définitive ne peut pas être annulée. Les mêmes contrôles de version, rôle, expiration et confidentialité s’appliquent qu’à l’administration.
 

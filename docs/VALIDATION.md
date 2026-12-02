@@ -1,5 +1,17 @@
 # Revue éditoriale et autorisation de publication
 
+## Présentations privées et réponses sur téléphone — 2 décembre 2026
+
+La demande complémentaire ajoute un éditeur de diapositives titre/texte/image/question, l’import PDF avec sélection des pages, des notes privées et une projection intégrée. Les sessions figent leur support et protègent ses fichiers des suppressions. Révéler les résultats ferme le vote définitivement pour cette question ; les téléphones reçoivent uniquement les résultats agrégés protégés et l’explication facultative de la question active. Les diapositives et notes restent privées. Aucun contenu du diaporama partagé n’a été inventé ou importé automatiquement.
+
+Validation locale : 48 tests de conférences/comparaison/MCP/présentations avec PostgreSQL isolé, plus 7 tests d’actifs privés incluant un véritable dump, archive chiffrée et restauration dans une seconde base isolée. Les reprises simultanées d’import, références, verrous, fichiers invalides et empreintes sont vérifiés. Quatre tests de sauvegarde quotidienne/distante passent ; un test nécessitant le stockage S3 Docker est sauté dans cet environnement. L’aller-retour des nouveaux fichiers utilise un stockage de recette en mémoire, pas une restauration de production.
+
+Les parcours navigateur passent 26 contrôles de diapositives/import, 28 groupes participant avec 12 audits Axe, 20 contrôles administration/projection et 22 comparaisons. Les recettes standalone passent 11 groupes HTTP historiques et 3 groupes supplémentaires : véritable authentification, PostgreSQL isolé, stockage S3 local de protocole pour PDF/image, rendu PDF.js à 1280×720 et 1920×1080, session figée, confidentialité, vote et révélation. Aucun e-mail externe, erreur navigateur ou requête externe dans ces recettes. Preuves : `artifacts/conference-slides-ui/`, `conferences-participant-ui/`, `conferences-admin-ui/`, `conference-comparison-ui/`, `conferences-http/` et `conference-presentations-http/`.
+
+Astro check : 172 fichiers, zéro erreur, zéro avertissement, 35 indications de dépréciation. TypeScript MCP, ESLint, build Astro, lanceur et connecteur local compilent. Les nouvelles suites sont ajoutées aux commandes et à la CI ; cette mention ne revendique pas une exécution GitHub sur la branche courante.
+
+Limites : les pages PDF conservent leur mise en page mais ne deviennent pas éditables par objets ; les textes natifs sont modifiables. Animations et notes du logiciel source ne sont pas importées. L’export officiel du Google Slides fourni répond 401 ; son PDF reste à fournir/importer. Aucun chargement de masse ou événement réel n’est attesté. À ce stade, le déploiement et la migration 0010 restent à effectuer.
+
 ## Lisibilité des courriels Outlook — 2 décembre 2026
 
 Le message de prospection comporte désormais deux parties MIME, texte et HTML. Les destinations et le texte historique sont conservés ; la version HTML affiche trois liens nommés, sans ressources externes. Le contenu saisi est échappé. L’aperçu utilise le même formateur, avec les liens retirés et une CSP restrictive, dans un iframe sans permissions. Une bascule permet de relire la version texte. La réécriture Safe Links d’Outlook reste possible ; elle n’est plus affichée comme libellé en mode HTML. Les messages déjà reçus et la lecture forcée en texte brut restent hors de cette correction.

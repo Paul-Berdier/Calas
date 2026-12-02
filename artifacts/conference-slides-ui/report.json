@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "at": "2026-12-02T17:44:57.403Z",
+  "checks": [
+    "native-editor-1440",
+    "native-editor-390",
+    "keyboard-reorder-and-long-text-warning",
+    "pdf-selection-1440",
+    "pdf-selection-390",
+    "cancel-local-analysis-without-upload",
+    "pdf-editor-1440",
+    "pdf-editor-390",
+    "pdf-upload-retry-same-idempotency-key",
+    "image-editor-1440",
+    "image-editor-390",
+    "question-editor-1440",
+    "question-editor-390",
+    "duplicate-remaps-question-option-slide-and-link-ids",
+    "control-1440",
+    "control-390",
+    "title-projection-1440",
+    "title-projection-390",
+    "pdf-projection-1440",
+    "pdf-projection-390",
+    "pdf-projector-1280x720",
+    "results-and-explanation-1440",
+    "results-and-explanation-390",
+    "reveal-closes-vote-and-explanation-hidden-until-reveal",
+    "return-preserves-answers-and-network-error-hides-results",
+    "ended-session-disables-navigation"
+  ],
+  "uploadAttempts": [
+    {
+      "key": "ef4dc9b2-1a04-49f8-badd-70a4e130f1bc",
+      "name": "atelier.pdf"
+    },
+    {
+      "key": "ef4dc9b2-1a04-49f8-badd-70a4e130f1bc",
+      "name": "atelier.pdf"
+    },
+    {
+      "key": "d78440fb-76e0-45fb-881b-931c70ccbbda",
+      "name": "illustration.png"
+    }
+  ],
+  "commands": [
+    "navigate",
+    "navigate",
+    "open",
+    "reveal",
+    "navigate",
+    "navigate",
+    "reveal",
+    "end"
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "database": false,
+  "smtp": false,
+  "production": false
+}

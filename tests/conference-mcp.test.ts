@@ -22,7 +22,7 @@ const { migrate } = await import(pathToFileURL(require.resolve('drizzle-orm/node
 try { loadEnvFile(resolve(root, 'apps/web/.env')); } catch { /* The runner may supply a local environment. */ }
 const editor: Actor = { id: randomUUID(), name: 'Éditrice MCP de recette', email: 'conference-editor@example.test', role: 'editor' };
 const admin: Actor = { id: randomUUID(), name: 'Admin MCP de recette', email: 'conference-admin@example.test', role: 'administrator' };
-const readNames = ['calas_conference_templates', 'calas_conference_sessions', 'calas_get_conference_session', 'calas_compare_conference_sessions'];
+const readNames = ['calas_conference_templates', 'calas_get_conference_template', 'calas_conference_sessions', 'calas_get_conference_session', 'calas_compare_conference_sessions'];
 const writeNames = ['calas_create_conference_template', 'calas_update_conference_template', 'calas_create_conference_session', 'calas_control_conference_session'];
 const legacyScopes = agentScopes.filter(scope => scope !== 'conferences');
 const read: AgentAccess = { actor: editor, tokenId: randomUUID(), scopes: ['read'] };
@@ -66,7 +66,7 @@ test('conference consent and personal token schemas expose seven bounded scopes 
 
 test('conference tools validate confirmations, versions, bounded payloads and controls before execution', async () => {
   const input = fixture(), id = randomUUID(), questionId = input.questions[0].id;
-  const oversized = { ...input, questions: Array.from({ length: 30 }, () => ({ id: randomUUID(), title: '界'.repeat(700), type: 'single' as const, options: Array.from({ length: 12 }, (_, index) => ({ id: randomUUID(), label: index + '界'.repeat(220) })) })) };
+  const oversized = { ...input, slides: Array.from({length:80},()=>({id:randomUUID(),kind:'text',title:'Texte',notes:'界'.repeat(4000),body:'界'.repeat(6000)})) };
   let executions = 0;
   const rejected: Array<[string, unknown]> = [
     ['calas_create_conference_session', { templateId: id, title: 'Répétition', rehearsal: true, version: 0 }],
@@ -81,6 +81,8 @@ test('conference tools validate confirmations, versions, bounded payloads and co
     ['calas_control_conference_session', { id, version: 0, action: 'close', questionId, confirmation: true }],
     ['calas_control_conference_session', { id, version: 0, action: 'end', confirmation: true, optionIds: [randomUUID()] }],
     ['calas_control_conference_session', { id, action: 'reveal', confirmation: true }],
+    ['calas_control_conference_session', { id, version:0, action: 'navigate', confirmation: true }],
+    ['calas_control_conference_session', { id, version:0, action: 'open', questionId, slideId:randomUUID(), confirmation: true }],
     ['calas_create_conference_template', { ...input, questions: [input.questions[0], input.questions[0]] }],
     ['calas_create_conference_template', { ...input, title: 'x'.repeat(181) }],
     ['calas_create_conference_template', oversized],
@@ -93,6 +95,7 @@ test('conference tools validate confirmations, versions, bounded payloads and co
     ['calas_compare_conference_sessions', { sessionIds: Array.from({ length: 5 }, () => randomUUID()) }],
   ];
   for (const [name, args] of rejected) await assert.rejects(() => callAgentTool(edit, name, args, async () => { executions++; }), { status: 422 });
+  await assert.rejects(()=>callAgentTool(edit,'calas_create_conference_template',oversized),error=>error instanceof Error&&error.message.includes('Administration → Conférences'));
   assert.equal(executions, 0);
   const valid: Array<[string, unknown]> = [
     ['calas_create_conference_template', input],
@@ -174,8 +177,9 @@ test('conference MCP uses local PostgreSQL, actual personal/OAuth grants and the
       const call = async (name: string, args: unknown) => callAgentTool(await grant.access(), name, args);
       const input = fixture();
       const template = await call('calas_create_conference_template', input) as ConferenceTemplate;
-      const page = await call('calas_conference_templates', { q: input.title, limit: 10 }) as ConferenceList<ConferenceTemplate>;
-      assert.deepEqual(page.items.find(value => value.id === template.id)?.questions, input.questions);
+      const page = await call('calas_conference_templates', { q: input.title, limit: 10 }) as ConferenceList<{id:string;questionCount:number;slideCount:number}>;
+      const summary=page.items.find(value=>value.id===template.id)!;assert.equal(summary.questionCount,input.questions.length);assert.equal(summary.slideCount,0);assert(!('questions' in summary));assert(!('slides' in summary));
+      const complete=await call('calas_get_conference_template',{id:template.id}) as ConferenceTemplate;assert.deepEqual(complete.questions,input.questions);assert.deepEqual(complete.slides,[]);
       const changed = { ...input, description: 'Description corrigée, questions inchangées.' };
       const updated = await call('calas_update_conference_template', { id: template.id, changes: { ...changed, version: template.version } }) as ConferenceTemplate;
       assert.equal(updated.version, 1);

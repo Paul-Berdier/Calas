@@ -1,13 +1,21 @@
-/** Shared contract for the questions-only conference module. No slide or attendee identity. */
+/** Shared contract for private presentations and public conference participation. */
 export interface ConferenceOption { id: string; label: string; exclusive?: boolean }
-export interface ConferenceQuestion { id: string; title: string; type: 'single' | 'multiple'; options: ConferenceOption[] }
-export interface ConferenceInput { title: string; description: string; questions: ConferenceQuestion[] }
-export interface ConferenceTemplate extends ConferenceInput { id: string; version: number; archived: boolean; createdAt: string; updatedAt: string }
+export interface ConferenceQuestion { id: string; title: string; type: 'single' | 'multiple'; options: ConferenceOption[]; explanation?: string }
+interface ConferenceSlideBase { id: string; title: string; notes: string }
+export type ConferenceSlide = ConferenceSlideBase & (
+  | {kind:'title'|'text';body:string}
+  | {kind:'image';assetId:string;alt:string}
+  | {kind:'pdf';assetId:string;page:number}
+  | {kind:'question';questionId:string}
+);
+export interface ConferenceInput { title: string; description: string; questions: ConferenceQuestion[]; slides?: ConferenceSlide[] }
+export interface ConferenceTemplate extends ConferenceInput { slides: ConferenceSlide[]; id: string; version: number; archived: boolean; createdAt: string; updatedAt: string }
 export type ConferenceStatus = 'waiting' | 'open' | 'closed' | 'ended';
 export interface ConferenceSession {
   id: string; templateId: string; title: string; code: string; rehearsal: boolean;
   version: number; status: ConferenceStatus; activeQuestionId: string | null;
-  resultsVisible: boolean; questions: ConferenceQuestion[]; createdAt: string; expiresAt: string;
+  resultsVisible: boolean; questions: ConferenceQuestion[]; slides: ConferenceSlide[];
+  activeSlideId: string | null; revealedQuestionIds: string[]; createdAt: string; expiresAt: string;
 }
 export interface ConferenceResult {
   questionId: string; responses: number; suppressed: boolean;
@@ -39,12 +47,15 @@ export interface ConferenceComparison {
 }
 export interface ConferenceList<T> { items: T[]; total: number; offset: number; limit: number }
 export interface ConferencePublicState {
-  title: string; rehearsal: boolean; status: ConferenceStatus; expiresAt: string;
-  question: ConferenceQuestion | null; selection: string[] | null; joined: boolean;
+  title: string; rehearsal: boolean; status: ConferenceStatus; expiresAt: string; version: number;
+  question: Omit<ConferenceQuestion,'explanation'> | null; selection: string[] | null; joined: boolean;
+  result: ConferenceResult | null; explanation: string | null;
 }
-export type ConferenceCommand = 'open' | 'close' | 'reveal' | 'hide' | 'end';
+export type ConferenceCommand = 'open' | 'close' | 'reveal' | 'hide' | 'end' | 'navigate';
 export const CONFERENCE_POLL_MS = 2500;
 export const CONFERENCE_MIN_RESULTS = 5;
+// Covers all 80 slides and 30 questions at their text limits, including JSON escapes.
+export const CONFERENCE_DOCUMENT_MAX_BYTES = 8_000_000;
 
 /** Explicitly selected by an editor; never seeded or published during installation. */
 export function stressConferencePreset(): ConferenceInput {

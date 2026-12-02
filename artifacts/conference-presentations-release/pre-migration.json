@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-02T17:52:42.523Z",
+  "mode": "--backup",
+  "deployedRevision": "01675ae6fbbd2c43cf30187d9a297e56df086093",
+  "migrationCount": 10,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "backupRoles": [
+    "calas_cloud_backup"
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4,
+    "templates": 2,
+    "sessions": 3,
+    "responses": 7
+  },
+  "activeRealSessions": 0,
+  "backup": {
+    "path": "C:\\Users\\Paul\\Documents\\Codage\\Calas\\backups\\calas-before-conference-presentations-2026-12-02T17-52-42-525Z.calas-backup",
+    "sha256": "90e52316b8c3e57ca2d288c25b11f2048198713e2785c41972f98e188a1008b9",
+    "bytes": 7232119,
+    "objects": 53,
+    "verifiedAt": "2026-12-02T17:52:57.872Z"
+  }
+}

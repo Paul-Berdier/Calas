@@ -1,0 +1,80 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T17:56:54.541Z",
+  "postgresVersion": "17.12",
+  "checks": [
+    {
+      "name": "backup SELECT-only: exact table SHARE lock",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "app UPDATE(id)-only: SELECT row FOR SHARE",
+      "passed": true,
+      "expected": "success"
+    },
+    {
+      "name": "app UPDATE(id)-only: SELECT row FOR KEY SHARE",
+      "passed": true,
+      "expected": "success"
+    },
+    {
+      "name": "app UPDATE(id)-only: SELECT row FOR UPDATE",
+      "passed": true,
+      "expected": "success"
+    },
+    {
+      "name": "app UPDATE(id)-only: other-column UPDATE must fail",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "backup SELECT-only: UPDATE must fail",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "backup SELECT-only: DELETE must fail",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "backup SELECT plus column UPDATE(id): table SHARE lock",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "backup SELECT plus MAINTAIN: table SHARE lock",
+      "passed": true,
+      "expected": "success"
+    },
+    {
+      "name": "backup MAINTAIN: UPDATE must fail",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "backup MAINTAIN: DELETE must fail",
+      "passed": false,
+      "code": "42501",
+      "expected": "42501"
+    },
+    {
+      "name": "savepoint rollback restores operator role after MAINTAIN lock",
+      "passed": true,
+      "expected": "success"
+    },
+    {
+      "name": "backup SELECT plus table UPDATE: table SHARE lock",
+      "passed": true,
+      "expected": "success"
+    }
+  ],
+  "productionConnections": 0
+}

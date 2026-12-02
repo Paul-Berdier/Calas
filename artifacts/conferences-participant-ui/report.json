@@ -1,10 +1,14 @@
 {
   "status": "passed",
-  "checkedAt": "2026-12-02T16:52:48.460Z",
+  "checkedAt": "2026-12-02T17:32:22.358Z",
   "checks": [
     {
       "width": 390,
       "check": "guest notice, no automatic join and accessible welcome"
+    },
+    {
+      "width": 390,
+      "check": "unjoined state never displays injected aggregate or explanation"
     },
     {
       "width": 390,
@@ -16,7 +20,35 @@
     },
     {
       "width": 390,
+      "check": "revealed collective counts and percentages, multi-choice denominator, explanation and unchanged own answer, accessible without overflow"
+    },
+    {
+      "width": 390,
+      "check": "hide removes aggregate and explanation, older server version cannot restore revealed data or alter own vote"
+    },
+    {
+      "width": 390,
+      "check": "invalid open or mismatched-question state never exposes results or explanation"
+    },
+    {
+      "width": 390,
+      "check": "0–4 real answers keep distributions hidden even for malformed suppression flag, optional explanation safely escaped with line breaks"
+    },
+    {
+      "width": 390,
+      "check": "rehearsal distribution available at one answer and explanation is optional"
+    },
+    {
+      "width": 390,
+      "check": "read/network loss hides stale aggregate and explanation, keeps own answer and restores only after fresh state"
+    },
+    {
+      "width": 390,
       "check": "new question resets choices, single choice enforced, closure prevents submission"
+    },
+    {
+      "width": 390,
+      "check": "a non-voter can read revealed single-choice results without a fabricated answer or quiz verdict"
     },
     {
       "width": 390,
@@ -32,6 +64,10 @@
     },
     {
       "width": 1440,
+      "check": "unjoined state never displays injected aggregate or explanation"
+    },
+    {
+      "width": 1440,
       "check": "exclusive choice and draft preserved by polling, accessible without overflow"
     },
     {
@@ -40,7 +76,35 @@
     },
     {
       "width": 1440,
+      "check": "revealed collective counts and percentages, multi-choice denominator, explanation and unchanged own answer, accessible without overflow"
+    },
+    {
+      "width": 1440,
+      "check": "hide removes aggregate and explanation, older server version cannot restore revealed data or alter own vote"
+    },
+    {
+      "width": 1440,
+      "check": "invalid open or mismatched-question state never exposes results or explanation"
+    },
+    {
+      "width": 1440,
+      "check": "0–4 real answers keep distributions hidden even for malformed suppression flag, optional explanation safely escaped with line breaks"
+    },
+    {
+      "width": 1440,
+      "check": "rehearsal distribution available at one answer and explanation is optional"
+    },
+    {
+      "width": 1440,
+      "check": "read/network loss hides stale aggregate and explanation, keeps own answer and restores only after fresh state"
+    },
+    {
+      "width": 1440,
       "check": "new question resets choices, single choice enforced, closure prevents submission"
+    },
+    {
+      "width": 1440,
+      "check": "a non-voter can read revealed single-choice results without a fabricated answer or quiz verdict"
     },
     {
       "width": 1440,
@@ -51,7 +115,9 @@
       "check": "invalid or expired link, no browser storage of answers"
     }
   ],
+  "accessibilityAudits": 12,
   "pageErrors": [],
+  "externalRequests": [],
   "realEmails": 0,
   "productionRequests": 0
 }

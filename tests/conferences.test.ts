@@ -87,7 +87,7 @@ test('conference snapshots, voting races, boundaries and retention on isolated P
    await updateConferenceTemplate(template.id,{...input,version:1,archived:false},actor);
   });
   await t.test('public state is minimal and future questions or responses are never disclosed',async()=>{
-   const publicState=await getPublicConference(session.code);assert.equal(publicState.question,null);assert.equal(publicState.joined,false);assert.deepEqual(Object.keys(publicState).sort(),['expiresAt','joined','question','rehearsal','selection','status','title']);
+   const publicState=await getPublicConference(session.code);assert.equal(publicState.question,null);assert.equal(publicState.joined,false);assert.equal(publicState.result,null);assert.equal(publicState.explanation,null);assert.deepEqual(Object.keys(publicState).sort(),['expiresAt','explanation','joined','question','rehearsal','result','selection','status','title','version']);
    await assert.rejects(()=>recordConferenceVote(session.code,token,{questionId:q.id,optionIds:selection}),{status:409});await assert.rejects(()=>getPublicConference('UNKNOWN'),{status:404});
   });
   await t.test('concurrent presenters require the current session version',async()=>{

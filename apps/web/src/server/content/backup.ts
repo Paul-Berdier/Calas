@@ -87,7 +87,7 @@ export async function createBackup(path: string, storage: MediaStorage = storage
   try {
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
     // Prevent deletion/replacement of metadata while pg_dump and the object inventory are captured.
-    await client.query('LOCK TABLE media, media_deletions IN SHARE MODE');
+    await client.query('LOCK TABLE media, media_deletions, conference_assets IN SHARE MODE');
     const { rows: snapshot } = await client.query<{ snapshot: string }>('SELECT pg_export_snapshot() AS snapshot');
     const { rows: version } = await client.query<{ server_version: string }>('SHOW server_version');
     const dump = join(directory, 'postgres.dump');
@@ -98,10 +98,15 @@ export async function createBackup(path: string, storage: MediaStorage = storage
     const { rows: mediaRows } = await client.query<{ storage_key: string; metadata: { variants?: Array<{ key: string }>; retiredKeys?: string[] } }>('SELECT storage_key, metadata FROM media');
     const present = new Set(objects.map(object => object.key));
     for (const asset of mediaRows) for (const required of [asset.storage_key, ...(asset.metadata.variants || []).map(variant => variant.key), ...(asset.metadata.retiredKeys || [])]) if (!present.has(required)) throw new Error('Un média référencé manque dans le stockage ; sauvegarde interrompue.');
+    const { rows: conferenceAssets } = await client.query<{ storage_key: string; byte_size: number; sha256: string }>('SELECT storage_key,byte_size,sha256 FROM conference_assets');
+    const conferenceByKey = new Map(conferenceAssets.map(asset => [asset.storage_key, asset]));
+    for (const asset of conferenceAssets) if (!present.has(asset.storage_key)) throw new Error('Un support privé de conférence manque dans le stockage ; sauvegarde interrompue.');
     const objectRecords: ArchiveRecord[] = [];
     for (const object of objects.sort((a, b) => a.key.localeCompare(b.key))) {
       const bytes = await storage.get(object.key);
       if (bytes.length !== object.size) throw new Error('Un objet a changé pendant la sauvegarde.');
+      const conferenceAsset = conferenceByKey.get(object.key);
+      if (conferenceAsset && (bytes.length !== conferenceAsset.byte_size || checksum(bytes) !== conferenceAsset.sha256)) throw new Error('Un support privé de conférence ne correspond pas à son empreinte ; sauvegarde interrompue.');
       const objectPath = join(directory, `object-${objectRecords.length}.bin`);
       await writeFile(objectPath, bytes, { flag: 'wx', mode: 0o600 });
       objectRecords.push({ kind: 'object', key: object.key, size: bytes.length, mimeType: mimeType(object.key), sha256: checksum(bytes), path: objectPath });

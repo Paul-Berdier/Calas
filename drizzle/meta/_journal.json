@@ -71,6 +71,13 @@
       "when": 1796230072405,
       "tag": "0009_conference_mcp_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796232361127,
+      "tag": "0010_conference_presentations",
+      "breakpoints": true
     }
   ]
 }

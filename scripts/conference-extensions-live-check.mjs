@@ -83,12 +83,12 @@ try {
     assert.equal((await anon.get('/api/admin/conferences/comparison/?sessionIds=' + randomUUID() + ',' + randomUUID())).status(), 401);
     const readonly = await localClient(['read']);
     const readTools = (await readonly.listTools()).tools;
-    assert.equal(readTools.filter(t => /conference/.test(t.name)).length, 4);
+    assert.equal(readTools.filter(t => /conference/.test(t.name)).length, 5);
     await expectDenied(readonly.callTool({ name: 'calas_create_conference_template', arguments: { title: journal.title, description: '', questions: journal.questions } }));
     const local = await localClient(['read', 'conferences']);
-    assert.equal((await local.listTools()).tools.filter(t => /conference/.test(t.name)).length, 8);
+    assert.equal((await local.listTools()).tools.filter(t => /conference/.test(t.name)).length, 9);
     const metadata = await json(await anon.get('/.well-known/oauth-authorization-server')); assert(metadata.scopes_supported.includes('conferences'));
-    pass('Anonymous access and read-only grants cannot mutate conferences; local scope exposes eight tools');
+    pass('Anonymous access and read-only grants cannot mutate conferences; local scope exposes nine tools');
 
     stage = 'oauth';
     const registration = await anon.post('/oauth/register/', { data: { client_name: journal.clientName, redirect_uris: ['https://client.example.test/callback'], token_endpoint_auth_method: 'none', grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'] } });
@@ -106,7 +106,7 @@ try {
     assert(oauth.scope.split(' ').includes('conferences'));
     const remote = new Client({ name: 'calas-conference-acceptance-remote', version: '1.0.0' }); clients.push(remote);
     await remote.connect(new StreamableHTTPClientTransport(new URL(base + '/mcp/'), { requestInit: { headers: { Authorization: 'Bearer ' + oauth.access_token } } }));
-    assert.equal((await remote.listTools()).tools.filter(t => /conference/.test(t.name)).length, 8);
+    assert.equal((await remote.listTools()).tools.filter(t => /conference/.test(t.name)).length, 9);
     pass('Remote OAuth consent, PKCE and conference permission verified with official SDK');
 
     stage = 'mcp-lifecycle';

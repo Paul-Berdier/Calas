@@ -1,22 +1,30 @@
-# Conférences : questions et votes
+# Conférences : présentations, questions et votes
 
 ## Périmètre
 
-Décision de Paul du 2 décembre 2026 : le site sert uniquement aux questions et aux votes. Les diapositives restent dans PowerPoint, Canva ou le logiciel choisi par les intervenantes. Aucun import de slides, visioconférence, enregistrement vidéo, replay ou questionnaire individuel de diagnostic n’est ajouté.
+La demande complémentaire de Paul du 2 décembre 2026 ajoute les diapositives aux questions et votes. L’administration prépare, importe et modifie les présentations ; la projection reste privée. Les téléphones affichent la question active, puis ses résultats et une explication facultative après révélation. La visioconférence reste dans l’outil choisi par les intervenantes ; aucun enregistrement vidéo, replay ou diagnostic individuel n’est ajouté.
 
 Les comptes actuels de Sara, Agnès et Paul utilisent leurs droits existants. La rubrique Conférences est partagée entre les éditeurs et administrateurs ; le public ne peut accéder ni aux modèles, ni aux archives, ni à la régie. Une page de projection privée peut être partagée à l’écran, sans partager l’administration entière.
 
 ## Préparer puis animer
 
-1. Dans **Conférences**, créer un questionnaire ou choisir le modèle **Stress et émotions au travail**. Relire le titre, les questions et les choix. « Aucun » et « Nulle part » excluent les autres choix lorsque la case d’exclusivité est cochée.
+1. Dans **Conférences**, créer une présentation ou choisir le modèle **Stress et émotions au travail**. Relire le titre, les questions et les choix. « Aucun » et « Nulle part » excluent les autres choix lorsque la case d’exclusivité est cochée. Ajouter éventuellement une explication à révéler après chaque question.
 2. Enregistrer. Les modèles se modifient, se dupliquent et s’archivent ; archiver un modèle conserve ses sessions.
 3. Créer une **répétition** pour tester avec les téléphones. Son lien expire après 24 h et ses résultats sont distincts. Aucune réponse fictive n’est créée automatiquement.
-4. Pour l’intervention, créer une **session réelle**, avec un titre visible par les participants. Le lien expire après sept jours à compter de la création ; le préparer durant la semaine de la conférence. Chaque session fige une copie des questions : modifier le modèle ne change pas une session déjà créée.
+4. Pour l’intervention, créer une **session réelle**, avec un titre visible par les participants. Le lien expire après sept jours à compter de la création ; le préparer durant la semaine de la conférence. Chaque session fige une copie des questions, diapositives, notes et explications : modifier le modèle ne change pas une session déjà créée.
 5. Ouvrir la fenêtre de présentation, puis afficher son QR code ou son code à douze caractères. Les participants peuvent aussi ouvrir `/participer/` et saisir le code. Leur bouton « Participer » initialise un cookie technique temporaire ; aucun compte, nom ou e-mail n’est demandé.
-6. Dans la régie, ouvrir la question souhaitée. Les téléphones se mettent à jour toutes les 2,5 secondes environ, sous réserve de la connexion. Fermer le vote puis révéler les résultats, ou les afficher pendant le vote si cela convient à l’animation. Revenir à une question conserve ses réponses.
+6. Dans la régie, naviguer entre les diapositives. Sur une diapositive de question, ouvrir le vote. Les téléphones se mettent à jour toutes les 2,5 secondes environ, sous réserve de la connexion. **Révéler les résultats** ferme automatiquement le vote et affiche les résultats ainsi que l’explication facultative sur la projection et les téléphones. Une question révélée ne peut plus être rouverte dans cette session. Masquer les résultats ou changer de diapositive les retire des téléphones. Revenir à une question conserve ses réponses.
 7. Terminer la session après l’intervention. Cette action est confirmée et définitive ; pour une nouvelle intervention, créer une nouvelle session. Les bilans restent consultables et exportables en CSV.
 
-Partager uniquement la **fenêtre de présentation** dans l’outil de visioconférence. Les résultats ne sont pas insérés automatiquement à l’intérieur des diapositives.
+Partager uniquement la **fenêtre de présentation** dans l’outil de visioconférence. Les notes restent dans la régie et n’apparaissent ni sur cette fenêtre ni sur les téléphones. Les résultats occupent les diapositives de question ; ils ne sont pas incrustés dans un PDF importé.
+
+## Créer, importer et modifier les diapositives
+
+Dans l’éditeur, ajouter des diapositives de titre, texte, image ou question. Réordonner les éléments avec leurs commandes, dupliquer un modèle avant de le décliner, et enregistrer avant de créer une session. Un support peut contenir jusqu’à 80 diapositives et 30 questions. Un questionnaire sans diapositives conserve son pilotage habituel.
+
+Pour Google Slides ou PowerPoint, exporter le document en **PDF**, puis l’importer dans Calas : 20 Mo et 40 pages maximum par fichier. L’aperçu permet de sélectionner les pages à insérer, puis d’intercaler les questions à leur emplacement. Le PDF garde sa mise en page ; ses mots et objets ne deviennent pas éditables dans Calas. Modifier le document original puis importer sa nouvelle version, ou recréer une page avec les blocs titre/texte natifs pour en modifier le contenu directement. Les animations PowerPoint/Google Slides ne sont pas conservées dans le PDF. Les images importées sont limitées à 12 Mo et validées côté serveur.
+
+Les fichiers sont privés, partagés entre les éditrices et administrateurs. Les sessions conservent leurs fichiers d’origine, même après une modification du modèle ; les supports référencés ne peuvent pas être supprimés. Aucun lien Google externe n’est chargé sur le téléphone des participants. Une coupure réseau masque les résultats jusqu’à réception d’un état frais ; la présentation et les votes exigent une connexion au site.
 
 ## Comparer plusieurs sessions
 
@@ -30,7 +38,7 @@ L’export CSV du tableau reprend exactement l’instantané affiché, y compris
 
 ## Utiliser un assistant IA
 
-Les connexions MCP locales et distantes peuvent lire les questionnaires, sessions et bilans collectifs avec le droit `read`. La permission distincte **Préparer les conférences et piloter leurs sessions** (`conferences`) permet de créer ou modifier un questionnaire, créer une session et ouvrir, fermer, révéler, masquer ou terminer un vote. Les créations de sessions, le pilotage et l’archivage nécessitent une demande explicite ; les versions protègent des modifications concurrentes.
+Les connexions MCP locales et distantes peuvent lire les questionnaires, sessions et bilans collectifs avec le droit `read`. La permission distincte **Préparer les conférences et piloter leurs sessions** (`conferences`) permet de créer ou modifier un questionnaire, créer une session, naviguer entre les diapositives et ouvrir, fermer, révéler, masquer ou terminer un vote. Les créations de sessions, le pilotage et l’archivage nécessitent une demande explicite ; les versions protègent des modifications concurrentes.
 
 Un ancien accès IA ne reçoit pas automatiquement cette permission : le reconnecter et l’accorder dans **Connexions IA**. L’assistant n’accède à aucune réponse individuelle ou empreinte, et ne peut pas voter pour un participant. Les mêmes seuils et règles de comparaison que dans l’administration s’appliquent. Voir [le guide MCP](MCP.md).
 
@@ -42,11 +50,13 @@ Pour les questions à choix multiples, chaque pourcentage utilise le nombre de r
 
 En session réelle, les répartitions sont masquées sous cinq réponses dans les API administratives, la projection et le CSV. Le total de réponses reste affiché. Une répétition permet de voir les répartitions dès une réponse. Ce seuil est une précaution, pas une garantie d’anonymat : le contexte d’une petite équipe, des catégories rares ou des observations successives peuvent permettre des déductions. L’équipe doit relire le bilan avant de le remettre à une direction ou un CSE et ne pas créer de questions identifiantes.
 
-L’API mobile ne retourne que le titre, l’état, la question active et la propre réponse du navigateur. Elle ne retourne ni autres réponses, ni résultats, ni questions futures. Les réponses sont associées à des empreintes HMAC distinctes par session **et par question**, sans nom, e-mail, adresse IP ni horodatage individuel dans la table des réponses. Les compteurs de sécurité sont séparés, hachés et conservés temporairement. Aucun lien avec les contacts de prospection. Seuls les bilans collectifs peuvent être transmis à un assistant IA sur demande de l’équipe, via son accès autorisé ; les réponses individuelles et empreintes ne sont jamais exposées par le connecteur.
+L’API mobile ne retourne que le titre, l’état, la question active et la propre réponse du navigateur. Après participation et révélation, elle ajoute uniquement les résultats agrégés protégés et l’explication de la question active. Elle ne retourne ni réponses d’autres personnes, ni questions futures, ni diapositives ou notes privées. Les réponses sont associées à des empreintes HMAC distinctes par session **et par question**, sans nom, e-mail, adresse IP ni horodatage individuel dans la table des réponses. Les compteurs de sécurité sont séparés, hachés et conservés temporairement. Aucun lien avec les contacts de prospection. Seuls les bilans collectifs peuvent être transmis à un assistant IA sur demande de l’équipe, via son accès autorisé ; les réponses individuelles et empreintes ne sont jamais exposées par le connecteur.
 
 La maintenance conserve uniquement les agrégats et supprime les réponses et leurs empreintes trente jours après l’expiration du lien (au passage horaire suivant). Les petites répartitions masquées restent masquées dans les archives. Les copies de sauvegarde suivent leur propre rétention documentée dans BACKUP.md ; une restauration ancienne doit réexécuter la maintenance avant ouverture du service. Les pages sont sans cache, sans référencement et sans transmission du code par Referer.
 
 ## Installation et exploitation
+
+La migration additive `0010_conference_presentations.sql` ajoute les diapositives, la mémoire des révélations et les fichiers privés avec leurs références aux modèles et sessions. Appliquer cette migration explicitement après sauvegarde, puis attribuer les droits applicatifs précis indiqués dans [MIGRATION.md](MIGRATION.md). Le rôle de sauvegarde exige `SELECT` sur `conference_assets`, `conference_template_assets` et `conference_session_assets`, ainsi que `MAINTAIN` sur `conference_assets` pour son verrou de table `SHARE`. Vérifier aussi ce droit sur `media` et `media_deletions`, et ajouter uniquement ce qui manque : `GRANT MAINTAIN ON conference_assets, media, media_deletions TO calas_cloud_backup;` (et aux autres rôles de sauvegarde confirmés). Aucun droit de modification des nouvelles données n’est nécessaire à la sauvegarde. Recompiler le job de sauvegarde : il vérifie la présence et les empreintes des fichiers. Les sessions existantes gardent leurs questions ; les résultats encore visibles au moment de la migration sont enregistrés comme révélés et leur vote est fermé. L’ancien schéma ne permet pas de reconstituer des révélations précédemment masquées.
 
 Appliquer explicitement la migration additive `0008_conference_voting.sql` après sauvegarde. Accorder les droits de données sur `conference_templates`, `conference_sessions` et `conference_responses` au rôle applicatif ; le rôle de sauvegarde a besoin de SELECT. Aucune séquence ajoutée, aucune table existante modifiée. Les dumps PostgreSQL complets incluent ces tables.
 
@@ -58,12 +68,13 @@ La première version utilise une actualisation HTTP bornée, sans infrastructure
 
 ## Source du modèle
 
-Les cinq questions proviennent du document partagé par Paul : [Les 5 questions Wooclap – Conférence stress et émotions](https://docs.google.com/document/d/1rscsZg-mHpUIQJSqxd0VH2_YtIWy1VT6L2fDMfSwc0k/edit), consulté le 2 décembre 2026. Deux questions à choix multiples, trois à choix unique. Les références aux slides et le code d’événement Wooclap ne sont pas intégrés au module ; aucun lien vers un service externe n’est nécessaire pour participer.
+Les cinq questions proviennent du document partagé par Paul : [Les 5 questions Wooclap – Conférence stress et émotions](https://docs.google.com/document/d/1rscsZg-mHpUIQJSqxd0VH2_YtIWy1VT6L2fDMfSwc0k/edit), consulté le 2 décembre 2026. Deux questions à choix multiples, trois à choix unique. Le code d’événement Wooclap n’est pas repris : chaque session Calas possède son propre code. Le diaporama Google Slides fourni ensuite est une source distincte : son aperçu est consultable mais son export automatique n’a pas abouti. Il n’est pas importé par l’installation. Son PDF doit être importé explicitement, puis les anciennes consignes Wooclap doivent être remplacées dans le document source avant l’intervention.
 
 ## Contrôles
 
 - `pnpm test:conferences` : validation, dédoublonnage, résultats, versions et maintenance. `RUN_CONFERENCE_INTEGRATION=1` active la base PostgreSQL isolée, la concurrence et les tests de rétention.
 - `pnpm check:conferences-ui` : vrais composants avec réponses synthétiques, accessibilité et parcours sur téléphone/ordinateur.
+- `scripts/conference-presentations-http-check.ts` : import PDF/image privé, instantané de session, rendu PDF.js réel, révélation et protection des fichiers, avec PostgreSQL isolé et stockage local de recette.
 - Après `pnpm build`, `pnpm --filter @calas/web exec tsx ../../scripts/conferences-http-check.ts` : vraie base locale isolée, connexion, cookies, API et navigation du serveur standalone ; aucun courriel externe.
 
 Les preuves effectivement obtenues et l’état de publication sont consignés dans VALIDATION.md. Une recette locale n’atteste pas un déploiement ni une conférence réelle.

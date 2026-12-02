@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "checks": [
+    "Private PDF/image upload, idempotent retry, anonymous/origin refusal and editor read",
+    "Session snapshot survives editing; private assets remain referenced and undeletable",
+    "Real PDF projection, native text/image, private notes and revealed results/explanation with vote closure"
+  ],
+  "errors": [],
+  "externalRequests": 0,
+  "externalEmails": 0
+}
