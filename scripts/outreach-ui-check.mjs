@@ -6,6 +6,14 @@ import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, basename } from "node:path";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const requireWeb = createRequire(resolve('apps/web/package.json'));
+const { require: requireTs } = requireWeb('tsx/cjs/api');
+const { mailContent, mailHtmlContent } = requireTs('../apps/web/src/server/outreach/mail.ts', import.meta.url);
+const axeSource = createRequire(import.meta.resolve('@axe-core/playwright'))('axe-core').source;
+process.env.SITE_URL = 'https://mail-preview.example.test';
+process.env.SITE_ENV = 'development';
 
 const output = resolve("artifacts/outreach-ui");
 await mkdir(output, { recursive: true });
@@ -58,6 +66,17 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const errors = [],
   checks = [];
+const externalRequests = [], previewNavigations = [], browserRequests = [];
+await context.route('**/*', async route => {
+  if (new URL(route.request().url()).origin !== base) {
+    externalRequests.push(route.request().url());
+    await route.abort();
+  } else await route.continue();
+});
+page.on('request', request => browserRequests.push(request.url()));
+page.on('framenavigated', frame => {
+  if (frame !== page.mainFrame() && !['about:blank','about:srcdoc'].includes(frame.url())) previewNavigations.push(frame.url());
+});
 page.on("pageerror", (error) => errors.push(error.message));
 const contact = {
   id: "contact-1",
@@ -88,6 +107,7 @@ const contacts = [contact];
 const campaigns = [campaign];
 const campaignCreations = [];
 const templates = [], deliveryItems = [], scheduledRequests = [], previewRequests = [], deliveryRequests = [];
+let lastPreview = null;
 let previewFailure = false;
 let templateSaveGate = null;
 let queued = 0,
@@ -134,7 +154,10 @@ await page.route("**/api/admin/**", async (route) => {
     previewRequests.push(body);
     if(previewFailure){previewFailure=false;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Aperçu momentanément indisponible (recette).'})});return;}
     const selectedCampaign=campaigns.find(item=>path.includes(`/${item.id}/`));
-    result={subject:selectedCampaign.subject,text:selectedCampaign.body+'\n\nCalas Conseil — La voie de la qualité relationnelle\nContact : contact@calas-conseil.fr\nNe plus recevoir : lien exemple inactif',campaignLink:selectedCampaign.linkPath,recipient:body.contactId?contacts.find(item=>item.id===body.contactId):null,unsubscribeIsExample:true,sourceIsExample:!body.contactId};
+    const recipient=body.contactId?contacts.find(item=>item.id===body.contactId):null;
+    const mail={id:'preview',email:recipient?.email??'preview@example.test',subject:selectedCampaign.subject,body:selectedCampaign.body,campaignLink:selectedCampaign.linkPath,unsubscribeLink:'/r/exemple-desinscription/',source:recipient?.source??'Exemple de provenance professionnelle',transport:'simulation'};
+    result={subject:mail.subject,text:mailContent(mail),html:mailHtmlContent(mail,{preview:true}),campaignLink:selectedCampaign.linkPath,recipient,unsubscribeIsExample:true,sourceIsExample:!body.contactId};
+    lastPreview=result;
   }
   else if (path === "/api/admin/outreach/overview/") {
     assert.equal(search.get('summary'),'true','The UI requests only aggregate metadata, never capped legacy lists');
@@ -284,11 +307,27 @@ async function inspect(name) {
       `${name} overflows ${width}`,
     );
     assert.equal(await page.locator('.outreach-space .admin-card-header .admin-button').evaluateAll(buttons=>buttons.every(button=>{const r=button.getBoundingClientRect(),card=button.closest('.admin-card').getBoundingClientRect();return r.left>=card.left&&r.right<=card.right;})),true,`${name}: header actions are not clipped at ${width}`);
-    const violations = (
-      await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-        .analyze()
-    ).violations;
+    const previewFrames=page.frames().filter(frame=>frame!==page.mainFrame());
+    for (const frame of previewFrames) {
+      assert.equal(await frame.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${name}: mail frame overflows ${width}`);
+      // The production sandbox forbids the timers Axe requires. Audit the identical
+      // HTML/CSP at the frame's actual width in a separate local page, never relax
+      // the administration iframe's sandbox or same-origin isolation.
+      const dimensions=await frame.evaluate(()=>({width:innerWidth,height:innerHeight}));
+      const auditPage=await context.newPage();
+      try {
+        await auditPage.setViewportSize(dimensions);
+        await auditPage.route(base+'/mail-preview-axe/',route=>route.fulfill({contentType:'text/html',body:lastPreview.html}));
+        await auditPage.goto(base+'/mail-preview-axe/');
+        const result=await new AxeBuilder({page:auditPage}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+        assert.deepEqual(result.violations.map(item=>({id:item.id,nodes:item.nodes.map(node=>node.target)})),[],`${name}: identical mail HTML accessibility at ${width}`);
+      } finally { await auditPage.close(); }
+    }
+    let violations;
+    if(previewFrames.length) {
+      await page.evaluate(axeSource);
+      violations=(await page.evaluate(async()=>window.axe.run(document,{iframes:false,runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}))).violations;
+    } else violations=(await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations;
     assert.deepEqual(
       violations.map((item) => ({
         id: item.id,
@@ -299,6 +338,40 @@ async function inspect(name) {
     );
     checks.push({ name, width });
   }
+}
+async function checkMailPreview() {
+  const iframe=page.getByTitle('Aperçu HTML du courriel — liens désactivés');
+  await expect(iframe).toBeVisible();
+  await expect(iframe).toHaveAttribute('sandbox','');
+  await expect(iframe).toHaveAttribute('referrerpolicy','no-referrer');
+  await expect(iframe).toHaveAttribute('srcdoc',lastPreview.html);
+  const frame=await iframe.elementHandle().then(element=>element.contentFrame());
+  await expect(frame.locator('body')).toContainText('La voie de la qualité relationnelle');
+  await expect(frame.locator('a')).toHaveCount(3);
+  await expect(frame.locator('a[href], [src], script, form, iframe, object, embed')).toHaveCount(0);
+  assert.equal(await frame.locator('meta[http-equiv="Content-Security-Policy"]').count(),1);
+  for (const label of ['Découvrir Calas Conseil','Informations et droits sur vos données','Ne plus recevoir de messages de prospection']) {
+    await expect(frame.locator('a').filter({hasText:label})).toHaveAttribute('aria-disabled','true');
+  }
+  const requestCount=browserRequests.length, pageCount=context.pages().length, initialUrl=page.url();
+  // Bypass Playwright's disabled guard to verify even a dispatched click has no destination.
+  await frame.locator('a').evaluateAll(anchors=>anchors.forEach(anchor=>anchor.click()));
+  await iframe.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(page.url(),initialUrl);
+  assert.equal(context.pages().length,pageCount);
+  assert.equal(browserRequests.length,requestCount,'Reading/clicking a preview must make no request');
+  assert.deepEqual(externalRequests,[]);
+  assert.deepEqual(previewNavigations,[]);
+  assert.equal(await frame.evaluate(()=>{try{void parent.document;return false;}catch{return true;}}),true,'Preview cannot read the administration session document');
+  await inspect('outreach-final-mail-html');
+  await page.getByRole('button',{name:'Version texte',exact:true}).click();
+  await expect(page.getByLabel('Version texte du courriel',{exact:true})).toHaveText(lastPreview.text);
+  assert.equal(await page.getByLabel('Version texte du courriel',{exact:true}).textContent(),lastPreview.text,'The plain text is preserved byte for byte');
+  await expect(iframe).toHaveCount(0);
+  await inspect('outreach-final-mail-text');
+  await page.getByRole('button',{name:'Rendu du mail',exact:true}).click();
+  await expect(page.getByTitle('Aperçu HTML du courriel — liens désactivés')).toBeVisible();
 }
 async function checkDelayedTemplateSave() {
   await page.goto(base+'/?tab=templates');
@@ -501,7 +574,7 @@ try {
   await expect(page.locator('.outreach-selection input[type="checkbox"]').first()).toBeChecked();
   await expect(page.getByText('2 sélectionné(s), jusqu’à 1000 par mise en file.',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Aperçu du mail final',exact:true}).click();
-  await expect(page.getByLabel('Contenu final du courriel')).toContainText('Calas Conseil — La voie de la qualité relationnelle');
+  await checkMailPreview();
   await expect(page.getByText('La provenance affichée est un exemple',{exact:false})).toBeVisible();
   assert.equal(queued,2);
   await page.getByRole('button',{name:'Fermer la fenêtre'}).click();
@@ -518,7 +591,7 @@ try {
   await expect(page.getByRole('button',{name:'Confirmer la programmation',exact:true})).toBeDisabled();
   await page.getByRole('button',{name:'Réessayer l’aperçu',exact:true}).click();
   await expect(page.getByRole('button',{name:'Confirmer la programmation',exact:true})).toBeEnabled();
-  await expect(page.getByLabel('Contenu final du courriel')).toContainText('Ne plus recevoir');
+  await expect(page.frameLocator('iframe[title="Aperçu HTML du courriel — liens désactivés"]').locator('body')).toContainText('Ne plus recevoir');
   assert.equal(previewRequests.at(-1).contactId,contact.id);
   assert.equal(queued,2,'Preview and changing schedule cannot send or queue');
   await inspect('outreach-final-mail-scheduled');
@@ -549,6 +622,7 @@ try {
     "password",
   );
   assert.deepEqual([...creationScopes].sort(), [
+    "conferences",
     "draft",
     "outreach",
     "publish",
@@ -611,10 +685,12 @@ try {
   await page.getByRole("button", { name: "Continuer", exact: true }).click();
   await expect(page).toHaveURL(base + destination);
   assert.deepEqual(errors, []);
+  assert.deepEqual(externalRequests, []);
+  assert.deepEqual(previewNavigations, []);
   await writeFile(
     resolve(output, "report.json"),
     JSON.stringify(
-      { at: new Date().toISOString(), checks, queued, duplicated: campaignCreations.length, imported, management:{historyRows:deliveryItems.length,historySearchBeyond1000:true,templatesCrud:true,crossPageRecipients:true,previewRequests:previewRequests.length,scheduledConfirmations:scheduledRequests.length,timeZone:'Europe/Paris'}, errors },
+      { at: new Date().toISOString(), checks, queued, duplicated: campaignCreations.length, imported, management:{historyRows:deliveryItems.length,historySearchBeyond1000:true,templatesCrud:true,crossPageRecipients:true,previewRequests:previewRequests.length,scheduledConfirmations:scheduledRequests.length,timeZone:'Europe/Paris',htmlPreview:{sharedServerRenderer:true,sandboxWithoutPermissions:true,linksInactive:true,plainTextPreserved:true,accessibilityProtocol:'Parent UI audited separately; identical HTML/CSP audited in an isolated local page at the actual frame width. Production sandbox unchanged.',externalRequests,previewNavigations}}, errors },
       null,
       2,
     ),

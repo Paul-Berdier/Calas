@@ -1,5 +1,13 @@
 # Revue éditoriale et autorisation de publication
 
+## Lisibilité des courriels Outlook — 2 décembre 2026
+
+Le message de prospection comporte désormais deux parties MIME, texte et HTML. Les destinations et le texte historique sont conservés ; la version HTML affiche trois liens nommés, sans ressources externes. Le contenu saisi est échappé. L’aperçu utilise le même formateur, avec les liens retirés et une CSP restrictive, dans un iframe sans permissions. Une bascule permet de relire la version texte. La réécriture Safe Links d’Outlook reste possible ; elle n’est plus affichée comme libellé en mode HTML. Les messages déjà reçus et la lecture forcée en texte brut restent hors de cette correction.
+
+**Validation locale : 47 tests réussis, aucun sauté**, couvrant format/échappement/URLs, vrai multipart Nodemailer capturé par un serveur SMTP uniquement sur `127.0.0.1`, simulation, base isolée, aperçu et permissions MCP, opposition/file/concurrence et programmation. Aucun courriel externe. Les 26 contrôles UI à 390/1440 px passent ; les clics et le clavier dans l’aperçu n’entraînent aucune requête ni navigation. Quatre audits Axe supplémentaires portent sur le HTML/CSP exact dans une page locale de même largeur, les temporisateurs d’Axe étant incompatibles avec le cadre sans scripts ; son isolation réelle est testée séparément. Rapport : `artifacts/outreach-ui/report.json`.
+
+Astro check : 165 fichiers, zéro erreur, zéro avertissement, 35 indications ; TypeScript du pont MCP, lint intégral et compilations web/traitement passent. `pnpm test:outreach-management` inclut les nouveaux tests de mail et reste exécuté en CI. Aucune migration de données. Le script `scripts/outreach-mail-live-check.mjs --check` vérifie la production en lecture seule après connexion, sans créer de campagne ni sélectionner de destinataire. La réception dans les applications Outlook/Gmail n’a pas été testée par un nouvel envoi externe.
+
 ## Comparaison des conférences et accès IA — 2 décembre 2026
 
 **État : migration, déploiement et recette de production réussis.** Huit outils conférences sont ajoutés au catalogue MCP. Les mutations exigent le nouveau droit `conferences`, les versions relues et une confirmation pour les sessions, le pilotage et l’archivage. Les lectures retournent uniquement les résultats collectifs protégés. La comparaison refuse les modes mélangés, les questions modifiées ou ambiguës et conserve les masquages dans les écarts et l’export.

@@ -20,7 +20,7 @@
     "test:cms-local": "node scripts/run-local-tests.mjs",
     "test:visual": "playwright test tests/visual.spec.ts",
     "test:dashboard": "pnpm --filter @calas/web exec tsx --test --test-concurrency=1 ../../tests/dashboard-analytics.test.ts ../../tests/dashboard-export.test.ts && node scripts/dashboard-ui-check.mjs",
-    "test:outreach-management": "pnpm --filter @calas/web exec tsx --test --test-concurrency=1 ../../tests/outreach-management.test.ts ../../tests/outreach-management-mcp.test.ts ../../tests/outreach-schedule-ui.test.ts",
+    "test:outreach-management": "pnpm --filter @calas/web exec tsx --test --test-concurrency=1 ../../tests/outreach-mail.test.ts ../../tests/outreach-management.test.ts ../../tests/outreach-management-mcp.test.ts ../../tests/outreach-schedule-ui.test.ts",
     "test:operations": "pnpm --filter @calas/web exec tsx --test ../../tests/operations-status.test.ts",
     "check:operations-ui": "node scripts/operations-ui-check.mjs",
     "test:conferences": "pnpm --filter @calas/web exec tsx --test --test-concurrency=1 ../../tests/conferences.test.ts ../../tests/conference-retention-runner.test.ts ../../tests/conference-comparison.test.ts ../../tests/conference-mcp.test.ts",

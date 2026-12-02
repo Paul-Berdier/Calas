@@ -1,0 +1,13 @@
+.outreach-mail-frame {
+  display: block;
+  width: 100%;
+  height: min(680px, 70vh);
+  min-height: 320px;
+  border: 1px solid var(--a-border);
+  border-radius: 6px;
+  background: white;
+}
+.outreach-mail-frame:focus-visible {
+  outline: 3px solid var(--a-bronze);
+  outline-offset: 3px;
+}

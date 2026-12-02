@@ -10,7 +10,7 @@ import { closeDatabase, getDb, getPool } from '../apps/web/src/server/db';
 import { createCampaign, createProspect, getCampaignOverview, getOutreachOverview, importProspects, queueCampaign, setCampaignPaused, suppressProspect } from '../apps/web/src/server/outreach/service';
 import { createMessageTemplate, deleteMessageTemplate, getCampaignPreview, getDeliveryHistory, getMessageTemplates, getOutreachCampaigns, getOutreachContacts, updateMessageTemplate } from '../apps/web/src/server/outreach/management';
 import { processOutreachQueue } from '../apps/web/src/server/outreach/worker';
-import { mailContent } from '../apps/web/src/server/outreach/mail';
+import { mailContent, mailHtmlContent } from '../apps/web/src/server/outreach/mail';
 import { queueInputSchema } from '../apps/web/src/server/outreach/validation';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -72,8 +72,10 @@ test('outreach history, reusable templates, final previews and scheduling on iso
       assert.deepEqual(preview.recipient, { id: person.id, email: person.email, source: person.source });
       assert.equal(preview.subject, content.subject);
       assert.equal(preview.text, mailContent({ ...content, id: 'preview', email: person.email, source: person.source, transport: 'simulation', campaignLink: campaign.linkPath, unsubscribeLink: '/r/exemple-desinscription/' }));
+      assert.equal(preview.html, mailHtmlContent({ ...content, id: 'preview', email: person.email, source: person.source, transport: 'simulation', campaignLink: campaign.linkPath, unsubscribeLink: '/r/exemple-desinscription/' }, {preview:true}));
       assert.equal(preview.unsubscribeIsExample, true); assert.equal(preview.sourceIsExample, false);
       assert(!preview.text.includes('/r/u_')); assert(preview.text.includes('/confidentialite/'));
+      assert(!preview.html.includes('/r/u_')); assert(!preview.html.includes(' href=')); assert(preview.html.includes('aria-disabled="true"'));
       const generic = await getCampaignPreview(campaign.id, {}, actor);
       assert.equal(generic.recipient, null); assert.equal(generic.sourceIsExample, true);
       assert.deepEqual(await capture(), before);

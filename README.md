@@ -76,7 +76,7 @@ Le **Tableau de bord** réunit le suivi éditorial et les résultats de prospect
 | `pnpm test:domain` | Modèles métier et validation des médias |
 | `pnpm test:integration` | PostgreSQL, médias S3, contact partagé et sauvegarde selon les variables de recette |
 | `pnpm test:dashboard` | Agrégats SQL, dates, comparaisons, export et interface du tableau de bord |
-| `pnpm test:outreach-management` | Historique, modèles, aperçu, programmation et contrats MCP ; `RUN_OUTREACH_INTEGRATION=1` pour les scénarios PostgreSQL isolés |
+| `pnpm test:outreach-management` | Courriels HTML/texte et SMTP local, historique, modèles, aperçu, programmation et contrats MCP ; `RUN_OUTREACH_INTEGRATION=1` pour les scénarios PostgreSQL isolés |
 | `pnpm test:operations` | États techniques, fraîcheur des sauvegardes, accès et absence de fuite de secrets |
 | `pnpm check:operations-ui` | États techniques dans le navigateur : erreurs, nouvelle tentative, dates Paris et accessibilité mobile/ordinateur |
 | `pnpm test:conferences` | Questions, votes concurrents, accès, résultats et rétention ; `RUN_CONFERENCE_INTEGRATION=1` pour PostgreSQL isolé |

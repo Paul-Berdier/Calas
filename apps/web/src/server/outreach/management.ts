@@ -3,7 +3,7 @@ import type { CampaignPreview, DeliveryHistoryItem, ManagedCampaign, ManagedPros
 import type { Actor } from '../auth/permissions';
 import { getPool } from '../db';
 import { HttpError } from '../http';
-import { mailContent, siteOrigin } from './mail';
+import { mailContent, mailHtmlContent, siteOrigin, type OutreachMail } from './mail';
 import { getPublicTargets } from './service';
 import { unseal } from './tokens';
 import { campaignPreviewSchema, messageTemplateDeleteSchema, messageTemplateInputSchema, messageTemplateUpdateSchema, uuidSchema, validated } from './validation';
@@ -98,10 +98,10 @@ export async function getCampaignPreview(id: string, value: unknown, actor: Acto
   const recipient = input.contactId ? (await getPool().query<{ id: string; email: string; source: string }>('SELECT id,email,source FROM outreach_prospects WHERE id=$1', [input.contactId])).rows[0] : null;
   if (input.contactId && !recipient) throw new HttpError(404, 'NOT_FOUND', 'Contact introuvable.');
   const campaignLink = '/r/' + unseal(campaign.link_encrypted);
-  const text = mailContent({ id: 'preview', email: recipient?.email ?? 'exemple@example.test', subject: campaign.subject, body: campaign.body,
+  const message: OutreachMail = { id: 'preview', email: recipient?.email ?? 'exemple@example.test', subject: campaign.subject, body: campaign.body,
     source: recipient?.source ?? '[provenance propre à chaque destinataire]', transport: 'simulation',
-    campaignLink, unsubscribeLink: '/r/exemple-desinscription/' });
-  return { subject: campaign.subject, text, campaignLink: siteOrigin() + campaignLink, recipient: recipient ?? null, unsubscribeIsExample: true, sourceIsExample: !recipient };
+    campaignLink, unsubscribeLink: '/r/exemple-desinscription/' };
+  return { subject: campaign.subject, text: mailContent(message), html: mailHtmlContent(message,{preview:true}), campaignLink: siteOrigin() + campaignLink, recipient: recipient ?? null, unsubscribeIsExample: true, sourceIsExample: !recipient };
 }
 
 const templateColumns = 'id,version,title,subject,body,target_path AS "targetPath",created_at AS "createdAt",updated_at AS "updatedAt"';

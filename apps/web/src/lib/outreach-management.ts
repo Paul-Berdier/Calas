@@ -11,7 +11,7 @@ export interface MessageTemplate {
   createdAt: string; updatedAt: string;
 }
 export interface CampaignPreview {
-  subject: string; text: string; campaignLink: string;
+  subject: string; text: string; html: string; campaignLink: string;
   recipient: { id: string; email: string; source: string } | null;
   unsubscribeIsExample: true; sourceIsExample: boolean;
 }

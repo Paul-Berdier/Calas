@@ -1,7 +1,23 @@
 {
-  "at": "2026-11-12T01:55:05.622Z",
+  "at": "2026-12-02T17:09:01.468Z",
   "checks": [
     {
+      "name": "template-creation-saving",
+      "width": 390
+    },
+    {
+      "name": "template-creation-saving",
+      "width": 1440
+    },
+    {
+      "name": "template-edition-saving",
+      "width": 390
+    },
+    {
+      "name": "template-edition-saving",
+      "width": 1440
+    },
+    {
       "name": "outreach-overview",
       "width": 390
     },
@@ -47,6 +63,22 @@
     },
     {
       "name": "outreach-templates",
+      "width": 1440
+    },
+    {
+      "name": "outreach-final-mail-html",
+      "width": 390
+    },
+    {
+      "name": "outreach-final-mail-html",
+      "width": 1440
+    },
+    {
+      "name": "outreach-final-mail-text",
+      "width": 390
+    },
+    {
+      "name": "outreach-final-mail-text",
       "width": 1440
     },
     {
@@ -84,7 +116,16 @@
     "crossPageRecipients": true,
     "previewRequests": 6,
     "scheduledConfirmations": 1,
-    "timeZone": "Europe/Paris"
+    "timeZone": "Europe/Paris",
+    "htmlPreview": {
+      "sharedServerRenderer": true,
+      "sandboxWithoutPermissions": true,
+      "linksInactive": true,
+      "plainTextPreserved": true,
+      "accessibilityProtocol": "Parent UI audited separately; identical HTML/CSP audited in an isolated local page at the actual frame width. Production sandbox unchanged.",
+      "externalRequests": [],
+      "previewNavigations": []
+    }
   },
   "errors": []
 }

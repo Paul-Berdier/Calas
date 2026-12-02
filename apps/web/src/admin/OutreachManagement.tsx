@@ -3,6 +3,7 @@ import { Eye, Plus, RefreshCw } from 'lucide-react';
 import { request } from './api';
 import { Badge, Button, ConfirmDialog, EmptyState, Field, Loading, Modal } from './ui';
 import { formatParisSchedule, parisScheduleCandidates, validateScheduledAt } from './outreach-schedule';
+import { CampaignMailBody } from './CampaignMailBody';
 import type { CampaignPreview as MailPreview, DeliveryHistoryItem as DeliveryItem, MessageTemplate, OutreachPage as PagedItems } from '../lib/outreach-management';
 
 export type { OutreachPage as PagedItems } from '../lib/outreach-management';
@@ -89,8 +90,8 @@ export function CampaignMailPreview({campaignId,contactId,version,onReady}: {cam
   return <div className="outreach-stack outreach-mail-preview">
     {error?<div role="alert" className="admin-error"><p>{error}</p><Button variant="secondary" onClick={()=>setRetry(value=>value+1)}>Réessayer l’aperçu</Button></div>:!data?<Loading label="Préparation du message final…"/>:<>
       <dl className="outreach-preview-meta"><div><dt>Objet</dt><dd>{data.subject}</dd></div><div><dt>Destinataire d’aperçu</dt><dd>{data.recipient?.email??'Exemple sans destinataire'}</dd></div></dl>
-      <div className="outreach-message outreach-final-message" aria-label="Contenu final du courriel">{data.text}</div>
-      <p className="admin-hint">La signature, la provenance des coordonnées et les liens sont inclus. {data.sourceIsExample&&'La provenance affichée est un exemple ; elle sera remplacée par celle du contact sélectionné. '}Le lien de désinscription est un exemple inactif ; chaque destinataire recevra son propre lien. Cet aperçu n’envoie aucun message et ne comptabilise aucune visite.</p>
+      <CampaignMailBody html={data.html} text={data.text}/>
+      <p className="admin-hint">La signature, la provenance des coordonnées et les liens sont inclus. {data.sourceIsExample&&'La provenance affichée est un exemple ; elle sera remplacée par celle du contact sélectionné. '}Chaque destinataire recevra son propre lien de désinscription. Cet aperçu n’envoie aucun message et ne comptabilise aucune visite. L’affichage peut varier légèrement selon la messagerie.</p>
     </>}
   </div>;
 }
