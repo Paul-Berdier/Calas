@@ -1,5 +1,24 @@
 # Connexion IA à l’administration Calas Conseil
 
+## Conférences et bilans
+
+Le catalogue ajoute huit outils de conférences sur les deux transports :
+
+- `calas_conference_templates` (`read`) : questionnaires complets, recherche et pagination, dix modèles maximum par page.
+- `calas_conference_sessions` (`read`) : sessions paginées, filtrables par modèle, recherche et mode réel/répétition.
+- `calas_get_conference_session` (`read`) : questions figées, état courant, version, liens et résultats collectifs protégés.
+- `calas_compare_conference_sessions` (`read`) : deux à quatre `sessionIds` distincts, dans l’ordre souhaité ; la première session sert de référence. Questions équivalentes uniquement, modes séparés, petits effectifs protégés et écarts en points. L’export CSV reste disponible dans l’administration ; il n’est pas dupliqué dans la réponse MCP.
+- `calas_create_conference_template` (`conferences`) : prépare un questionnaire avec ses questions et choix explicites.
+- `calas_update_conference_template` (`conferences`) : modifie la version relue ; la présence de `archived` exige `confirmation: true`.
+- `calas_create_conference_session` (`conferences`) : crée une session réelle ou une répétition à partir de la version relue du modèle, avec `confirmation: true`.
+- `calas_control_conference_session` (`conferences`) : ouvre, ferme, révèle, masque ou termine une session, avec sa version relue et `confirmation: true`. `questionId` est requis uniquement pour ouvrir une question.
+
+Ces outils ne transmettent aucune réponse individuelle ni empreinte technique. Aucun outil ne vote pour le public. La confirmation signifie une instruction explicite de la personne, pas une décision autonome de l’assistant. Une clôture définitive ne peut pas être annulée. Les mêmes contrôles de version, rôle, expiration et confidentialité s’appliquent qu’à l’administration.
+
+La permission **Préparer et piloter les conférences** doit être accordée explicitement au prochain raccordement OAuth ou à la création d’un accès local. Les anciens accès conservent leurs permissions et n’acquièrent pas ce droit. Les lectures restent sous `read`. Le [guide des conférences](CONFERENCES.md) explique l’interprétation et la conservation des statistiques.
+
+## Autres statistiques et outils
+
 Pour les statistiques, appeler `calas_outreach_analytics` avec `days: 7`, `30` (défaut) ou `90`. Cet outil en lecture seule partage les agrégats complets du tableau de bord, les séries quotidiennes et les dix premières campagnes/pages ; les simulations sont séparées du SMTP réel. Les jours sont UTC et les consultations ne sont pas des personnes distinctes. `calas_dashboard` conserve le suivi éditorial. Les deux outils exigent le droit `read` et les gardes du compte connecté, sur les deux transports.
 
 Pour distinguer les campagnes, `calas_outreach_campaigns` fournit le sélecteur complet avec recherche `q`, pagination `offset` et `limit` (20 par défaut, 50 maximum), indépendamment de la période statistique. Passer ensuite `campaignId` à `calas_outreach_analytics` pour ne lire que cette campagne. Sa fiche contient le lien public partagé et le nombre de destinataires encore conservés ; les réponses manuelles, contacts et exclusions non attribuables sont `null`, pas zéro. Sans `campaignId`, la vue reste globale. Ces opérations sont en lecture seule et ne suivent pas les liens.
@@ -40,7 +59,7 @@ Pour Codex, le transport distant peut également être ajouté au lieu du pont l
 
 ```powershell
 codex mcp add calas --url https://www.calas-conseil.fr/mcp/
-codex mcp login calas --scopes read,draft,publish,outreach,send,users
+codex mcp login calas --scopes read,draft,publish,outreach,send,users,conferences
 ```
 
 Un éditeur ne peut pas autoriser `users`. Les permissions demandées peuvent être réduites au consentement. Le client doit conserver ses propres `state`, vérificateur PKCE et identifiants d’enregistrement. [Configuration MCP Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
@@ -61,6 +80,7 @@ Un éditeur ne peut pas autoriser `users`. Les permissions demandées peuvent ê
 | `outreach` | Préparer des campagnes, gérer/importer les prospects, enregistrer réponses/oppositions et effacer une fiche |
 | `send` | Mettre en file, suspendre ou reprendre les envois de campagne |
 | `users` | Lister, inviter et gérer les comptes ; administrateur uniquement |
+| `conferences` | Préparer les questionnaires, créer les sessions et piloter les votes ; confirmation des actions sur les sessions et de l’archivage |
 
 Une permission ne dépasse jamais les droits du compte. Les paramètres du site restent réservés aux administrateurs. L’import de nouveaux fichiers et l’OCR des PDF restent disponibles dans l’administration ; le MCP utilise les médias existants. Les aperçus privés restent soumis à la connexion du navigateur.
 

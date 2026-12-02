@@ -16,6 +16,6 @@ export const agentTokens = pgTable('agent_tokens', {
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
 }, table => [
   index('agent_tokens_user_idx').on(table.userId),
-  check('agent_tokens_scopes', sql`${table.scopes} <@ ARRAY['read', 'draft', 'publish', 'outreach', 'send', 'users']::text[] AND 'read' = ANY(${table.scopes})`),
+  check('agent_tokens_scopes', sql`${table.scopes} <@ ARRAY['read', 'draft', 'publish', 'outreach', 'send', 'users', 'conferences']::text[] AND 'read' = ANY(${table.scopes})`),
   check('agent_tokens_lifetime', sql`${table.expiresAt} > ${table.createdAt} AND ${table.expiresAt} <= ${table.createdAt} + INTERVAL '8 hours'`),
 ]);

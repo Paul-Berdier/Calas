@@ -1,5 +1,15 @@
 # Migration vers le CMS Calas Conseil
 
+## Conférences MCP et comparaison — 2 décembre 2026
+
+La demande de Paul ajoute les conférences au connecteur IA et la comparaison de deux à quatre sessions. Les statistiques utilisent les tables existantes, les agrégats conservés et les seuils en place. Aucun nouvel identifiant de participant ni service n’est ajouté.
+
+La migration `0009_conference_mcp_scope.sql` élargit seulement les contraintes `agent_tokens_scopes` et `oauth_grants_scope` pour autoriser le droit explicite `conferences`. Les deux changements sont atomiques. Aucun accès existant ne gagne ce droit : ses scopes, sa session, son expiration et sa révocation sont conservés. Les snapshots et l’historique `0000` à `0008` restent intacts ; aucun nouveau GRANT n’est nécessaire.
+
+Avant déploiement, créer et vérifier une sauvegarde chiffrée récente, confirmer la révision déployée et les neuf migrations existantes, puis appliquer explicitement `0009`. Vérifier dix migrations et la validation des deux contraintes, ainsi que l’absence de modification des contenus et des scopes existants. Déployer ensuite le commit testé et reconstruire le job de sauvegarde avec cette révision et le nouveau journal. Ni compilation ni démarrage ne lancent la migration.
+
+En cas de retour applicatif, conserver les contraintes élargies et les données ; l’ancienne version refuse les accès portant le scope inconnu. Révoquer les seuls accès concernés et en recréer sans ce scope si nécessaire. Ne pas rétrécir les contraintes tant que des accès `conferences` existent. État de validation et preuves de production dans [VALIDATION.md](VALIDATION.md).
+
 ## Conférences et votes — 2 décembre 2026
 
 **État : migration appliquée, déploiement et recette de production réussis.** La demande de Paul porte uniquement sur les questions, votes et résultats ; aucun import de slides n’est ajouté. Les conférences préparées, les sessions réelles et les répétitions sont séparées. Voir [CONFERENCES.md](CONFERENCES.md) pour le fonctionnement et [VALIDATION.md](VALIDATION.md) pour les preuves locales et distantes.

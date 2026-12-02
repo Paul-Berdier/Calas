@@ -165,7 +165,9 @@ export function OAuthConsent({
               <p>
                 Les contenus et données consultés pourront être transmis au
                 service IA choisi. Les permissions de publication et d’envoi lui
-                permettent d’agir sur le site et les campagnes. Autorisez
+                permettent d’agir sur le site et les campagnes. La permission
+                Conférences lui permet de préparer les questionnaires et de piloter
+                les sessions. Autorisez
                 uniquement l’application dont vous venez de lancer la connexion.
               </p>
               <p className="admin-hint">

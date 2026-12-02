@@ -57,7 +57,7 @@ export async function registerOAuthClient(input: unknown) {
 }
 function requestedScopes(input: string | null) {
   const values = (input || agentScopes.join(' ')).split(' ').filter(Boolean);
-  if (!values.includes('read') || values.length > 6 || new Set(values).size !== values.length || values.some(value => !agentScopes.includes(value as AgentScope))) throw new OAuthError('invalid_scope');
+  if (!values.includes('read') || values.length > agentScopes.length || new Set(values).size !== values.length || values.some(value => !agentScopes.includes(value as AgentScope))) throw new OAuthError('invalid_scope');
   return values as AgentScope[];
 }
 function singleParams(params: URLSearchParams) { for (const key of new Set(params.keys())) if (params.getAll(key).length !== 1) throw new OAuthError('invalid_request'); }
@@ -93,7 +93,7 @@ export async function readOAuthRequest(id: string, actor: Actor, sessionId: stri
       allowedScopes: row.scopes.filter((scope: string) => scope !== 'users' || current.role === 'administrator'), expiresAt: row.expires_at };
   });
 }
-export const decisionSchema = z.object({ approve: z.boolean(), scopes: z.array(z.enum(agentScopes)).max(6).default([]) }).strict();
+export const decisionSchema = z.object({ approve: z.boolean(), scopes: z.array(z.enum(agentScopes)).max(agentScopes.length).default([]) }).strict();
 export async function decideOAuthRequest(id: string, actor: Actor, sessionId: string, input: z.infer<typeof decisionSchema>) {
   return transaction(async client => {
     const current = await liveSession(client, sessionId, actor.id);

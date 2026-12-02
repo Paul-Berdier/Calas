@@ -18,6 +18,22 @@ Les comptes actuels de Sara, Agnès et Paul utilisent leurs droits existants. La
 
 Partager uniquement la **fenêtre de présentation** dans l’outil de visioconférence. Les résultats ne sont pas insérés automatiquement à l’intérieur des diapositives.
 
+## Comparer plusieurs sessions
+
+Dans **Conférences → Comparer les sessions**, choisir le mode réel ou répétition, rechercher les sessions puis en sélectionner deux à quatre. La première sert de référence. Lancer explicitement la comparaison pour obtenir un instantané daté ; changer la sélection ne modifie pas les chiffres déjà affichés avant une nouvelle comparaison.
+
+Le tableau rapproche uniquement les questions dont le texte, le type, les choix ordonnés et les exclusivités sont identiques, après normalisation Unicode et retrait des espaces aux extrémités. Les UUID peuvent différer, notamment après duplication d’un modèle. Une question présente plusieurs fois dans une session reste ambiguë et est exclue ; les questions absentes ou modifiées sont signalées, jamais assimilées automatiquement par une IA.
+
+Chaque colonne indique les réponses enregistrées, les effectifs et pourcentages par choix. L’écart par rapport à la première session s’exprime en **points de pourcentage**, pas en variation relative ni en score de santé. Les choix multiples peuvent dépasser 100 % au total. Les petites répartitions restent masquées et aucun cumul ne permet de les reconstituer. Les répétitions ne peuvent pas être mélangées aux sessions réelles. Un bilan ne mesure ni les mêmes personnes d’une session à l’autre ni un effet causal de l’intervention.
+
+L’export CSV du tableau reprend exactement l’instantané affiché, y compris ses dates, exclusions et valeurs protégées. Les résultats archivés après nettoyage des empreintes restent comparables. L’API d’export direct produit, elle, un nouvel instantané au moment de son appel.
+
+## Utiliser un assistant IA
+
+Les connexions MCP locales et distantes peuvent lire les questionnaires, sessions et bilans collectifs avec le droit `read`. La permission distincte **Préparer et piloter les conférences** (`conferences`) permet de créer ou modifier un questionnaire, créer une session et ouvrir, fermer, révéler, masquer ou terminer un vote. Les créations de sessions, le pilotage et l’archivage nécessitent une demande explicite ; les versions protègent des modifications concurrentes.
+
+Un ancien accès IA ne reçoit pas automatiquement cette permission : le reconnecter et l’accorder dans **Connexions IA**. L’assistant n’accède à aucune réponse individuelle ou empreinte, et ne peut pas voter pour un participant. Les mêmes seuils et règles de comparaison que dans l’administration s’appliquent. Voir [le guide MCP](MCP.md).
+
 ## Mesures et confidentialité
 
 Les nombres correspondent à des réponses enregistrées par question. Un identifiant de navigateur limite les doublons, mais ne garantit pas une personne physique distincte : changer de navigateur, effacer le cookie ou partager un appareil modifie cette correspondance. Aucun taux de présence ni nombre de salariés uniques n’est déduit.
@@ -26,7 +42,7 @@ Pour les questions à choix multiples, chaque pourcentage utilise le nombre de r
 
 En session réelle, les répartitions sont masquées sous cinq réponses dans les API administratives, la projection et le CSV. Le total de réponses reste affiché. Une répétition permet de voir les répartitions dès une réponse. Ce seuil est une précaution, pas une garantie d’anonymat : le contexte d’une petite équipe, des catégories rares ou des observations successives peuvent permettre des déductions. L’équipe doit relire le bilan avant de le remettre à une direction ou un CSE et ne pas créer de questions identifiantes.
 
-L’API mobile ne retourne que le titre, l’état, la question active et la propre réponse du navigateur. Elle ne retourne ni autres réponses, ni résultats, ni questions futures. Les réponses sont associées à des empreintes HMAC distinctes par session **et par question**, sans nom, e-mail, adresse IP ni horodatage individuel dans la table des réponses. Les compteurs de sécurité sont séparés, hachés et conservés temporairement. Aucun lien avec les contacts de prospection ; aucune réponse envoyée à une IA.
+L’API mobile ne retourne que le titre, l’état, la question active et la propre réponse du navigateur. Elle ne retourne ni autres réponses, ni résultats, ni questions futures. Les réponses sont associées à des empreintes HMAC distinctes par session **et par question**, sans nom, e-mail, adresse IP ni horodatage individuel dans la table des réponses. Les compteurs de sécurité sont séparés, hachés et conservés temporairement. Aucun lien avec les contacts de prospection. Seuls les bilans collectifs peuvent être transmis à un assistant IA sur demande de l’équipe, via son accès autorisé ; les réponses individuelles et empreintes ne sont jamais exposées par le connecteur.
 
 La maintenance conserve uniquement les agrégats et supprime les réponses et leurs empreintes trente jours après l’expiration du lien (au passage horaire suivant). Les petites répartitions masquées restent masquées dans les archives. Les copies de sauvegarde suivent leur propre rétention documentée dans BACKUP.md ; une restauration ancienne doit réexécuter la maintenance avant ouverture du service. Les pages sont sans cache, sans référencement et sans transmission du code par Referer.
 

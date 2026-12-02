@@ -1,5 +1,15 @@
 # Revue éditoriale et autorisation de publication
 
+## Comparaison des conférences et accès IA — 2 décembre 2026
+
+**État : validation locale réussie, mise en production en cours.** Huit outils conférences sont ajoutés au catalogue MCP. Les mutations exigent le nouveau droit `conferences`, les versions relues et une confirmation pour les sessions, le pilotage et l’archivage. Les lectures retournent uniquement les résultats collectifs protégés. La comparaison refuse les modes mélangés, les questions modifiées ou ambiguës et conserve les masquages dans les écarts et l’export.
+
+Les suites locales passent **73 tests sans saut** : 27 métier/comparaison PostgreSQL, 31 accès/MCP/OAuth/migration et 15 non-régression de connexion nominative, maintenance et gestion MCP. Le test de migration construit `0000..0008`, crée des accès locaux/OAuth réels, applique `0009` puis vérifie leurs lignes inchangées. Les comparaisons restent identiques après archivage et leur instantané reste cohérent face à un vote concurrent.
+
+La recette de comparaison passe 22 contrôles UI dont dix audits Axe sur téléphone et ordinateur, avec CSV identique à l’instantané, pagination, erreurs, réponse tardive ignorée et modes séparés. Rapport et captures : `artifacts/conference-comparison-ui/`. Le serveur recompilé passe neuf groupes HTTP avec vraie connexion, cookies, votes, projection, comparaison/CSV et refus anonymes ; base isolée supprimée après recette. Rapport : `artifacts/conferences-http/report.json`. Aucun message externe ni connexion de production dans ces tests.
+
+Typecheck Astro : 164 fichiers, zéro erreur, zéro avertissement, 35 indications ; TypeScript du pont MCP, lint intégral et compilations web/MCP/traitements passent. Docker local indisponible : les tests PostgreSQL utilisent le cluster natif existant, limité à la boucle locale, avec des bases temporaires isolées. Les preuves locales ne valent pas validation des comptes personnels ChatGPT/Claude/Codex.
+
 ## Conférences : questions et votes — 2 décembre 2026, en production
 
 **État : contrôles locaux, migration et recette distante réussis.** Le code `851161c3a309a95a5225b401643033cd132fcb72` est en production sur le service Railway existant. Le périmètre suit la clarification de Paul : le site gère les questions, les votes et leurs résultats ; les slides restent dans l’outil de présentation habituel. Les modèles et sessions sont privés, le public rejoint uniquement une question active par code ou QR. Aucun nouveau service, envoi d’e-mail, import de slides ou changement de contenu éditorial existant n’est effectué par ces recettes.

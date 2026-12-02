@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "checkedAt": "2026-12-02T16:01:34.721Z",
+  "checkedAt": "2026-12-02T16:50:38.523Z",
   "checks": [
     "Authentification réelle par mot de passe, session non MFA et gardes anonyme/origine/validation",
     "Droits éditeur/administrateur et refus immédiat du compte non vérifié ou suspendu",
@@ -9,6 +9,7 @@
     "Navigation complète : 14 liens administrateur et 12 éditeur à 1366×768, 1280×720, 1024×600, menu mobile et retour du focus",
     "Vraies pages compilées : projection privée synchronisée, hydratation mobile, absence de résultats publics et message sans JavaScript",
     "Choix exclusif, vote concurrent à la clôture atomique, répétition identique acceptée après clôture et fin irréversible",
+    "Comparaison authentifiée et interface compilée : instantané protégé, CSV, modes séparés, filtres et paramètres stricts",
     "Sessions et répétitions séparées, expiration du lien, déconnexion révoquée et aucune donnée éditoriale ni livraison créée"
   ],
   "browserErrors": [],

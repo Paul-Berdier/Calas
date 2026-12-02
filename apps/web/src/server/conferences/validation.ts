@@ -18,7 +18,7 @@ export const controlSchema=z.object({version:z.number().int().min(0),action:z.en
 });
 export const voteSchema=z.object({questionId:z.uuid(),optionIds:z.array(z.uuid()).min(1).max(12)}).strict().refine(value=>new Set(value.optionIds).size===value.optionIds.length,'Un choix ne peut pas être répété.');
 export const emptySchema=z.object({}).strict();
-export const pageSchema=z.object({q:z.string().trim().max(120).optional(),offset:z.coerce.number().int().min(0).max(1_000_000).default(0),limit:z.coerce.number().int().min(1).max(100).default(20),templateId:z.uuid().optional()}).strict();
+export const pageSchema=z.object({q:z.string().trim().max(120).optional(),offset:z.coerce.number().int().min(0).max(1_000_000).default(0),limit:z.coerce.number().int().min(1).max(100).default(20),templateId:z.uuid().optional(),rehearsal:z.union([z.boolean(),z.enum(['true','false']).transform(value=>value==='true')]).optional()}).strict();
 export const codePattern=/^[A-HJ-NP-Z2-9]{12}$/;
 export const participantPattern=/^[A-Za-z0-9_-]{43}$/;
 export function validated<T>(schema:z.ZodType<T>,value:unknown):T {

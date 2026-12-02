@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-02T16:44:31.468Z",
+  "checks": [
+    "initial-1440",
+    "selection-keyboard-pagination-search-max4-1440",
+    "results-1440",
+    "csv-is-displayed-snapshot-1440",
+    "empty-search-retains-results-1440",
+    "comparison-failure-1440",
+    "reference-explicit-request-error-retry-1440",
+    "pending-export-disabled-stale-response-ignored-1440",
+    "rehearsals-never-mixed-1440",
+    "no-common-questions-1440",
+    "list-error-retry-1440",
+    "initial-390",
+    "selection-keyboard-pagination-search-max4-390",
+    "results-390",
+    "csv-is-displayed-snapshot-390",
+    "empty-search-retains-results-390",
+    "comparison-failure-390",
+    "reference-explicit-request-error-retry-390",
+    "pending-export-disabled-stale-response-ignored-390",
+    "rehearsals-never-mixed-390",
+    "no-common-questions-390",
+    "list-error-retry-390"
+  ],
+  "comparisonRequests": 14,
+  "pageErrors": [],
+  "externalRequests": [],
+  "mutations": [],
+  "productionAccess": false
+}

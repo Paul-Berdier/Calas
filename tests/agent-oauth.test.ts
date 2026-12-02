@@ -67,7 +67,7 @@ test('OAuth distant : autorisation PKCE, révocation et protocole Streamable HTT
       const good = await prepare();
       const all = new URLSearchParams(good.query); all.delete('scope');
       const allRequest = await beginOAuthAuthorization(all);
-      assert.deepEqual((await readOAuthRequest(allRequest.requestId, actor, sessionId)).allowedScopes, ['read', 'draft', 'publish', 'outreach', 'send', 'users']);
+      assert.deepEqual((await readOAuthRequest(allRequest.requestId, actor, sessionId)).allowedScopes, ['read', 'draft', 'publish', 'outreach', 'send', 'users', 'conferences']);
       for (const [key, value] of [['redirect_uri', 'https://attacker.example/cb'], ['resource', 'https://other.example/mcp/'], ['code_challenge_method', 'plain'], ['scope', 'read root'], ['state', '']]) {
         const query = new URLSearchParams(good.query); query.set(key, value);
         await assert.rejects(beginOAuthAuthorization(query), error => error instanceof OAuthError);

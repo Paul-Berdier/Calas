@@ -14,6 +14,29 @@ export interface ConferenceResult {
   options: Array<{ id: string; label: string; count: number | null; percentage: number | null }>;
 }
 export interface ConferenceDetail { session: ConferenceSession; results: ConferenceResult[]; generatedAt: string }
+export interface ConferenceComparisonSession {
+  id: string; title: string; createdAt: string; rehearsal: boolean; status: ConferenceStatus;
+  archived: boolean;
+}
+export interface ConferenceComparisonCell {
+  sessionId: string; questionId: string; responses: number; suppressed: boolean;
+  options: Array<{ count: number | null; percentage: number | null; deltaPoints: number | null }>;
+}
+export interface ConferenceComparisonQuestion {
+  key: string; title: string; type: ConferenceQuestion['type'];
+  options: Array<{ label: string; exclusive: boolean }>;
+  cells: ConferenceComparisonCell[];
+}
+export interface ConferenceComparisonExcluded {
+  key: string; title: string; type: ConferenceQuestion['type'];
+  reason: 'ambiguous' | 'not_common'; message: string; sessionIds: string[];
+}
+export interface ConferenceComparison {
+  sessions: ConferenceComparisonSession[]; referenceSessionId: string; generatedAt: string;
+  questions: ConferenceComparisonQuestion[]; excluded: ConferenceComparisonExcluded[];
+  /** CSV of this exact snapshot, so a browser export cannot silently refresh live results. */
+  csv: string;
+}
 export interface ConferenceList<T> { items: T[]; total: number; offset: number; limit: number }
 export interface ConferencePublicState {
   title: string; rehearsal: boolean; status: ConferenceStatus; expiresAt: string;

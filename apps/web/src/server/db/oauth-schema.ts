@@ -18,7 +18,7 @@ export const oauthGrants = pgTable('oauth_grants', {
   userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }), sessionId: text('session_id').notNull().references(() => session.id, { onDelete: 'cascade' }),
   resource: text('resource').notNull(), scopes: text('scopes').array().notNull(), createdAt: time('created_at').defaultNow().notNull(),
   expiresAt: time('expires_at').notNull(), revokedAt: time('revoked_at'), lastUsedAt: time('last_used_at'),
-}, table => [index('oauth_grants_user').on(table.userId), check('oauth_grants_scope', sql`${table.scopes} <@ ARRAY['read','draft','publish','outreach','send','users']::text[] AND 'read'=ANY(${table.scopes})`),
+}, table => [index('oauth_grants_user').on(table.userId), check('oauth_grants_scope', sql`${table.scopes} <@ ARRAY['read','draft','publish','outreach','send','users','conferences']::text[] AND 'read'=ANY(${table.scopes})`),
   check('oauth_grants_expiry', sql`${table.expiresAt}>${table.createdAt} AND ${table.expiresAt}<=${table.createdAt}+INTERVAL '8 hours'`)]);
 export const oauthCodes = pgTable('oauth_codes', {
   hash: text('hash').primaryKey(), grantId: uuid('grant_id').notNull().references(() => oauthGrants.id, { onDelete: 'cascade' }),

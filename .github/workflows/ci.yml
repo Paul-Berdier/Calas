@@ -97,6 +97,7 @@ jobs:
             artifacts/conferences-participant-ui/
             artifacts/conferences-admin-ui/
             artifacts/conferences-http/
+            artifacts/conference-comparison-ui/
             artifacts/logo-coil/report*.json
           retention-days: 7
       - if: always()

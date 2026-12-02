@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-02T16:52:52.470Z",
+  "mode": "--migrate",
+  "deployedRevision": "851161c3a309a95a5225b401643033cd132fcb72",
+  "migrationCount": 9,
+  "roles": [
+    "calas_app",
+    "calas_cloud_backup"
+  ],
+  "counts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "applied": "0009_conference_mcp_scope",
+  "checks": {
+    "migrations": 10,
+    "app_access": true,
+    "backup_access": true
+  },
+  "existingDataPreserved": true,
+  "existingGrantScopesUnchanged": true,
+  "afterCounts": {
+    "documents": 33,
+    "media": 14,
+    "users": 6,
+    "deliveries": 4
+  },
+  "completedAt": "2026-12-02T16:52:53.176Z"
+}

@@ -9,12 +9,12 @@ import { hasRequiredAuthentication } from '../auth/access-policy';
 import type { Actor } from '../auth/permissions';
 import { HttpError } from '../http';
 
-export const agentScopes = ['read', 'draft', 'publish', 'outreach', 'send', 'users'] as const;
+export const agentScopes = ['read', 'draft', 'publish', 'outreach', 'send', 'users', 'conferences'] as const;
 export type AgentScope = typeof agentScopes[number];
 export interface AgentAccess { actor: Actor; tokenId: string; scopes: AgentScope[]; transport?: 'oauth' }
 export const createAgentTokenSchema = z.object({
   name: z.string().trim().min(1).max(80),
-  scopes: z.array(z.enum(agentScopes)).min(1).max(6)
+  scopes: z.array(z.enum(agentScopes)).min(1).max(agentScopes.length)
     .refine(values => values.includes('read') && new Set(values).size === values.length),
 }).strict();
 

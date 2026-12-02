@@ -1,0 +1,59 @@
+{
+  "startedAt": "2026-12-02T16:31:35.311Z",
+  "status": "passed",
+  "checks": [
+    "Production discovery and anonymous refusals verified",
+    "Local SDK authenticated with read scope and tool catalog",
+    "Remote OAuth registration, browser consent and PKCE verified",
+    "Remote SDK initializes, lists tools and reads live dashboard",
+    "Token renewal and immediate revocation verified"
+  ],
+  "externalEmails": 0,
+  "contentMutations": 0,
+  "requestedScopes": [
+    "read"
+  ],
+  "localTools": [
+    "calas_identity",
+    "calas_dashboard",
+    "calas_list_content",
+    "calas_get_content",
+    "calas_content_schema",
+    "calas_content_revisions",
+    "calas_history",
+    "calas_list_media",
+    "calas_outreach_overview",
+    "calas_outreach_analytics",
+    "calas_outreach_campaigns",
+    "calas_list_outreach",
+    "calas_operations_status",
+    "calas_preview_campaign",
+    "calas_message_templates",
+    "calas_get_campaign"
+  ],
+  "remoteTools": [
+    "calas_identity",
+    "calas_dashboard",
+    "calas_list_content",
+    "calas_get_content",
+    "calas_content_schema",
+    "calas_content_revisions",
+    "calas_history",
+    "calas_list_media",
+    "calas_outreach_overview",
+    "calas_outreach_analytics",
+    "calas_outreach_campaigns",
+    "calas_list_outreach",
+    "calas_operations_status",
+    "calas_preview_campaign",
+    "calas_message_templates",
+    "calas_get_campaign"
+  ],
+  "conferenceToolsAvailable": false,
+  "revocationVerified": true,
+  "localRevoked": true,
+  "oauthGrantsRevoked": true,
+  "operatorSessionClosed": true,
+  "finishedAt": "2026-12-02T16:31:41.403Z",
+  "personalAiAccountConnected": false
+}
