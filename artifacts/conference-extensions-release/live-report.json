@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-12-02T16:58:06.793Z",
+  "status": "passed",
+  "checks": [
+    "Anonymous access and read-only grants cannot mutate conferences; local scope exposes eight tools",
+    "Remote OAuth consent, PKCE and conference permission verified with official SDK",
+    "Both MCP transports prepare and control two rehearsals; missing confirmation and stale versions rejected",
+    "Known votes produce 100% versus 50% and minus 50 points; changed questions excluded",
+    "Live authenticated API, exact CSV snapshot and desktop/mobile comparison verified",
+    "Remote conference grant revocation is immediate"
+  ],
+  "externalEmails": 0,
+  "realSessionsCreated": 0,
+  "editorialContentMutations": 0,
+  "rehearsalsEnded": 2,
+  "ownedResourcesCleaned": true,
+  "signedOut": true,
+  "finishedAt": "2026-12-02T16:58:13.534Z",
+  "browserErrors": []
+}

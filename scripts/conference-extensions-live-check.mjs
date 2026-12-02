@@ -41,6 +41,12 @@ const json = async response => { assert(response.ok(), 'HTTP ' + response.status
 const get = path => admin.get(path).then(json);
 const post = (path, data) => admin.post(path, { data }).then(json);
 const call = async (client, name, args) => { const result = await client.callTool({ name, arguments: args }); assert(!result.isError, name + ' rejected'); return JSON.parse(result.content[0].text); };
+async function expectDenied(pending) {
+  let result;
+  try { result = await pending; }
+  catch (error) { assert.equal(error.name, 'ProtocolError'); assert([-32601, -32602].includes(error.code)); return; }
+  assert.equal(result.isError, true);
+}
 async function localClient(scopes) {
   const token = await post('/api/admin/integrations/tokens/', { name: journal.clientName.slice(0, 68) + ' local', scopes });
   journal.tokenIds.push(token.item.id); await persist();
@@ -78,7 +84,7 @@ try {
     const readonly = await localClient(['read']);
     const readTools = (await readonly.listTools()).tools;
     assert.equal(readTools.filter(t => /conference/.test(t.name)).length, 4);
-    assert.equal((await readonly.callTool({ name: 'calas_create_conference_template', arguments: { title: journal.title, description: '', questions: journal.questions } })).isError, true);
+    await expectDenied(readonly.callTool({ name: 'calas_create_conference_template', arguments: { title: journal.title, description: '', questions: journal.questions } }));
     const local = await localClient(['read', 'conferences']);
     assert.equal((await local.listTools()).tools.filter(t => /conference/.test(t.name)).length, 8);
     const metadata = await json(await anon.get('/.well-known/oauth-authorization-server')); assert(metadata.scopes_supported.includes('conferences'));
@@ -93,7 +99,7 @@ try {
     browser = await chromium.launch(); const context = await browser.newContext({ storageState: await admin.storageState(), viewport: { width: 1440, height: 1000 } }); const page = await context.newPage();
     page.on('pageerror', () => browserErrors.push('pageerror'));
     await page.route('https://client.example.test/callback**', route => route.fulfill({ status: 200, contentType: 'text/html', body: 'Recette terminée' }));
-    await page.goto(authorization.href); await expect(page.getByText('Préparer et piloter les conférences', { exact: true })).toBeVisible();
+    await page.goto(authorization.href); await expect(page.getByText('Préparer les conférences et piloter leurs sessions', { exact: true })).toBeVisible();
     await Promise.all([page.waitForURL('https://client.example.test/callback**'), page.getByRole('button', { name: 'Autoriser la connexion' }).click()]);
     const returned = new URL(page.url()); assert.equal(returned.searchParams.get('state'), state);
     const oauth = await json(await anon.post('/oauth/token/', { form: { grant_type: 'authorization_code', client_id: registered.client_id, code: returned.searchParams.get('code'), code_verifier: verifier, redirect_uri: 'https://client.example.test/callback', resource: base + '/mcp/' } }));
@@ -106,7 +112,7 @@ try {
     stage = 'mcp-lifecycle';
     let template = await call(remote, 'calas_create_conference_template', { title: journal.title, description: 'Données fictives, aucune conférence réelle.', questions: journal.questions });
     journal.templateId = template.id; await persist();
-    assert.equal((await remote.callTool({ name: 'calas_create_conference_session', arguments: { templateId: template.id, title: journal.title + ' — refus attendu', rehearsal: true, version: template.version } })).isError, true);
+    await expectDenied(remote.callTool({ name: 'calas_create_conference_session', arguments: { templateId: template.id, title: journal.title + ' — refus attendu', rehearsal: true, version: template.version } }));
     for (let index = 0; index < 2; index++) {
       if (index === 1) {
         const questions = structuredClone(journal.questions); questions[1].title = 'Question après modification';
@@ -115,7 +121,7 @@ try {
       const session = await call(remote, 'calas_create_conference_session', { templateId: template.id, title: journal.title + ' — ' + (index ? 'B' : 'A'), rehearsal: true, version: template.version, confirmation: true });
       journal.sessions.push(session.id); await persist();
       const opened = await call(local, 'calas_control_conference_session', { id: session.id, version: session.version, action: 'open', questionId: journal.questions[0].id, confirmation: true });
-      assert.equal((await remote.callTool({ name: 'calas_control_conference_session', arguments: { id: session.id, version: session.version, action: 'close', confirmation: true } })).isError, true);
+      await expectDenied(remote.callTool({ name: 'calas_control_conference_session', arguments: { id: session.id, version: session.version, action: 'close', confirmation: true } }));
       for (let participant = 0; participant < 2; participant++) {
         const voter = await request.newContext({ baseURL: base, extraHTTPHeaders: { Origin: base } }); voters.push(voter);
         await json(await voter.post('/api/conferences/' + session.code + '/join/', { data: {} }));
@@ -162,7 +168,8 @@ try {
   }
   report.status = 'passed';
 } catch (error) {
-  report.status = 'failed'; report.failedStage = stage; report.errorType = error.name; process.exitCode = 1;
+  report.status = 'failed'; report.failedStage = stage; report.errorType = error.name; if (typeof error.code === 'number') report.errorCode = error.code; process.exitCode = 1;
+  report.failureLine = /conference-extensions-live-check\.mjs:(\d+)/.exec(error.stack || '')?.[1];
   console.error('Conference extension acceptance failed at ' + stage + '; no credentials or private codes displayed.');
 } finally {
   for (const client of clients) await client.close().catch(() => {});

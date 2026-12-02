@@ -15,7 +15,7 @@ Le catalogue ajoute huit outils de conférences sur les deux transports :
 
 Ces outils ne transmettent aucune réponse individuelle ni empreinte technique. Aucun outil ne vote pour le public. La confirmation signifie une instruction explicite de la personne, pas une décision autonome de l’assistant. Une clôture définitive ne peut pas être annulée. Les mêmes contrôles de version, rôle, expiration et confidentialité s’appliquent qu’à l’administration.
 
-La permission **Préparer et piloter les conférences** doit être accordée explicitement au prochain raccordement OAuth ou à la création d’un accès local. Les anciens accès conservent leurs permissions et n’acquièrent pas ce droit. Les lectures restent sous `read`. Le [guide des conférences](CONFERENCES.md) explique l’interprétation et la conservation des statistiques.
+La permission **Préparer les conférences et piloter leurs sessions** doit être accordée explicitement au prochain raccordement OAuth ou à la création d’un accès local. Les anciens accès conservent leurs permissions et n’acquièrent pas ce droit. Les lectures restent sous `read`. Le [guide des conférences](CONFERENCES.md) explique l’interprétation et la conservation des statistiques.
 
 ## Autres statistiques et outils
 

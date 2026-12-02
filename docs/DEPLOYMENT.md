@@ -2,6 +2,12 @@
 
 Le projet Railway **Calas** héberge l’application Astro SSR, PostgreSQL et le bucket privé. Le service web historique `Calas-Web-Test` porte la production sous `www.calas-conseil.fr`. Le domaine est géré chez OVH, qui héberge également la boîte de contact. Les étapes de recette datées ci-dessous documentent les versions précédentes.
 
+## Comparaison des conférences et MCP — 2 décembre 2026
+
+Le commit `80f9979ad0f74ff60aee13ff68892d175d2c0e6d` ajoute l’onglet de comparaison et huit outils MCP, avec la nouvelle permission explicite `conferences`. La migration `0009` est appliquée après sauvegarde vérifiée, sans modifier les scopes existants. Le web est déployé sous `a87025e1-2d02-4830-8f51-6a5e4f513acd`, réussi à 16 h 56 min 01 s UTC ; la sauvegarde est reconstruite sous `1339ec99-a4a0-425b-af48-00473d7cb3aa` avec cette révision, le nouveau journal et son horaire inchangé. Aucun nouveau service ni abonnement.
+
+Six groupes de recette authentifiée en production et dix contrôles publics passent. Deux répétitions techniques sont terminées et leur modèle archivé ; accès et session de test révoqués, aucun e-mail envoyé. Les comptes, contenus et envois préexistants sont conservés. [Preuves détaillées](VALIDATION.md) et rapports dans `artifacts/conference-extensions-release/`.
+
 ## Conférences et votes — 2 décembre 2026
 
 Sur instruction de Paul, le service web existant est épinglé à `851161c3a309a95a5225b401643033cd132fcb72`, branche `codex/prospection-mcp`. Le déploiement `61b8f6df-1b75-4645-b419-e4857b2dc45e` réussit à 16 h 13 min 57 s UTC (17 h 13 à Paris). Les questionnaires, répétitions, votes mobiles et projection privée sont en production ; les slides restent dans leur logiciel habituel. `CONFERENCE_RETENTION_ENABLED=true` active la maintenance intégrée au service web. Aucun service ni abonnement n’est ajouté.

@@ -10,6 +10,8 @@ Avant déploiement, créer et vérifier une sauvegarde chiffrée récente, confi
 
 En cas de retour applicatif, conserver les contraintes élargies et les données ; l’ancienne version refuse les accès portant le scope inconnu. Révoquer les seuls accès concernés et en recréer sans ce scope si nécessaire. Ne pas rétrécir les contraintes tant que des accès `conferences` existent. État de validation et preuves de production dans [VALIDATION.md](VALIDATION.md).
 
+Application de production réussie le 2 décembre à 16 h 52 min 53 s UTC, après sauvegarde vérifiée. Le journal contient dix migrations et les scopes des accès existants sont inchangés. Le commit `80f9979ad0f74ff60aee13ff68892d175d2c0e6d` est déployé et testé en ligne sur les deux transports MCP ; le job de sauvegarde est reconstruit avec ce journal. Aucun nouveau service ni abonnement. Preuves : `artifacts/conference-extensions-release/migration.json` et `live-report.json`.
+
 ## Conférences et votes — 2 décembre 2026
 
 **État : migration appliquée, déploiement et recette de production réussis.** La demande de Paul porte uniquement sur les questions, votes et résultats ; aucun import de slides n’est ajouté. Les conférences préparées, les sessions réelles et les répétitions sont séparées. Voir [CONFERENCES.md](CONFERENCES.md) pour le fonctionnement et [VALIDATION.md](VALIDATION.md) pour les preuves locales et distantes.

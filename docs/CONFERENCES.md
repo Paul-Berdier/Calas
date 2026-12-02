@@ -30,7 +30,7 @@ L’export CSV du tableau reprend exactement l’instantané affiché, y compris
 
 ## Utiliser un assistant IA
 
-Les connexions MCP locales et distantes peuvent lire les questionnaires, sessions et bilans collectifs avec le droit `read`. La permission distincte **Préparer et piloter les conférences** (`conferences`) permet de créer ou modifier un questionnaire, créer une session et ouvrir, fermer, révéler, masquer ou terminer un vote. Les créations de sessions, le pilotage et l’archivage nécessitent une demande explicite ; les versions protègent des modifications concurrentes.
+Les connexions MCP locales et distantes peuvent lire les questionnaires, sessions et bilans collectifs avec le droit `read`. La permission distincte **Préparer les conférences et piloter leurs sessions** (`conferences`) permet de créer ou modifier un questionnaire, créer une session et ouvrir, fermer, révéler, masquer ou terminer un vote. Les créations de sessions, le pilotage et l’archivage nécessitent une demande explicite ; les versions protègent des modifications concurrentes.
 
 Un ancien accès IA ne reçoit pas automatiquement cette permission : le reconnecter et l’accorder dans **Connexions IA**. L’assistant n’accède à aucune réponse individuelle ou empreinte, et ne peut pas voter pour un participant. Les mêmes seuils et règles de comparaison que dans l’administration s’appliquent. Voir [le guide MCP](MCP.md).
 
