@@ -143,7 +143,11 @@ export const homeSchema = z.object({
     kintsugi: imageSchema.optional(), ripples: imageSchema.optional(), murmuration: imageSchema.optional(), calmFace: imageSchema.optional(), closing: imageSchema.optional(),
   }).strict().optional(),
   whyNow: z.object({ title: required(250), text: required(2500), sources: z.array(z.object({ label: required(120), href: httpsUrl }).strict()).max(2).optional() }).strict().optional(),
-  journey: z.object({ cards: z.array(z.object({ key: required(100), eyebrow: required(140), title: required(220), lead: optionalText(350), text: required(2500), cta: ctaSchema }).strict()).length(3), transition: required(1000), sensitiveText: required(1200), sensitiveCta: ctaSchema }).strict().optional(),
+  journey: z.object({
+    cards: z.array(z.object({ key: required(100), eyebrow: required(140), title: required(220), lead: optionalText(350), text: required(2500), cta: ctaSchema }).strict()).length(3),
+    bridge: z.object({ title: z.string().trim().min(1, 'Renseignez le titre du pont.').max(220), text: z.string().trim().min(1, 'Renseignez le texte du pont.').max(2500), quote: z.string().trim().max(500).optional() }).strict().optional(),
+    transition: required(1000), sensitiveText: required(1200), sensitiveCta: ctaSchema,
+  }).strict().optional(),
   statistics: z.array(statisticSchema).max(9).default([]), statisticIds: z.array(uuid).max(9).optional(), statisticsTitle: optionalText(250), statisticsTransition: optionalText(1000),
   diagnostic: z.object({ title: required(250), text: required(2500), cta: ctaSchema, image: imageSchema.optional() }).strict(),
   reasons: z.array(item).length(3, 'L’accueil doit conserver ses trois raisons.'), reasonsTitle: optionalText(250), domainsTitle: optionalText(250), domainsIntro: optionalText(1200),

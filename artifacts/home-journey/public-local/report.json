@@ -1,0 +1,96 @@
+{
+  "base": "http://127.0.0.1:4349",
+  "at": "2026-12-03T17:10:59.607Z",
+  "checks": [
+    {
+      "name": "no-js",
+      "width": 1440,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "no-js",
+      "width": 1280,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "no-js",
+      "width": 1199,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "no-js",
+      "width": 1024,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "no-js",
+      "width": 768,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "no-js",
+      "width": 390,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "no-js",
+      "width": 320,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "reduced",
+      "width": 1440,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "reduced",
+      "width": 390,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "motion",
+      "width": 1440,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    },
+    {
+      "name": "motion",
+      "width": 390,
+      "threeCards": true,
+      "bridgePosition": true,
+      "noOverflow": true,
+      "quote": true
+    }
+  ],
+  "errors": [],
+  "status": "passed"
+}

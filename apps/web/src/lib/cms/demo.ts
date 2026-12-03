@@ -258,6 +258,11 @@ export const demoContent: SiteContent = {
           }
         }
       ],
+      "bridge": {
+        "title": "Le pont : des rituels d'espaces de parole",
+        "text": "Pour que les outils deviennent des habitudes d'équipe, nous installons avec vous des temps réguliers où l'on peut dire ce qui se vit au travail : un temps d'échange en réunion, une analyse des pratiques, un espace de régulation. Ce qui se dit y est entendu, et ce qui relève de l'organisation remonte à la direction.",
+        "quote": "On commence par les outils, puis on installe les rituels."
+      },
       "transition": "Chaque étape a sa valeur propre, et toutes s’enchaînent.",
       "sensitiveText": "Et quand une situation se tend (conflit, événement difficile, personne en difficulté), nous intervenons rapidement.",
       "sensitiveCta": {

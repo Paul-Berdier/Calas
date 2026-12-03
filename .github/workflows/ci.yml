@@ -58,6 +58,8 @@ jobs:
       - run: pnpm --filter @calas/web exec tsx --test ../../tests/home-correction.test.ts ../../tests/brief-correction.test.ts ../../tests/editorial-correction.test.ts ../../tests/brief-database.test.ts ../../tests/home-visuals.test.ts
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium firefox
+      - run: node scripts/home-journey-admin-ui-check.mjs
+      - run: node scripts/home-journey-public-check.mjs --local
       - run: pnpm --filter @calas/web exec tsx ../../scripts/outreach-http-check.ts
       - run: node scripts/outreach-ui-check.mjs
       - run: node scripts/dashboard-ui-check.mjs
@@ -91,6 +93,7 @@ jobs:
             artifacts/custom-cms/editorial-e2e/report.json
             artifacts/custom-cms/editorial-e2e/*.png
             artifacts/screenshots/
+            artifacts/home-journey/
             artifacts/outreach/
             artifacts/outreach-ui/
             artifacts/dashboard-ui/

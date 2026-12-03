@@ -17,6 +17,7 @@ const visuals=home.visuals??{};
 const offers=['diagnostic-rps','equipes','managers'].flatMap(slug=>pages.filter(p=>p.slug===slug));
 const cards:NonNullable<Home['journey']>['cards']=home.journey?.cards??offers.map((offer,index)=>({key:offer.id,eyebrow:['Le socle','L’action au quotidien','L’ancrage dans la durée'][index],title:offer.title,text:offer.offerExcerpt??offer.intro,cta:{label:'Découvrir',href:`/${offer.slug}/`}}));
 const symbols=['roots','compass','tree'] as const;
+const journeyBridge=cards.length>=3?home.journey?.bridge:undefined;
 const statistics=home.statistics.filter(s=>s.verified);
 const groups=[
   {title:'Ce que vivent les équipes',items:statistics.filter(s=>s.group==='people'||!s.group)},
@@ -60,7 +61,36 @@ const titleMatch=home.title.match(/^(.*?)\s+(par la qualité du lien)$/i);
     <div class="wrap hero-bottom"><p>{editorial.heroAudience??'Aux côtés des dirigeants, des managers et des équipes.'}</p><a href="#chemin" class="hero-scroll"><span>{editorial.exploreLabel||homeCaptions.exploreLabel}</span><span class="scroll-circle" aria-hidden="true">↓</span></a></div>
   </section>
 
-  <section class="section home-journey" id="chemin" aria-labelledby="journey-title"><div class="wrap"><div class="journey-heading"><p class="eyebrow">01 / {editorial.domainsEyebrow??'Du diagnostic à la transformation'}</p><h2 id="journey-title" data-reveal>{home.domainsTitle??'Notre chemin en trois temps'}</h2></div><div class="journey-cards" data-reveal="group">{cards.map((card,i)=><a class="journey-card" href={safeHref(card.cta.href)}><div class="journey-symbol"><EditorialSymbol name={symbols[i%3]} image={visuals[symbols[i%3]]}/></div><p class="eyebrow">{card.eyebrow}</p><h3>{card.title}</h3><div class="journey-copy">{card.lead&&<p class="journey-lead"><strong><em>{card.lead}</em></strong></p>}<p>{card.text}</p></div><span class="journey-link">{card.cta.label}<span aria-hidden="true">↗</span></span></a>)}</div><p class="journey-transition">{home.journey?.transition??home.domainsIntro}</p>{home.journey&&<a class="sensitive-link" href={safeHref(home.journey.sensitiveCta.href)}><EditorialSymbol name="kintsugi" image={visuals.kintsugi}/><div><h3>{home.journey.sensitiveCta.label} <span aria-hidden="true">↗</span></h3><p>{home.journey.sensitiveText}</p></div></a>}</div></section>
+  <section class="section home-journey" id="chemin" aria-labelledby="journey-title">
+    <div class="wrap">
+      <div class="journey-heading">
+        <p class="eyebrow">01 / {editorial.domainsEyebrow??'Du diagnostic à la transformation'}</p>
+        <h2 id="journey-title" data-reveal>{home.domainsTitle??'Notre chemin en trois temps'}</h2>
+      </div>
+      <div class:list={['journey-cards',{'journey-cards--with-bridge':journeyBridge}]} data-reveal="group">
+        {cards.map((card,i)=><>
+          <a class="journey-card" href={safeHref(card.cta.href)}>
+            <div class="journey-symbol"><EditorialSymbol name={symbols[i%3]} image={visuals[symbols[i%3]]}/></div>
+            <p class="eyebrow">{card.eyebrow}</p>
+            <h3>{card.title}</h3>
+            <div class="journey-copy">
+              {card.lead&&<p class="journey-lead"><strong><em>{card.lead}</em></strong></p>}
+              <p>{card.text}</p>
+            </div>
+            <span class="journey-link">{card.cta.label}<span aria-hidden="true">↗</span></span>
+          </a>
+          {i===1&&journeyBridge&&<aside class="journey-bridge" aria-labelledby="journey-bridge-title">
+            <h3 id="journey-bridge-title">{journeyBridge.title}</h3>
+            <div class="journey-bridge-copy">{paragraphs(journeyBridge.text).map(text=><p>{text}</p>)}</div>
+            {journeyBridge.quote&&<p class="journey-bridge-quote"><em>{journeyBridge.quote}</em></p>}
+            <span class="journey-bridge-arrow" aria-hidden="true">→</span>
+          </aside>}
+        </>)}
+      </div>
+      <p class="journey-transition">{home.journey?.transition??home.domainsIntro}</p>
+      {home.journey&&<a class="sensitive-link" href={safeHref(home.journey.sensitiveCta.href)}><EditorialSymbol name="kintsugi" image={visuals.kintsugi}/><div><h3>{home.journey.sensitiveCta.label} <span aria-hidden="true">↗</span></h3><p>{home.journey.sensitiveText}</p></div></a>}
+    </div>
+  </section>
 
   {home.whyNow&&<section class="section home-now" id="pourquoi-maintenant" aria-labelledby="now-title">
     <div class="wrap now-grid">

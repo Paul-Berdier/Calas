@@ -9,6 +9,7 @@ import { migrateDatabase } from '../apps/web/src/server/db/migrate';
 import { ContentError, type EditorialActor } from '../apps/web/src/server/content/models';
 import { prepareSeedPlan } from '../apps/web/src/server/content/seed-plan';
 import { changePublication, createContent, dashboard, getContent, isMediaPublished, listContent, listHistory, listRevisions, mediaIsReferenced, publishContent, readSiteContent, restoreContent, revisePublishedStructure, saveContent, seedDocuments } from '../apps/web/src/server/content/repository';
+import { homeBridge20261203, updateHomeBridge } from '../scripts/content-home-bridge-20261203';
 
 try { loadEnvFile(fileURLToPath(new URL('../apps/web/.env', import.meta.url))); } catch { /* CI supplies its own environment. */ }
 const originalUrl = process.env.DATABASE_URL;
@@ -58,6 +59,110 @@ test('persistance PostgreSQL réelle, publication et isolation des révisions', 
       assert.equal((await readSiteContent()).settings.qualification.registration, '2026.16.004');
     });
     const home = plan.entries.find(entry => entry.kind === 'home')!;
+    await suite.test('le pont conserve sa révision publiée pendant son édition et peut être retiré', async () => {
+      const before = await getContent(home.id);
+      const originalJourney = (await readSiteContent()).home.journey!;
+      const bridge = { title: 'Pont de recette', text: 'Les habitudes se construisent dans la durée.', quote: 'Des outils aux rituels.' };
+      const saved = await saveContent(home.id, { ...before.content, journey: { ...originalJourney, bridge } }, before.version, editor);
+      assert.deepEqual((await readSiteContent()).home.journey, originalJourney);
+      assert.deepEqual((await readSiteContent({ preview: true })).home.journey?.bridge, bridge);
+      const published = await publishContent(home.id, saved.version, editor);
+      assert.deepEqual((await readSiteContent()).home.journey?.bridge, bridge);
+      assert.deepEqual((await readSiteContent()).home.journey?.cards, originalJourney.cards);
+      const withoutBridge = { ...originalJourney };
+      delete withoutBridge.bridge;
+      const removed = await saveContent(home.id, { ...before.content, journey: withoutBridge }, published.version, editor);
+      assert.deepEqual((await readSiteContent()).home.journey?.bridge, bridge);
+      assert.equal((await readSiteContent({ preview: true })).home.journey?.bridge, undefined);
+      const removalPublished = await publishContent(home.id, removed.version, editor);
+      assert.equal((await readSiteContent()).home.journey?.bridge, undefined);
+      const history = await listRevisions(home.id);
+      assert.deepEqual((history.find(revision => revision.id === saved.draftRevisionId)?.content.journey as typeof originalJourney).bridge, bridge);
+      const restored = await saveContent(home.id, before.content, removalPublished.version, editor);
+      await publishContent(home.id, restored.version, editor);
+      assert.deepEqual((await readSiteContent()).home.journey, originalJourney);
+    });
+    await suite.test('l’ajout ciblé du pont préserve les cartes publiées et le brouillon privé distinct', async () => {
+      const original = await getContent(home.id);
+      const publishedJourney = (await readSiteContent()).home.journey!;
+      const privateJourney = structuredClone(publishedJourney);
+      privateJourney.cards[1].text += ' Phrase provisoire réservée au brouillon.';
+      const draft = await saveContent(home.id, { ...original.content, title: 'Titre privé à conserver', journey: privateJourney }, original.version, editor);
+      const historyBefore = await listRevisions(home.id);
+      const bridge = { title: 'Pont ajouté à la demande de Sara', text: 'Des espaces réguliers pour installer les habitudes.', quote: 'Une étape de passage.' };
+      const patch = (apply: boolean) => getDb().transaction(tx => revisePublishedStructure(tx, {
+        id: home.id, kind: 'home', actor: admin, apply,
+        edit: content => ({ ...content, journey: { ...(content.journey as typeof publishedJourney), bridge } }),
+      }));
+      const dryRun = await patch(false);
+      assert.equal(dryRun.versionAfter, draft.version);
+      assert.deepEqual((await readSiteContent()).home.journey, publishedJourney);
+      assert.deepEqual((await getContent(home.id)).content, draft.content);
+      const applied = await patch(true);
+      assert.equal(applied.versionAfter, draft.version + 2);
+      const publicHome = (await readSiteContent()).home;
+      assert.equal(publicHome.title, original.content.title);
+      assert.deepEqual(publicHome.journey, { ...publishedJourney, bridge });
+      const retainedDraft = await getContent(home.id);
+      assert.equal(retainedDraft.content.title, 'Titre privé à conserver');
+      assert.deepEqual(retainedDraft.content.journey, { ...privateJourney, bridge });
+      assert.equal(retainedDraft.hasUnpublishedChanges, true);
+      assert.notEqual(retainedDraft.publishedRevisionId, retainedDraft.draftRevisionId);
+      const historyAfter = await listRevisions(home.id);
+      assert.equal(historyAfter.length, historyBefore.length + 2);
+      assert.deepEqual(historyAfter.filter(revision => historyBefore.some(old => old.id === revision.id)), historyBefore);
+      assert.equal(historyAfter.find(revision => revision.id === retainedDraft.publishedRevisionId)?.action, 'published');
+      assert.equal(historyAfter.find(revision => revision.id === retainedDraft.draftRevisionId)?.action, 'saved');
+      assert.equal((await patch(true)).versionAfter, retainedDraft.version);
+      const restored = await saveContent(home.id, original.content, retainedDraft.version, admin);
+      await publishContent(home.id, restored.version, admin);
+    });
+    await suite.test('l’opération datée vérifie la destination, Paul et la version avant un ajout ciblé', async () => {
+      const original = await getContent(home.id);
+      const journey = structuredClone((await readSiteContent()).home.journey!);
+      delete journey.bridge;
+      const baseline = await saveContent(home.id, { ...original.content, journey }, original.version, admin);
+      const published = await publishContent(home.id, baseline.version, admin);
+      const privateJourney = structuredClone(journey);
+      privateJourney.cards[1].text += ' Phrase provisoire privée.';
+      const draft = await saveContent(home.id, { ...original.content, journey: privateJourney }, published.version, editor);
+      const options = { apply: true, expectedVersion: draft.version, expectedDatabase: databaseName, operatorEmail: 'paul.berdo@hotmail.com' };
+      const unchanged = async () => {
+        assert.deepEqual((await getContent(home.id)).content, draft.content);
+        assert.equal((await getContent(home.id)).version, draft.version);
+        assert.deepEqual((await readSiteContent()).home.journey, journey);
+      };
+      await assert.rejects(updateHomeBridge({ ...options, expectedDatabase: 'autre_base' }), /base connectée diffère/);
+      await assert.rejects(updateHomeBridge(options), /compte personnel de Paul/);
+      const paulId = 'cms-bridge-test-paul';
+      await getPool().query('INSERT INTO auth_user (id,name,email,email_verified,role,disabled) VALUES ($1,$2,$3,true,$4,true)', [paulId, 'Paul de recette', options.operatorEmail, 'administrator']);
+      await assert.rejects(updateHomeBridge(options), /compte personnel de Paul/);
+      await getPool().query('UPDATE auth_user SET disabled=false,email_verified=false WHERE id=$1', [paulId]);
+      await assert.rejects(updateHomeBridge(options), /compte personnel de Paul/);
+      await getPool().query('UPDATE auth_user SET email_verified=true,role=$2 WHERE id=$1', [paulId, 'editor']);
+      await assert.rejects(updateHomeBridge(options), /compte personnel de Paul/);
+      await getPool().query('UPDATE auth_user SET role=$2 WHERE id=$1', [paulId, 'administrator']);
+      await assert.rejects(updateHomeBridge({ ...options, expectedVersion: draft.version - 1 }), errorCode('VERSION_CONFLICT'));
+      await unchanged();
+      const plan = await updateHomeBridge({ ...options, apply: false });
+      assert.equal(plan.publish, true);
+      assert.equal(plan.draftDiffers, true);
+      await unchanged();
+      const applied = await updateHomeBridge(options);
+      assert.equal(applied.versionAfter, draft.version + 2);
+      assert.deepEqual((await readSiteContent()).home.journey, { ...journey, bridge: homeBridge20261203 });
+      const current = await getContent(home.id);
+      assert.deepEqual(current.content.journey, { ...privateJourney, bridge: homeBridge20261203 });
+      assert.equal(current.hasUnpublishedChanges, true);
+      await assert.rejects(updateHomeBridge(options), errorCode('VERSION_CONFLICT'));
+      assert.equal((await updateHomeBridge({ ...options, expectedVersion: current.version })).versionAfter, current.version);
+      const conflicting = await saveContent(home.id, { ...current.content, journey: { ...privateJourney, bridge: { ...homeBridge20261203, title: 'Un titre modifié dans le brouillon' } } }, current.version, editor);
+      await assert.rejects(updateHomeBridge({ ...options, expectedVersion: conflicting.version }), /pont différent/);
+      assert.equal((await getContent(home.id)).version, conflicting.version);
+      assert.deepEqual((await readSiteContent()).home.journey?.bridge, homeBridge20261203);
+      const restored = await saveContent(home.id, original.content, conflicting.version, admin);
+      await publishContent(home.id, restored.version, admin);
+    });
     await suite.test('enregistrer ne modifie pas le public et la publication est atomique', async () => {
       const before = await getContent(home.id);
       const originalTitle = (await readSiteContent()).home.title;

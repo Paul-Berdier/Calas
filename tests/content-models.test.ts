@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { demoContent } from '../apps/web/src/lib/cms/demo';
-import { assertPublishable, ContentError, parseContent, richDocumentSchema, safeEditorialUrl } from '../apps/web/src/server/content/models';
+import { assertPublishable, ContentError, homeSchema, parseContent, richDocumentSchema, safeEditorialUrl } from '../apps/web/src/server/content/models';
 import { prepareSeedPlan, stableContentId } from '../apps/web/src/server/content/seed-plan';
 import { convertPortableText } from '../apps/web/src/server/content/legacy-rich-text';
 
@@ -26,6 +26,44 @@ test('les champs obligatoires de l’accueil et les étapes du diagnostic ne peu
   assert.throws(() => parseContent('home', { ...home.content, reasons: [] }), ContentError);
   const diagnostic = plan.entries.find(entry => entry.content.slug === 'diagnostic-rps')!;
   assert.throws(() => parseContent('page', { ...diagnostic.content, sections: [] }), ContentError);
+});
+
+test('le pont facultatif de l’accueil conserve trois étapes et les anciennes révisions', () => {
+  const home = homeSchema.parse(prepareSeedPlan(demoContent).entries.find(entry => entry.kind === 'home')!.content);
+  assert(home.journey);
+  delete home.journey.bridge;
+  const historical = parseContent('home', home);
+  assert.equal(Object.hasOwn(historical.journey as object, 'bridge'), false);
+
+  const bridge = { title: 'Un pont vers les habitudes', text: 'Des espaces de parole réguliers.', quote: 'Une phrase facultative.' };
+  home.journey.bridge = bridge;
+  const parsed = parseContent('home', home);
+  assert.deepEqual((parsed.journey as typeof home.journey).bridge, bridge);
+  assert.deepEqual((parsed.journey as typeof home.journey).cards, home.journey.cards);
+  assert.equal((parsed.journey as typeof home.journey).cards.length, 3);
+  for (const quote of [undefined, '']) {
+    home.journey.bridge = { ...bridge, quote };
+    assert.doesNotThrow(() => assertPublishable('home', parseContent('home', home)));
+  }
+  delete home.journey.bridge;
+  assert.deepEqual(parseContent('home', home), historical);
+});
+
+test('un pont incomplet ou trop long est refusé avec les champs à corriger', () => {
+  const home = homeSchema.parse(prepareSeedPlan(demoContent).entries.find(entry => entry.kind === 'home')!.content);
+  const bridge = { title: 'Un pont vers les habitudes', text: 'Des espaces de parole réguliers.' };
+  for (const [invalid, field] of [
+    [{ ...bridge, title: undefined }, 'title'],
+    [{ ...bridge, title: '   ' }, 'title'],
+    [{ ...bridge, text: '' }, 'text'],
+    [{ ...bridge, text: '\n\t' }, 'text'],
+    [{ ...bridge, title: 'x'.repeat(221) }, 'title'],
+    [{ ...bridge, text: 'x'.repeat(2501) }, 'text'],
+    [{ ...bridge, quote: 'x'.repeat(501) }, 'quote'],
+  ] as const) {
+    assert.throws(() => parseContent('home', { ...home, journey: { ...home.journey, bridge: invalid } }), error => error instanceof ContentError && Boolean(error.fields?.[`journey.bridge.${field}`]));
+  }
+  assert.throws(() => parseContent('home', { ...home, journey: { ...home.journey, bridge: { ...bridge, unexpected: true } } }), ContentError);
 });
 test('la marque et la qualification sont validées côté serveur', () => {
   assert.throws(() => parseContent('settings', { ...demoContent.settings, brand: 'Calass' }), ContentError);

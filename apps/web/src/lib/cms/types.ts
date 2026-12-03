@@ -55,6 +55,7 @@ export interface Home {
   whyNow?: { title: string; text: string; sources?: Cta[] };
   journey?: {
     cards: Array<{ key: string; eyebrow: string; title: string; lead?: string; text: string; cta: Cta }>;
+    bridge?: { title: string; text: string; quote?: string };
     transition: string; sensitiveText: string; sensitiveCta: Cta;
   };
   statistics: Statistic[]; statisticsTitle?: string; statisticsTransition?: string;

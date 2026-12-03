@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "width": 390,
+      "addEditRemove": true,
+      "cardsPreserved": true,
+      "readonly": true,
+      "overflow": false
+    },
+    {
+      "width": 1280,
+      "addEditRemove": true,
+      "cardsPreserved": true,
+      "readonly": true,
+      "overflow": false
+    }
+  ]
+}

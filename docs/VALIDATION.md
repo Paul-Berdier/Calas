@@ -1,5 +1,15 @@
 # Revue éditoriale et autorisation de publication
 
+## Pont entre les étapes de l’accueil — 3 décembre 2026
+
+L’accueil conserve trois cartes. Un encadré facultatif entre les étapes 2 et 3 affiche le titre, le texte et la phrase en italique fournis par Sara, avec une flèche vers la troisième étape. L’administration permet de modifier ces trois champs et de retirer le pont. Les anciennes révisions sans pont restent valides ; aucune valeur n’est injectée à leur lecture.
+
+Validation locale avec Node 24.19.0 : 12 tests de schéma, 25 tests PostgreSQL et trois tests du plan opérateur réussis. Les essais de base isolée vérifient la publication et le retrait, les permissions, le conflit de version, l’idempotence et la conservation distincte du brouillon et du publié. L’éditeur React réel est contrôlé à 390/1280 px. Onze parcours publics passent de 320 à 1440 px, avec JavaScript, sans JavaScript et en mouvement réduit ; trois cartes, ordre de lecture, phrase italique, flèche, absence de débordement et deux audits Axe de la section sont vérifiés. Captures relues dans `artifacts/home-journey/`.
+
+Astro check : 172 fichiers, zéro erreur, zéro avertissement, 35 indications. TypeScript MCP, ESLint et les builds web/traitement passent. Les nouveaux tests du plan et d’interface sont inscrits en CI ; cela ne préjuge pas du résultat d’une exécution GitHub.
+
+La lecture de production repère un brouillon préexistant en version 17 : les cartes 2/3 et la transition diffèrent du publié. Le plan opérateur est simulé sans écriture sur le rôle applicatif par tunnel privé. Il ajoute uniquement `journey.bridge` aux deux versions, dans une transaction, sans publier les autres modifications ni retirer la phrase provisoire de Sara. Aucune migration SQL ni nouveau service n’est nécessaire.
+
 ## Présentations privées et réponses sur téléphone — 2 décembre 2026
 
 La demande complémentaire ajoute un éditeur de diapositives titre/texte/image/question, l’import PDF avec sélection des pages, des notes privées et une projection intégrée. Les sessions figent leur support et protègent ses fichiers des suppressions. Révéler les résultats ferme le vote définitivement pour cette question ; les téléphones reçoivent uniquement les résultats agrégés protégés et l’explication facultative de la question active. Les diapositives et notes restent privées. Aucun contenu du diaporama partagé n’a été inventé ou importé automatiquement.

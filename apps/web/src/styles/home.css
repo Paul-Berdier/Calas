@@ -50,3 +50,54 @@
   .stat {grid-template-columns:minmax(0,.72fr) minmax(0,1fr);}
   .stat-value {font-size:clamp(33px,9vw,48px);}
 }
+
+/* A quiet passage between steps two and three, not another numbered card. */
+.journey-cards--with-bridge {
+  grid-template-columns:1fr 1fr .85fr 1fr;
+  gap:24px;
+}
+.journey-cards--with-bridge .journey-card {padding-inline:20px;}
+.journey-cards--with-bridge .journey-card h3 {font-size:34px;}
+.journey-cards--with-bridge .journey-copy {font-size:20px;}
+.journey-cards--with-bridge .journey-card:not(:last-child)::after {right:-22px;}
+.journey-cards--with-bridge .journey-card:nth-child(2)::after {display:none;}
+.journey-bridge {
+  position:relative;
+  min-width:0;
+  align-self:center;
+  padding:24px 14px 28px;
+  border-block:1px solid var(--gold);
+  background:linear-gradient(180deg,#f7f2ea88,transparent);
+}
+.journey-bridge h3 {font-size:27px;line-height:1.12;color:var(--ink-accent);}
+.journey-bridge-copy {margin-top:20px;font-size:19px;line-height:1.45;}
+.journey-bridge-copy p+p {margin-top:14px;}
+.journey-bridge-quote {margin-top:20px;font-size:19px;line-height:1.4;color:var(--ink-accent);}
+.journey-bridge-arrow {
+  position:absolute;
+  right:-22px;
+  top:50%;
+  transform:translateY(-50%);
+  font:25px/1 var(--display);
+  color:var(--ink-accent);
+}
+@media(max-width:1199px) {
+  .journey-cards--with-bridge {grid-template-columns:1fr;gap:28px;}
+  .journey-cards--with-bridge .journey-card {display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 24px;padding:24px;}
+  .journey-cards--with-bridge .journey-symbol {grid-row:1/5;margin:0;align-self:center;}
+  .journey-cards--with-bridge .journey-card h3 {max-width:none;font-size:36px;}
+  .journey-cards--with-bridge .journey-copy {margin-top:18px;margin-bottom:20px;}
+  .journey-cards--with-bridge .journey-link {grid-column:2;}
+  .journey-cards--with-bridge .journey-card:not(:last-child)::after {content:'↓';right:50%;top:auto;bottom:-27px;}
+  .journey-bridge {margin-inline:208px 24px;padding:24px;}
+  .journey-bridge h3 {font-size:30px;}
+  .journey-bridge-copy,.journey-bridge-quote {font-size:21px;}
+  .journey-bridge-arrow {top:auto;right:50%;bottom:-27px;transform:rotate(90deg);}
+}
+@media(max-width:599px) {
+  .journey-cards--with-bridge .journey-card {display:flex;padding:0 25px 25px;}
+  .journey-cards--with-bridge .journey-symbol {margin-bottom:10px;}
+  .journey-cards--with-bridge .journey-card h3 {font-size:35px;}
+  .journey-cards--with-bridge .journey-copy {font-size:21px;}
+  .journey-bridge {margin-inline:0;padding:24px;}
+}

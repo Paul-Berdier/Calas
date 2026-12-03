@@ -6,7 +6,7 @@ import {
   ArrowDown,
   LockKeyhole,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Button, Field, Modal } from "./ui";
 import { RichEditor } from "./RichEditor";
 import { MediaPicker } from "./components/MediaPicker";
@@ -479,9 +479,23 @@ export function ContentForm({
           {cta(["secondaryCta"], "Second lien")}
           {text({ name: "exploreLabel", label: "Texte du lien vers le chemin en trois temps", hint: "Laissez ce champ vide pour utiliser le libellé initial.", fallback: homeCaptions.exploreLabel, max: 120 }, ["editorial"])}
         </Group>
-        <Group title="02 · Notre chemin en trois temps" description="Les trois cartes, leur destination et l’accès aux situations sensibles.">
+        <Group title="02 · Notre chemin en trois temps" description="Les trois cartes, le pont entre les étapes 2 et 3 et l’accès aux situations sensibles.">
           {text({name:"domainsTitle",label:"Titre de la section",rows:2})}
-          {(value.journey?.cards??[]).map((card:EditorialContent,index:number)=><div className="admin-repeat-item" key={String(card.key??index)}><div className="admin-repeat-heading"><strong>Étape {index+1}</strong></div><div className="admin-fields">{texts([{name:"eyebrow",label:"Petit libellé"},{name:"title",label:"Titre",rows:2},{name:"lead",label:"Phrase d’ouverture — gras et italique",rows:2,max:350},{name:"text",label:"Suite de la présentation",rows:6}],["journey","cards",index])}{cta(["journey","cards",index,"cta"],"Lien de l’étape")}</div></div>)}
+          {(value.journey?.cards??[]).map((card:EditorialContent,index:number)=><Fragment key={String(card.key??index)}>
+            <div className="admin-repeat-item"><div className="admin-repeat-heading"><strong>Étape {index+1}</strong></div><div className="admin-fields">{texts([{name:"eyebrow",label:"Petit libellé"},{name:"title",label:"Titre",rows:2},{name:"lead",label:"Phrase d’ouverture — gras et italique",rows:2,max:350},{name:"text",label:"Suite de la présentation",rows:6}],["journey","cards",index])}{cta(["journey","cards",index,"cta"],"Lien de l’étape")}</div></div>
+            {index === 1 && <div className="admin-repeat-item">
+              <div className="admin-repeat-heading"><strong>Le pont entre les étapes 2 et 3</strong></div>
+              <p className="admin-hint">Cet encadré discret relie les outils aux habitudes d’équipe, avec une flèche vers l’étape 3.</p>
+              {value.journey.bridge ? <>
+                <div className="admin-fields">{texts([
+                  { name: "title", label: "Titre du pont", rows: 2, max: 220, required: true },
+                  { name: "text", label: "Texte du pont", rows: 6, max: 2500, required: true },
+                  { name: "quote", label: "Phrase en italique (facultative)", rows: 2, max: 500, hint: "Laissez vide pour ne pas afficher cette phrase." },
+                ], ["journey", "bridge"])}</div>
+                <Button variant="ghost" size="sm" disabled={disabled} onClick={() => update(["journey", "bridge"], undefined)}><Trash2 size={15} aria-hidden /> Retirer le pont</Button>
+              </> : <Button variant="secondary" size="sm" disabled={disabled} onClick={() => update(["journey", "bridge"], { title: "", text: "" })}><Plus size={15} aria-hidden /> Ajouter le pont</Button>}
+            </div>}
+          </Fragment>)}
           {value.journey ? <>
             {texts([{name:"transition",label:"Phrase après les cartes",rows:2,max:1000},{name:"sensitiveText",label:"Présentation des situations sensibles",rows:3,max:1200}],["journey"])}
             {cta(["journey","sensitiveCta"],"Situations sensibles")}

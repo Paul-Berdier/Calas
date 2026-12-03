@@ -213,9 +213,9 @@ export async function publishContent(id: string, expectedVersion: number, actor:
   return getContent(id);
 }
 
-/** Operator-only revision of a published structural page or settings. The caller owns the transaction. */
+/** Operator-only revision of published home, structural page or settings. The caller owns the transaction. */
 export async function revisePublishedStructure(tx: Transaction, input: {
-  id: string; kind: 'page' | 'settings'; actor: EditorialActor; apply: boolean;
+  id: string; kind: 'home' | 'page' | 'settings'; actor: EditorialActor; apply: boolean;
   edit: (content: Record<string, unknown>) => Record<string, unknown>;
 }) {
   const document = await lockedDocument(tx, input.id);
