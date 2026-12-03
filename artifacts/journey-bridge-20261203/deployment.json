@@ -1,0 +1,12 @@
+{
+  "commit": "5f3d06432ba2f394d6c369ccb3dda127c4aa5a87",
+  "deploymentId": "d506213d-e03c-4d5e-8163-9c06f88328e7",
+  "status": "SUCCESS",
+  "succeededAt": "2026-12-03T17:25:25.641Z",
+  "canonicalOrigin": "https://www.calas-conseil.fr",
+  "servicesChecked": 4,
+  "servicesWithIssues": 0,
+  "pendingOperations": 0,
+  "newServices": 0,
+  "databaseMigration": false
+}

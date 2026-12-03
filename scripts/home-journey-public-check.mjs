@@ -53,7 +53,7 @@ try{
    });
    assert(!geometry.overflow,'No page overflow');assert(geometry.boxes.every(b=>!b.overflow),'No card/bridge overflow');assert.equal(geometry.arrowHidden,'true');
    const [a,b,c,d]=geometry.boxes;
-   if(width>=1200){assert(a.x<b.x&&b.x<c.x&&c.x<d.x,'Bridge between cards2 and3');assert.equal(a.y,b.y);}
+   if(width>=1200){assert(a.x<b.x&&b.x<c.x&&c.x<d.x,'Bridge between cards2 and3');assert(Math.abs(a.y-b.y)<1,'Aligned cards within a subpixel');}
    else assert(a.y+a.height<=b.y+1&&b.y+b.height<=c.y+1&&c.y+c.height<=d.y+1,'Vertical reading order');
    if(name==='reduced'){
     const axe=await new AxeBuilder({page}).include('#chemin').analyze();assert.deepEqual(axe.violations.map(v=>({id:v.id,impact:v.impact})),[]);

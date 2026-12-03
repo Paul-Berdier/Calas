@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-03T17:25:55.154Z",
+  "mode": "--apply",
+  "result": {
+    "id": "1ca8709a-e466-8bad-a191-67125cc82704",
+    "versionBefore": 17,
+    "versionAfter": 19,
+    "publish": true,
+    "draftChanged": true,
+    "draftDiffers": true
+  },
+  "onlyBridgeChanged": true,
+  "preexistingDraftPreserved": true,
+  "role": "calas_app"
+}

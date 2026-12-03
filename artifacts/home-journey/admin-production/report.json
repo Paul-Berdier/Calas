@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-03T17:27:15.821Z",
+  "checks": [
+    {
+      "width": 1440,
+      "threeEditableFields": true,
+      "draftPreserved": true
+    },
+    {
+      "width": 390,
+      "threeEditableFields": true,
+      "draftPreserved": true
+    }
+  ],
+  "errors": [],
+  "writes": 0
+}
