@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-04T16:59:18.391Z",
+  "commit": "5851ae3786864c11e01153da526ffe039f45a114",
+  "deployment": "42718cc4-4cbf-4e2a-8ec9-f24dda604368",
+  "results": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/admin/login/",
+      "status": 200
+    },
+    {
+      "path": "/participer/",
+      "status": 200
+    },
+    {
+      "path": "/api/health/",
+      "status": 200
+    },
+    {
+      "path": "/api/ready/",
+      "status": 200
+    }
+  ]
+}

@@ -10,7 +10,7 @@ L’inventaire des trois comptes n’a trouvé aucune connexion IA personnelle a
 
 ## Conférences et bilans
 
-Le catalogue ajoute onze outils de conférences sur les deux transports. L’état de déploiement du renommage et de la suppression des tests est consigné dans VALIDATION.md :
+Le catalogue ajoute onze outils de conférences sur les deux transports, soit 50 outils au total. Le renommage et la suppression des tests sont déployés sous `5851ae3` ; neuf tests d’accès/contrat métier couvrent les deux transports avec bases locales isolées. La recette de production de ces actions utilise l’administration, sans revendiquer une nouvelle connexion personnelle dans un client IA. Preuves dans VALIDATION.md :
 
 - `calas_conference_templates` (`read`) : résumés des présentations, recherche et pagination, dix modèles maximum par page.
 - `calas_get_conference_template` (`read`) : modèle complet avec questions, diapositives et notes privées.

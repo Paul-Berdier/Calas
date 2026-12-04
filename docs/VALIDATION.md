@@ -2,7 +2,7 @@
 
 ## Nom des sessions et nettoyage des tests — 4 décembre 2026
 
-**État : validé localement, déploiement et nettoyage distant à consigner.** Paul demande un nom pour distinguer chaque session et confirme la suppression des anciens tests. La création exige désormais un nom choisi, séparé du titre du support dans le formulaire ; il reste visible aux participants. La liste propose recherche, filtre réel/répétition, état expiré et renommage. La suppression individuelle ou groupée confirme noms/codes/dates et ne concerne que les répétitions terminées ou expirées.
+**État : déployé et vérifié en production le 4 décembre 2026.** Code `5851ae3786864c11e01153da526ffe039f45a114`, déploiement `42718cc4-4cbf-4e2a-8ec9-f24dda604368`. Paul demande un nom pour distinguer chaque session et confirme la suppression des anciens tests. La création exige désormais un nom choisi, séparé du titre du support dans le formulaire ; il reste visible aux participants. La liste propose recherche, filtre réel/répétition, état expiré et renommage. La suppression individuelle ou groupée confirme noms/codes/dates et ne concerne que les répétitions terminées ou expirées.
 
 Huit tests métier PostgreSQL passent : renommage sans changement du code/support/votes, version et audit, suppression atomique, refus des sessions réelles, actives, absentes ou périmées, verrous concurrents et cascades sous rôle restreint. Neuf tests MCP passent avec les deux transports et rôles éditeur/administrateur : nouveaux outils de renommage/suppression, permissions `conferences`, confirmations explicites et refus d’un lot mixte sans effacement partiel. Le catalogue atteint 50 outils, dont onze conférences ; aucune réponse individuelle n’est exposée.
 
@@ -11,6 +11,12 @@ Les 50 contrôles UI de régie passent, dont 17 nouveaux : nom vide obligatoire,
 Astro check (174 fichiers, zéro erreur/avertissement, 37 indications), TypeScript MCP, ESLint et compilation SSR/runner passent. Tests et preuves ajoutés à la CI sans revendiquer une exécution GitHub. Aucun schéma nouveau. Le droit `DELETE ON conference_sessions` manquant a été inspecté puis accordé explicitement au seul rôle `calas_app` ; aucune donnée modifiée par ce GRANT. Preuve : `artifacts/conference-session-management-20261204/permissions.json`.
 
 L’inventaire distant préparatoire contient neuf répétitions terminées ou expirées à supprimer, une session réelle et quatre répétitions encore actives à conserver. Le plan privé fixe identifiants/versions et ne sélectionne aucun futur test. Les supports et statistiques réelles ne doivent pas être modifiés par le nettoyage. Rapports : `artifacts/conference-session-management-http/`, `artifacts/conferences-admin-ui/` et `artifacts/conference-session-management-20261204/`.
+
+La recette distante confirme la saisie obligatoire, la création d’une répétition nommée, la recherche/filtre et le renommage depuis l’interface déployée. Le code, les questions et les réponses sont conservés ; le nouveau nom est lu côté téléphone. La suppression de cette répétition après clôture est confirmée dans la modale, puis vérifiée par les API privées/publiques en 404. Captures privées à 1280/390 px sans débordement ; aucune erreur navigateur. Ce test supplémentaire a lui-même été supprimé.
+
+Le nettoyage explicite supprime ensuite les **neuf anciennes répétitions du plan** en une transaction. Les cinq sessions initialement protégées et leurs résultats sont identiques avant/après, et le support privé est inchangé. Deux sessions supplémentaires apparues depuis l’inventaire restent hors du plan et sont conservées : sept sessions subsistent après nettoyage (deux réelles, cinq répétitions). Aucun futur test n’a été sélectionné dynamiquement. Rapport `artifacts/conference-session-management-20261204/live-report.json`, opérateur déconnecté, aucun courriel.
+
+Les cinq contrôles HTTPS/disponibilité passent ; les quatre services Railway sont sains, sans opération en attente. Le job de sauvegarde existant référence le code livré et son déploiement `9e606c12-f3ec-4427-971b-cba10a1f7185` est prêt, sans nouvelle archive de production revendiquée. Les suppressions n’effacent pas rétroactivement les sauvegardes soumises à leur rétention. Git contient le code et les preuves, mais pas les snapshots privés des tests supprimés.
 
 ## Navigation en plein écran et audit conférences — 4 décembre 2026
 

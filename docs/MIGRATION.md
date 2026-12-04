@@ -2,6 +2,8 @@
 
 ## Nom des sessions et suppression des anciennes répétitions — 4 décembre 2026
 
+Déployé sous `5851ae3` (`42718cc4-4cbf-4e2a-8ec9-f24dda604368`). Le GRANT ci-dessous a été appliqué après inspection et le nettoyage des neuf répétitions explicitement sélectionnées a été vérifié ; toutes les autres sessions restent conservées. Preuves dans VALIDATION.md.
+
 Évolution applicative sans nouvelle table ni colonne : le nom utilise `conference_sessions.title`. Le renommage conserve le code, la copie du support, les réponses et le mode réel/répétition ; sa version est incrémentée. La suppression est une opération explicite, jamais exécutée au démarrage ou par la maintenance. Seules les répétitions terminées ou expirées sont admissibles ; les sessions réelles sont refusées côté serveur. Les réponses et références de la session sont supprimées par les FK existantes, tandis que fichiers privés, modèles et journal d’audit restent conservés.
 
 Le rôle applicatif historique ne possède pas DELETE sur `conference_sessions`. Vérifier l’environnement et le rôle puis appliquer explicitement, si nécessaire :

@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "at": "2026-12-04T16:58:40.145Z",
+  "checks": [
+    "Production UI requires a chosen name, filters sessions and renames without changing code, presentation or results",
+    "Production confirmation deletes only the owned finished rehearsal; its API links are invalidated",
+    "Nine reviewed old rehearsals removed; real session, four active rehearsals, their results and source template preserved"
+  ],
+  "existingTestsDeleted": 9,
+  "realSessionsDeleted": 0,
+  "externalEmails": 0,
+  "remainingSessions": 7,
+  "realSessionsKept": 2,
+  "remainingRehearsals": 5,
+  "initialProtectedSessionsUnchanged": 5,
+  "sessionsOutsideInitialPlanPreserved": 2,
+  "ownedTestRemoved": true,
+  "signedOut": true,
+  "finishedAt": "2026-12-04T16:58:49.073Z"
+}

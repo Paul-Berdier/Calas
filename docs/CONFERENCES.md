@@ -58,6 +58,8 @@ Les fichiers sont privés, partagés entre les éditrices et administrateurs. Le
 
 ## Nommer, retrouver et supprimer les tests
 
+Déployé et vérifié sous `5851ae3` le 4 décembre 2026. Les neuf anciennes répétitions désignées par Paul ont été supprimées ; les autres sessions et leurs statistiques sont conservées.
+
 À chaque création, renseigner un **Nom de la session**, par exemple « Entreprise X — 12 décembre ». Le titre du support reste affiché séparément ; le nom de session n’est plus rempli automatiquement. Ce nom est visible sur les téléphones et la projection, donc ne pas y placer une note confidentielle. Deux noms identiques restent possibles ; date et code distinguent leurs sessions.
 
 Dans **Sessions et bilans**, rechercher par nom et filtrer **Sessions réelles** ou **Répétitions de test**. **Renommer** change le nom sans modifier le lien, les questions ou les réponses. Les liens expirés sont signalés ; les filtres restent sélectionnés au retour du bilan.
