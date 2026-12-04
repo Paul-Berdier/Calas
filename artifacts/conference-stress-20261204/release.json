@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-04T04:47:20.432Z",
+  "status": "passed",
+  "commit": "31e1ac91d75bbee4e18bca589ec45e709df32588",
+  "deploymentId": "2f8742e5-b967-4315-af50-cb68fa277e7b",
+  "backupDeploymentId": "f09048b3-f532-45db-b0f0-673e53f60377",
+  "templateId": "b7dedfbb-95c9-488f-86bc-a4a64f3c238a",
+  "templateVersion": 1,
+  "slides": 30,
+  "pdfPagesProjected": 24,
+  "questions": 5,
+  "sourceSha256": "c535a52337993c616249cba39e25c803d2132c858175c0f189b02760e29025d6",
+  "pdfSha256": "ba3ba6a4d1fb3801f168f36aa98ad715cd59d4dc59983a1751c560f4d1b75daa",
+  "publicChecks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/diagnostic-rps/",
+      "status": 200
+    },
+    {
+      "path": "/admin/login/",
+      "status": 200
+    },
+    {
+      "path": "/participer/",
+      "status": 200
+    },
+    {
+      "path": "/api/health/",
+      "status": 200
+    },
+    {
+      "path": "/api/ready/",
+      "status": 200
+    }
+  ],
+  "sqlMigration": false,
+  "emailsSent": 0,
+  "realSessionsCreated": 0,
+  "privateSourceCommitted": false
+}

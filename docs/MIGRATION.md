@@ -2,7 +2,7 @@
 
 ## Support PowerPoint et régie de visioconférence — 4 décembre 2026
 
-**État : code et plan de support préparés ; import en production, déploiement et recette standalone restent à vérifier.** Aucun résultat historique du 2 décembre ne vaut validation de cette évolution.
+**État : déployé et vérifié en production le 4 décembre 2026.** Code `31e1ac9`, déploiement `2f8742e5-b967-4315-af50-cb68fa277e7b`. Le support privé de 30 écrans est disponible dans Conférences. Recette des cinq questions réussie ; détails et limites dans VALIDATION.md.
 
 Aucune migration SQL supplémentaire n’est requise. Les diapositives JSONB et les fichiers privés introduits par `0010` portent la page de participation dynamique, les pages PDF, les questions et les notes. Ne pas modifier les migrations déjà appliquées ni lancer de seed. Le build et le démarrage ne créent aucun modèle, fichier ou session.
 

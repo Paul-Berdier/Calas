@@ -8,17 +8,17 @@ Les comptes actuels de Sara, Agnès et Paul utilisent leurs droits existants. La
 
 ## Support fourni le 4 décembre 2026
 
-**État : support préparé et relu localement ; import en production, déploiement et recette standalone de cette évolution restent à vérifier.** Consulter [VALIDATION.md](VALIDATION.md) pour l’état des vérifications, distinct de la version déjà en ligne du 2 décembre.
+**État : déployé et vérifié en production le 4 décembre 2026.** Code `31e1ac9`, déploiement `2f8742e5-b967-4315-af50-cb68fa277e7b`. Le support privé de 30 écrans est disponible dans Conférences. Recette des cinq questions réussie ; détails et limites dans VALIDATION.md.
 
 Le fichier fourni **Stress et émotions au travail.pptx** contient 26 pages. Le plan du support **Stress au travail : du signal à l’action — support interactif** comprend 30 écrans : 24 pages du PDF privé issu du PowerPoint, une page de participation dynamique et cinq questions modifiables dans Calas. La page source 3, consacrée à Wooclap, est remplacée par la participation Calas ; les quatre premières questions s’insèrent après les pages source 6, 8, 11 et 22 ; la cinquième remplace la page source 23. Le PDF source complet est conservé dans le stockage privé, sans téléchargement public.
 
-Les notes des 26 pages sont extraites du PowerPoint et préparées pour la régie. Les consignes d’accès sont adaptées au code Calas de chaque session. Les notes ne sont ni imprimées dans les images projetées ni envoyées aux téléphones. Ce support préparé est distinct du modèle de démarrage à huit diapositives décrit plus bas ; aucune installation ne l’importe automatiquement.
+Les notes des 26 pages sont extraites du PowerPoint et intégrées dans la régie. Les consignes d’accès sont adaptées au code Calas de chaque session. Les notes ne sont ni imprimées dans les images projetées ni envoyées aux téléphones. Ce support importé est distinct du modèle de démarrage à huit diapositives décrit plus bas ; aucune installation ne l’importe automatiquement.
 
 Les pages PDF préservent les graphiques et la mise en page, mais ne permettent pas de modifier chaque texte, forme ou objet dans Calas et ne conservent pas les animations PowerPoint. Pour changer ces pages, modifier le PowerPoint puis réimporter son PDF. Les cinq questions, leurs choix, leurs explications facultatives et les notes de régie restent éditables dans le modèle Calas. Créer ensuite une nouvelle session pour utiliser les modifications : les sessions déjà créées gardent leur copie d’origine.
 
 ## Préparer puis animer
 
-1. Dans **Conférences**, créer une présentation ou choisir le modèle **Stress et émotions au travail**. Relire le titre, les questions et les choix. « Aucun » et « Nulle part » excluent les autres choix lorsque la case d’exclusivité est cochée. Ajouter éventuellement une explication à révéler après chaque question.
+1. Dans **Conférences**, choisir **Stress au travail : du signal à l’action — support interactif** pour utiliser le PowerPoint fourni avec ses 30 écrans. On peut aussi créer une présentation ou utiliser le modèle générique de démarrage **Stress et émotions au travail**. Relire le titre, les questions et les choix. « Aucun » et « Nulle part » excluent les autres choix lorsque la case d’exclusivité est cochée. Ajouter éventuellement une explication à révéler après chaque question.
 2. Enregistrer. Les modèles se modifient, se dupliquent et s’archivent ; archiver un modèle conserve ses sessions.
 3. Créer une **répétition** pour tester avec les téléphones. Son lien expire après 24 h et ses résultats sont distincts. Aucune réponse fictive n’est créée automatiquement.
 4. Pour l’intervention, créer une **session réelle**, avec un titre visible par les participants. Le lien expire après sept jours à compter de la création ; le préparer durant la semaine de la conférence. Chaque session fige une copie des questions, diapositives, notes et explications : modifier le modèle ne change pas une session déjà créée.

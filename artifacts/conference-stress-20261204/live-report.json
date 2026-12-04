@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-12-04T04:45:36.941Z",
+  "status": "passed",
+  "checks": [
+    "Private source imported: 26 PDF pages, 30-screen template, 5 questions; anonymous asset access refused",
+    "All 30 screens rendered; 24 private PDF pages, dynamic participation and all five live questions verified",
+    "Ten rehearsal answers retained; two participants per question; phone and shared-window results synchronized",
+    "Existing conference templates and original PowerPoint unchanged; notes absent from projected and participant content"
+  ],
+  "slides": 30,
+  "sourcePages": 26,
+  "questions": 5,
+  "externalEmails": 0,
+  "realSessionsCreated": 0,
+  "existingResourcesMutated": 0,
+  "sourceSha256": "c535a52337993c616249cba39e25c803d2132c858175c0f189b02760e29025d6",
+  "pdfSha256": "ba3ba6a4d1fb3801f168f36aa98ad715cd59d4dc59983a1751c560f4d1b75daa",
+  "templateId": "b7dedfbb-95c9-488f-86bc-a4a64f3c238a",
+  "syntheticResponses": 10,
+  "rehearsalSessionId": "3a553e8d-4404-43c1-9911-50e8f20a9736",
+  "ownedRehearsalsEnded": true,
+  "signedOut": true,
+  "finishedAt": "2026-12-04T04:47:06.592Z",
+  "browserErrors": []
+}
