@@ -23,7 +23,7 @@ try { loadEnvFile(resolve(root, 'apps/web/.env')); } catch { /* The runner may s
 const editor: Actor = { id: randomUUID(), name: 'Éditrice MCP de recette', email: 'conference-editor@example.test', role: 'editor' };
 const admin: Actor = { id: randomUUID(), name: 'Admin MCP de recette', email: 'conference-admin@example.test', role: 'administrator' };
 const readNames = ['calas_conference_templates', 'calas_get_conference_template', 'calas_conference_sessions', 'calas_get_conference_session', 'calas_compare_conference_sessions'];
-const writeNames = ['calas_create_conference_template', 'calas_update_conference_template', 'calas_create_conference_session', 'calas_control_conference_session'];
+const writeNames = ['calas_create_conference_template', 'calas_update_conference_template', 'calas_create_conference_session', 'calas_control_conference_session', 'calas_rename_conference_session', 'calas_delete_conference_tests'];
 const legacyScopes = agentScopes.filter(scope => scope !== 'conferences');
 const read: AgentAccess = { actor: editor, tokenId: randomUUID(), scopes: ['read'] };
 const edit: AgentAccess = { ...read, scopes: ['read', 'conferences'] };
@@ -89,6 +89,12 @@ test('conference tools validate confirmations, versions, bounded payloads and co
     ['calas_update_conference_template', { id, changes: { ...oversized, version: 0 } }],
     ['calas_conference_templates', { limit: 11 }],
     ['calas_conference_sessions', { rehearsal: 'false' }],
+    ['calas_rename_conference_session', { id, version: 0, title: 'Nom sans confirmation' }],
+    ['calas_rename_conference_session', { id, version: 0, title: '  ', confirmation: true }],
+    ['calas_delete_conference_tests', { items: [{ id, version: 0 }] }],
+    ['calas_delete_conference_tests', { items: [], confirmation: true }],
+    ['calas_delete_conference_tests', { items: [{ id, version: 0 }, { id: id.toUpperCase(), version: 0 }], confirmation: true }],
+    ['calas_delete_conference_tests', { items: [{ id, version: 0 }], confirmation: true, rehearsal: false }],
     ['calas_compare_conference_sessions', { sessionIds: [id] }],
     ['calas_compare_conference_sessions', { sessionIds: [id, id] }],
     ['calas_compare_conference_sessions', { sessionIds: [id, id.toUpperCase()] }],
@@ -99,6 +105,8 @@ test('conference tools validate confirmations, versions, bounded payloads and co
   assert.equal(executions, 0);
   const valid: Array<[string, unknown]> = [
     ['calas_create_conference_template', input],
+    ['calas_rename_conference_session', { id, version: 0, title: 'Répétition Sara — décembre', confirmation: true }],
+    ['calas_delete_conference_tests', { items: [{ id, version: 0 }], confirmation: true }],
     ['calas_create_conference_template', {...input,slides:[{id:randomUUID(),kind:'participation',title:'Participer à la conférence',body:'Rejoignez la session.',notes:'Consigne privée'}]}],
     ['calas_update_conference_template', { id, changes: { ...input, version: 0 } }],
     ['calas_update_conference_template', { id, changes: { ...input, version: 1, archived: true }, confirmation: true }],
@@ -217,6 +225,17 @@ test('conference MCP uses local PostgreSQL, actual personal/OAuth grants and the
         await call('calas_control_conference_session', { id: session.id, version: 4, action: 'end', confirmation: true });
         await assert.rejects(() => call('calas_control_conference_session', { id: session.id, version: 5, action: 'open', questionId: session.questions[0].id, confirmation: true }), { status: 409 });
       }
+      const beforeRename = await call('calas_get_conference_session', { id: sessions[0].id }) as ConferenceDetail;
+      const renamed = await call('calas_rename_conference_session', { id: sessions[0].id, version: 5, title: 'Répétition nommée — équipe A', confirmation: true }) as ConferenceSession;
+      assert.equal(renamed.title, 'Répétition nommée — équipe A'); assert.equal(renamed.version, 6);
+      const afterRename = await call('calas_get_conference_session', { id: sessions[0].id }) as ConferenceDetail;
+      assert.deepEqual(afterRename.results, beforeRename.results); assert.equal(afterRename.session.code, beforeRename.session.code);
+      await assert.rejects(() => call('calas_delete_conference_tests', { items: [{ id: sessions[0].id, version: 6 }, { id: sessions[2].id, version: 5 }], confirmation: true }), { status: 409, code: 'REAL_SESSION' });
+      await call('calas_get_conference_session', { id: sessions[0].id });
+      assert.deepEqual(await call('calas_delete_conference_tests', { items: [{ id: sessions[0].id, version: 6 }, { id: sessions[1].id, version: 5 }], confirmation: true }), { deleted: 2 });
+      await assert.rejects(() => call('calas_get_conference_session', { id: sessions[0].id }), { status: 404 });
+      const realAfter = await call('calas_get_conference_session', { id: sessions[2].id }) as ConferenceDetail;
+      assert.equal(realAfter.results[0].responses, 1);
       await assert.rejects(() => call('calas_update_conference_template', { id: template.id, changes: { ...changed, version: 1, archived: true } }), { status: 422 });
       const archived = await call('calas_update_conference_template', { id: template.id, changes: { ...changed, version: 1, archived: true }, confirmation: true }) as ConferenceTemplate;
       assert.equal(archived.archived, true); assert.equal(archived.version, 2);

@@ -1,5 +1,17 @@
 # Migration vers le CMS Calas Conseil
 
+## Nom des sessions et suppression des anciennes répétitions — 4 décembre 2026
+
+Évolution applicative sans nouvelle table ni colonne : le nom utilise `conference_sessions.title`. Le renommage conserve le code, la copie du support, les réponses et le mode réel/répétition ; sa version est incrémentée. La suppression est une opération explicite, jamais exécutée au démarrage ou par la maintenance. Seules les répétitions terminées ou expirées sont admissibles ; les sessions réelles sont refusées côté serveur. Les réponses et références de la session sont supprimées par les FK existantes, tandis que fichiers privés, modèles et journal d’audit restent conservés.
+
+Le rôle applicatif historique ne possède pas DELETE sur `conference_sessions`. Vérifier l’environnement et le rôle puis appliquer explicitement, si nécessaire :
+
+```sql
+GRANT DELETE ON conference_sessions TO calas_app;
+```
+
+Aucun autre droit de suppression, aucun privilège sur les sauvegardes et aucune migration automatique n’est nécessaire. Le test sous rôle restreint vérifie les cascades. Pour un retour de code, conserver les tables et fichiers ; revenir à l’ancienne version ne restaure pas des tests déjà supprimés. Les sauvegardes suivent leur rétention existante. État de permission, nettoyage et déploiement : VALIDATION.md.
+
 ## Confirmation des plaquettes dans le connecteur IA — 4 décembre 2026
 
 Correctif applicatif `81c412f`, déploiement `85bfad31-6701-4cd5-8f46-233aeb814fb6`, vérifié par la recette MCP distante. Aucune migration SQL ni réécriture de contenu : la confirmation existante `pdfDownloadConfirmed` couvre maintenant les téléchargements des cartes de pages, en plus des articles. Les anciens clients peuvent continuer à lire ; une publication de page contenant un PDF autorisé doit fournir cette confirmation explicite.

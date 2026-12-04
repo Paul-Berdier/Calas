@@ -13,6 +13,8 @@ import './conference-regie.css';
 const base = '/api/admin/conferences/';
 const limit = 12;
 const statusLabels: Record<ConferenceSession['status'], string> = { waiting: 'En attente', open: 'Vote ouvert', closed: 'Vote fermé', ended: 'Terminée' };
+const expiredSession = (value: ConferenceSession) => Date.parse(value.expiresAt) <= Date.now();
+const deletableTest = (value: ConferenceSession) => value.rehearsal && (value.status === 'ended' || expiredSession(value));
 const date = (value: string) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const newOption = () => ({ id: crypto.randomUUID(), label: '' });
 const newQuestion = (): ConferenceQuestion => ({ id: crypto.randomUUID(), title: '', type: 'single', options: [newOption(), newOption()] });
@@ -187,23 +189,58 @@ export function Conferences({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [creating, setCreating] = useState<ConferenceTemplate | null>(null), [sessionTitle, setSessionTitle] = useState(''), [rehearsal, setRehearsal] = useState(true);
   const [revision, setRevision] = useState(0), [offset, setOffset] = useState(0), [sessionOffset, setSessionOffset] = useState(0), [query, setQuery] = useState('');
+  const [sessionQuery, setSessionQuery] = useState(''), [sessionMode, setSessionMode] = useState<'all' | 'real' | 'rehearsal'>('all');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]), [deleting, setDeleting] = useState<ConferenceSession[]>([]);
+  const [renaming, setRenaming] = useState<ConferenceSession | null>(null), [renamedTitle, setRenamedTitle] = useState('');
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const mutationLock = useRef(false);
   const [archive, setArchive] = useState<ConferenceTemplate | null>(null);
   const templates = usePage<ConferenceTemplate>(`${base}templates/?q=${encodeURIComponent(query)}&offset=${offset}&limit=${limit}`, revision);
-  const sessions = usePage<ConferenceSession>(`${base}sessions/?offset=${sessionOffset}&limit=${limit}`, revision);
+  const sessions = usePage<ConferenceSession>(`${base}sessions/?q=${encodeURIComponent(sessionQuery)}${sessionMode === 'all' ? '' : `&rehearsal=${sessionMode === 'rehearsal'}`}&offset=${sessionOffset}&limit=${limit}`, revision);
+  const eligibleTests = sessions.data?.items.filter(deletableTest) ?? [];
+  const selectedTests = eligibleTests.filter(value => selectedIds.includes(value.id));
+  useEffect(() => {
+    setSelectedIds([]);
+    if (sessions.data && sessionOffset > 0 && sessionOffset >= sessions.data.total) {
+      setSessionOffset(Math.max(0, Math.ceil(sessions.data.total / limit) - 1) * limit);
+    }
+  }, [sessions.data, sessionOffset]);
   const dirty = useCallback((value: boolean) => { onDirtyChange?.(value); }, [onDirtyChange]);
-  function prepare(value: ConferenceTemplate) { setCreating(value); setSessionTitle(value.title); setRehearsal(true); setError(''); }
+  function prepare(value: ConferenceTemplate) { setCreating(value); setSessionTitle(''); setRehearsal(true); setError(''); }
+  function beginMutation() {
+    if (mutationLock.current) return false;
+    mutationLock.current = true; setBusy(true); setError(''); setNotice(''); return true;
+  }
+  function finishMutation() { mutationLock.current = false; setBusy(false); }
+  function refreshSessions() { setSelectedIds([]); setRevision(value => value + 1); }
+  function prepareRename(value: ConferenceSession) { setRenaming(value); setRenamedTitle(value.title); setError(''); }
+  async function renameSession(event: FormEvent) {
+    event.preventDefault(); if (!renaming || !beginMutation()) return;
+    try {
+      await request<ConferenceSession>(`${base}sessions/${renaming.id}/`, { method: 'PATCH', body: JSON.stringify({ version: renaming.version, title: renamedTitle.trim() }) });
+      setNotice('Le nom de la session est mis à jour. Son lien, ses questions et ses réponses sont conservés.');
+    } catch (cause) { setError((cause as Error).message); }
+    finally { setRenaming(null); refreshSessions(); finishMutation(); }
+  }
+  async function deleteTests() {
+    if (!deleting.length || !beginMutation()) return;
+    try {
+      const result = await request<{ deleted: number }>(`${base}sessions/delete-tests/`, { method: 'POST', body: JSON.stringify({ items: deleting.map(value => ({ id: value.id, version: value.version })), confirmed: true }) });
+      setNotice(`${result.deleted} répétition${result.deleted > 1 ? 's' : ''} de test supprimée${result.deleted > 1 ? 's' : ''}.`);
+    } catch (cause) { setError((cause as Error).message); }
+    finally { setDeleting([]); refreshSessions(); finishMutation(); }
+  }
   async function createSession(event: FormEvent) {
-    event.preventDefault(); if (!creating || busy) return; setBusy(true); setError('');
-    try { const result = await request<ConferenceSession>(base + 'sessions/', { method: 'POST', body: JSON.stringify({ templateId: creating.id, version: creating.version, title: sessionTitle, rehearsal }) }); setCreating(null); setSessionId(result.id); setRevision(value => value + 1); }
+    event.preventDefault(); if (!creating || !beginMutation()) return;
+    try { const result = await request<ConferenceSession>(base + 'sessions/', { method: 'POST', body: JSON.stringify({ templateId: creating.id, version: creating.version, title: sessionTitle.trim(), rehearsal }) }); setCreating(null); setSessionId(result.id); setRevision(value => value + 1); }
     catch (cause) { setError((cause as Error).message); }
-    finally { setBusy(false); }
+    finally { finishMutation(); }
   }
   async function archiveTemplate() {
-    if (!archive || busy) return; setBusy(true); setError('');
+    if (!archive || !beginMutation()) return;
     try { await request<ConferenceTemplate>(`${base}templates/${archive.id}/`, { method: 'PATCH', body: JSON.stringify({ title: archive.title, description: archive.description, questions: archive.questions, slides:archive.slides??[],version: archive.version, archived: !archive.archived }) }); setArchive(null); setRevision(value => value + 1); setNotice('Le statut de la conférence est mis à jour.'); }
     catch (cause) { setError((cause as Error).message); setArchive(null); }
-    finally { setBusy(false); }
+    finally { finishMutation(); }
   }
   if (editor) return <TemplateEditor key={'id' in editor ? editor.id : 'new'} initial={editor} onDirtyChange={dirty} onCancel={() => { setEditor(null); dirty(false); }} onSave={() => { setEditor(null); setRevision(value => value + 1); setNotice('Conférence enregistrée. Vous pouvez maintenant créer une session.'); }}/>
   if (sessionId) return <SessionControl key={sessionId} id={sessionId} onBack={() => { setSessionId(null); setTab('sessions'); setRevision(value => value + 1); }}/>
@@ -215,11 +252,30 @@ export function Conferences({ onDirtyChange }: { onDirtyChange?: (dirty: boolean
     {tab === 'comparison' ? <ConferenceComparison/> : tab === 'templates' ? <div className="admin-card conference-pad conference-stack"><div className="conference-row"><Field label="Rechercher une conférence">{id => <input id={id} type="search" className="admin-input" value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setOffset(0); }}/>}</Field><Button variant="ghost" size="icon" aria-label="Actualiser les conférences" onClick={() => setRevision(value => value + 1)}><RefreshCw size={17}/></Button></div>
       {templates.error ? <div className="admin-error" role="alert"><p>{templates.error}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>Réessayer les conférences</Button></div> : templates.loading ? <Loading/> : templates.data?.items.length ? <div className="conference-cards">{templates.data.items.map(value => <article key={value.id} className="conference-list-card"><div className="conference-row"><h2>{value.title}</h2>{value.archived && <Badge status="archived"/>}</div><p>{value.description || 'Questionnaire prêt à personnaliser.'}</p><p className="conference-note">{value.slides?.length??0} diapositive(s) · {value.questions.length} question{value.questions.length > 1 ? 's' : ''} · Modifiée le {date(value.updatedAt)}</p><div className="admin-actions"><Button disabled={value.archived || busy} onClick={() => prepare(value)}>Créer une session</Button><Button variant="secondary" disabled={busy} onClick={() => setEditor(value)}>Modifier</Button><Button variant="secondary" disabled={busy} onClick={() => setEditor(duplicateConference(value))}>Dupliquer</Button><Button variant="ghost" disabled={busy} onClick={() => setArchive(value)}>{value.archived ? 'Restaurer' : 'Archiver'}</Button></div></article>)}</div> : <EmptyState title="Votre première conférence" description="Préparez vos propres questions ou utilisez les cinq questions fournies pour Stress et émotions au travail."/>}
       <Pagination page={templates.data} offset={offset} setOffset={setOffset} loading={templates.loading} label="Pagination des conférences"/>
-    </div> : <div className="admin-card conference-pad conference-stack"><div className="conference-row"><div><h2>Chaque intervention, son bilan</h2><p>Les répétitions et les sessions réelles restent séparées.</p></div><Button variant="ghost" size="icon" aria-label="Actualiser les sessions" onClick={() => setRevision(value => value + 1)}><RefreshCw size={17}/></Button></div>
-      {sessions.error ? <div className="admin-error" role="alert"><p>{sessions.error}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>Réessayer les sessions</Button></div> : sessions.loading ? <Loading/> : sessions.data?.items.length ? <div className="conference-cards">{sessions.data.items.map(value => <article key={value.id} className="conference-list-card"><div className="conference-row"><h2>{value.title}</h2><Badge>{value.rehearsal ? 'Répétition' : 'Session réelle'}</Badge></div><p>{statusLabels[value.status]} · Créée le {date(value.createdAt)}</p><p className="conference-note">{value.questions.length} questions · Code {value.code}</p><Button variant="secondary" onClick={() => setSessionId(value.id)}>Ouvrir la session et son bilan</Button></article>)}</div> : <EmptyState title="Aucune session pour le moment" description="Depuis une conférence préparée, créez une répétition ou une session réelle. Chaque session possède son propre lien."/>}
-      <Pagination page={sessions.data} offset={sessionOffset} setOffset={setSessionOffset} loading={sessions.loading} label="Pagination des sessions"/>
+    </div> : <div className="admin-card conference-pad conference-stack"><div className="conference-row"><div><h2>Chaque intervention, son bilan</h2><p>Retrouvez les interventions par leur nom et distinguez les répétitions des sessions réelles.</p></div><Button variant="ghost" size="icon" aria-label="Actualiser les sessions" disabled={busy} onClick={refreshSessions}><RefreshCw size={17}/></Button></div>
+      <div className="conference-row">
+        <Field label="Rechercher une session">{id => <input id={id} type="search" className="admin-input" maxLength={120} value={sessionQuery} disabled={busy} placeholder="Nom de l’intervention, entreprise, date…" onChange={event => { setSessionQuery(event.target.value); setSessionOffset(0); setSelectedIds([]); }}/>}</Field>
+        <Field label="Type de sessions">{id => <select id={id} className="admin-input" value={sessionMode} disabled={busy} onChange={event => { setSessionMode(event.target.value as typeof sessionMode); setSessionOffset(0); setSelectedIds([]); }}><option value="all">Toutes les sessions</option><option value="real">Sessions réelles</option><option value="rehearsal">Répétitions de test</option></select>}</Field>
+      </div>
+      <p className="admin-hint">Seules les répétitions terminées ou dont le lien a expiré peuvent être supprimées. Les sessions réelles et les tests encore actifs sont conservés. Pour recommencer un test, créez une nouvelle répétition depuis la conférence préparée.</p>
+      {sessions.error ? <div className="admin-error" role="alert"><p>{sessions.error}</p><Button variant="secondary" disabled={busy} onClick={refreshSessions}>Réessayer les sessions</Button></div> : sessions.loading ? <Loading/> : sessions.data?.items.length ? <>
+        {eligibleTests.length > 0 && <div className="conference-row"><label className="conference-checkbox"><input type="checkbox" disabled={busy} checked={selectedTests.length === eligibleTests.length} onChange={event => setSelectedIds(event.target.checked ? eligibleTests.map(value => value.id) : [])}/><span>Sélectionner les tests supprimables de cette page ({eligibleTests.length})</span></label><Button variant="danger" disabled={busy || !selectedTests.length} onClick={() => { setDeleting(selectedTests); setError(''); }}>Supprimer les tests sélectionnés ({selectedTests.length})</Button></div>}
+        <div className="conference-cards">{sessions.data.items.map(value => <article key={value.id} className="conference-list-card" aria-labelledby={`session-title-${value.id}`}>
+          <div className="conference-row"><h2 id={`session-title-${value.id}`}>{value.title}</h2><Badge>{value.rehearsal ? 'Répétition' : 'Session réelle'}</Badge></div>
+          <p>{value.status === 'ended' ? statusLabels.ended : expiredSession(value) ? 'Expirée' : statusLabels[value.status]} · Créée le {date(value.createdAt)}</p><p className="conference-note">{value.questions.length} questions · Code {value.code}</p>
+          {deletableTest(value) && <label className="conference-checkbox"><input type="checkbox" disabled={busy} aria-label={`Sélectionner le test ${value.title} · ${value.code}`} checked={selectedIds.includes(value.id)} onChange={event => setSelectedIds(ids => event.target.checked ? [...ids, value.id] : ids.filter(id => id !== value.id))}/><span>Sélectionner ce test pour suppression</span></label>}
+          <div className="admin-actions"><Button variant="secondary" disabled={busy} onClick={() => setSessionId(value.id)}>Ouvrir la session et son bilan</Button><Button variant="secondary" disabled={busy} onClick={() => prepareRename(value)}>Renommer</Button>{deletableTest(value) && <Button variant="ghost" disabled={busy} onClick={() => { setDeleting([value]); setError(''); }}><Trash2 size={16}/>Supprimer ce test</Button>}</div>
+        </article>)}</div>
+      </> : <EmptyState title={sessionQuery || sessionMode !== 'all' ? 'Aucune session ne correspond' : 'Aucune session pour le moment'} description={sessionQuery || sessionMode !== 'all' ? 'Modifiez la recherche ou le type de sessions pour retrouver vos interventions.' : 'Depuis une conférence préparée, créez une répétition ou une session réelle. Chaque session possède son propre lien.'}/>}
+      <Pagination page={sessions.data} offset={sessionOffset} setOffset={value => { setSessionOffset(value); setSelectedIds([]); }} loading={sessions.loading || busy} label="Pagination des sessions"/>
     </div>}
-    <Modal open={!!creating} onOpenChange={value => { if (!value && !busy) setCreating(null); }} title="Créer une session" description="Une session conserve ses propres questions et réponses. Modifier la conférence ensuite ne change pas cette session."><form className="conference-stack" onSubmit={createSession}><fieldset disabled={busy} className="conference-fieldset conference-stack">{creating&&<><UnplacedQuestionNotice value={creating}/>{unplacedQuestions(creating).length>0&&<Button variant="secondary" onClick={()=>{setEditor(creating);setCreating(null);}}>Placer les questions dans la présentation</Button>}</>}<Field label="Nom de la session" required hint="Ce nom est visible par les participants. Évitez les informations personnelles.">{id => <input id={id} className="admin-input" required minLength={3} maxLength={180} value={sessionTitle} onChange={event => setSessionTitle(event.target.value)}/>}</Field><fieldset className="conference-mode"><legend>Type de session</legend><label className="conference-checkbox"><input type="radio" name="conference-mode" checked={rehearsal} onChange={() => setRehearsal(true)}/><span><strong>Répétition</strong><br/>Testez avec vos téléphones. Résultats visibles dès une réponse. Lien valable 24 heures.</span></label><label className="conference-checkbox"><input type="radio" name="conference-mode" checked={!rehearsal} onChange={() => setRehearsal(false)}/><span><strong>Session réelle</strong><br/>Répartition visible à partir de cinq réponses. Lien valable sept jours.</span></label></fieldset></fieldset>{error && <p className="admin-error" role="alert">{error}</p>}<Button type="submit" loading={busy}>{rehearsal ? 'Créer la répétition' : 'Créer la session réelle'}</Button></form></Modal>
+    <Modal open={!!creating} onOpenChange={value => { if (!value && !busy) setCreating(null); }} title="Créer une session" description="Une session conserve ses propres questions et réponses. Modifier la conférence ensuite ne change pas cette session."><form className="conference-stack" onSubmit={createSession}><fieldset disabled={busy} className="conference-fieldset conference-stack">{creating&&<><p className="admin-hint">Support utilisé : <strong>{creating.title}</strong></p><UnplacedQuestionNotice value={creating}/>{unplacedQuestions(creating).length>0&&<Button variant="secondary" onClick={()=>{setEditor(creating);setCreating(null);}}>Placer les questions dans la présentation</Button>}</>}<Field label="Nom de la session" required hint="Choisissez un nom différent pour chaque intervention, par exemple « Entreprise X — 12 décembre » ou « Répétition du 5 décembre ». Ce nom apparaît sur les téléphones et la projection ; évitez les informations personnelles.">{id => <input id={id} className="admin-input" required minLength={3} maxLength={180} placeholder="Ex. Entreprise X — 12 décembre" aria-describedby={`${id}-hint`} value={sessionTitle} onChange={event => setSessionTitle(event.target.value)}/>}</Field><fieldset className="conference-mode"><legend>Type de session</legend><label className="conference-checkbox"><input type="radio" name="conference-mode" checked={rehearsal} onChange={() => setRehearsal(true)}/><span><strong>Répétition</strong><br/>Testez avec vos téléphones. Résultats visibles dès une réponse. Lien valable 24 heures.</span></label><label className="conference-checkbox"><input type="radio" name="conference-mode" checked={!rehearsal} onChange={() => setRehearsal(false)}/><span><strong>Session réelle</strong><br/>Répartition visible à partir de cinq réponses. Lien valable sept jours.</span></label></fieldset></fieldset>{error && <p className="admin-error" role="alert">{error}</p>}<Button type="submit" loading={busy}>{rehearsal ? 'Créer la répétition' : 'Créer la session réelle'}</Button></form></Modal>
+    <Modal open={!!renaming} onOpenChange={value => { if (!value && !busy) setRenaming(null); }} title="Renommer la session" description="Le lien de participation, les questions et les réponses restent inchangés.">
+      <form className="conference-stack" onSubmit={renameSession}><Field label="Nouveau nom de la session" required hint="Ce nom apparaît aussi sur les téléphones et la projection. Évitez les informations personnelles.">{id => <input id={id} className="admin-input" required minLength={3} maxLength={180} aria-describedby={`${id}-hint`} value={renamedTitle} disabled={busy} onChange={event => setRenamedTitle(event.target.value)}/>}</Field><div className="admin-actions"><Button variant="secondary" disabled={busy} onClick={() => setRenaming(null)}>Annuler</Button><Button type="submit" loading={busy}>Enregistrer le nom</Button></div></form>
+    </Modal>
+    <Modal open={deleting.length > 0} onOpenChange={value => { if (!value && !busy) setDeleting([]); }} title={`Supprimer ${deleting.length} répétition${deleting.length > 1 ? 's' : ''} de test ?`} description="Cette suppression est irréversible. Les liens ne fonctionneront plus et les réponses et bilans de ces tests seront supprimés. Les conférences préparées et les autres sessions restent conservées.">
+      <div className="conference-stack"><ul>{deleting.map(value => <li key={value.id}><strong>{value.title}</strong> · {value.code} · {date(value.createdAt)}</li>)}</ul><div className="admin-actions"><Button variant="secondary" disabled={busy} onClick={() => setDeleting([])}>Annuler</Button><Button variant="danger" loading={busy} onClick={() => void deleteTests()}>Supprimer définitivement {deleting.length} test{deleting.length > 1 ? 's' : ''}</Button></div></div>
+    </Modal>
     <ConfirmDialog open={!!archive} onOpenChange={value => !value && !busy && setArchive(null)} title={archive?.archived ? 'Restaurer cette conférence ?' : 'Archiver cette conférence ?'} description="Les sessions et leurs résultats resteront conservés. Une conférence archivée ne permet plus de créer de nouvelles sessions." confirmLabel={archive?.archived ? 'Restaurer' : 'Archiver'} onConfirm={archiveTemplate} busy={busy}/>
   </section>;
 }

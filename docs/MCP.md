@@ -10,7 +10,7 @@ L’inventaire des trois comptes n’a trouvé aucune connexion IA personnelle a
 
 ## Conférences et bilans
 
-Le catalogue ajoute neuf outils de conférences sur les deux transports :
+Le catalogue ajoute onze outils de conférences sur les deux transports. L’état de déploiement du renommage et de la suppression des tests est consigné dans VALIDATION.md :
 
 - `calas_conference_templates` (`read`) : résumés des présentations, recherche et pagination, dix modèles maximum par page.
 - `calas_get_conference_template` (`read`) : modèle complet avec questions, diapositives et notes privées.
@@ -21,6 +21,8 @@ Le catalogue ajoute neuf outils de conférences sur les deux transports :
 - `calas_update_conference_template` (`conferences`) : modifie la version relue ; la présence de `archived` exige `confirmation: true`.
 - `calas_create_conference_session` (`conferences`) : crée une session réelle ou une répétition à partir de la version relue du modèle, avec `confirmation: true`.
 - `calas_control_conference_session` (`conferences`) : navigue (`navigate` + `slideId`), ouvre, ferme, révèle, masque ou termine une session, avec sa version relue et `confirmation: true`. `questionId` est requis uniquement pour ouvrir une question.
+- `calas_rename_conference_session` (`conferences`) : modifie uniquement le nom avec `id`, `version`, `title` et `confirmation: true`. Le nom est visible aux participants ; lien, support et réponses restent identiques.
+- `calas_delete_conference_tests` (`conferences`) : supprime définitivement les répétitions choisies, terminées ou expirées. Exige `items: [{id, version}]` (1 à 100 identifiants distincts) et `confirmation: true` après instruction explicite et identification du périmètre. Refuse intégralement un lot contenant une session réelle, une répétition active ou une version périmée. Efface réponses et bilans des tests, conserve les fichiers et modèles. Après une réponse perdue, relire la liste avant toute nouvelle action.
 
 Les écritures MCP restent plafonnées à 1 Mo ; les très grands supports doivent être édités dans l’administration. Une lecture complète dépassant le plafond de réponse du transport est refusée sans troncature silencieuse. Les anciens clients qui omettent `slides` lors d’une modification conservent les diapositives existantes. Une révélation ferme le vote et interdit sa réouverture ; les sessions restent des instantanés.
 

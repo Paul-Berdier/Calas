@@ -1,5 +1,17 @@
 # Revue éditoriale et autorisation de publication
 
+## Nom des sessions et nettoyage des tests — 4 décembre 2026
+
+**État : validé localement, déploiement et nettoyage distant à consigner.** Paul demande un nom pour distinguer chaque session et confirme la suppression des anciens tests. La création exige désormais un nom choisi, séparé du titre du support dans le formulaire ; il reste visible aux participants. La liste propose recherche, filtre réel/répétition, état expiré et renommage. La suppression individuelle ou groupée confirme noms/codes/dates et ne concerne que les répétitions terminées ou expirées.
+
+Huit tests métier PostgreSQL passent : renommage sans changement du code/support/votes, version et audit, suppression atomique, refus des sessions réelles, actives, absentes ou périmées, verrous concurrents et cascades sous rôle restreint. Neuf tests MCP passent avec les deux transports et rôles éditeur/administrateur : nouveaux outils de renommage/suppression, permissions `conferences`, confirmations explicites et refus d’un lot mixte sans effacement partiel. Le catalogue atteint 50 outils, dont onze conférences ; aucune réponse individuelle n’est exposée.
+
+Les 50 contrôles UI de régie passent, dont 17 nouveaux : nom vide obligatoire, renommage, recherche/pagination serveur au-delà de la première page, filtres conservés, sélection limitée à la page, correction de la dernière page après suppression, confirmation, conflit et double clic. Captures relues à 1280/390 px et Axe réussi. Les 58 contrôles diapositives passent également. Les recettes standalone recompilées `conference-session-management-http-check.ts` et `conferences-http-check.ts` passent : vraie authentification, origine, rôle/suspension, liens/CSV, effacement des seules données de test et conservation du PDF privé partagé. Bases et stockages locaux isolés, aucun courriel.
+
+Astro check (174 fichiers, zéro erreur/avertissement, 37 indications), TypeScript MCP, ESLint et compilation SSR/runner passent. Tests et preuves ajoutés à la CI sans revendiquer une exécution GitHub. Aucun schéma nouveau. Le droit `DELETE ON conference_sessions` manquant a été inspecté puis accordé explicitement au seul rôle `calas_app` ; aucune donnée modifiée par ce GRANT. Preuve : `artifacts/conference-session-management-20261204/permissions.json`.
+
+L’inventaire distant préparatoire contient neuf répétitions terminées ou expirées à supprimer, une session réelle et quatre répétitions encore actives à conserver. Le plan privé fixe identifiants/versions et ne sélectionne aucun futur test. Les supports et statistiques réelles ne doivent pas être modifiés par le nettoyage. Rapports : `artifacts/conference-session-management-http/`, `artifacts/conferences-admin-ui/` et `artifacts/conference-session-management-20261204/`.
+
 ## Navigation en plein écran et audit conférences — 4 décembre 2026
 
 **État : déployé et vérifié en production le 4 décembre 2026.** Code `143c2a0fa82243369ad5a4f9718a3917e3ed60c6`, déploiement `b8935f08-c9ad-40f3-a390-c5adf9994dd5`. Le défaut initial a été reproduit sur le site : le navigateur entre réellement en plein écran, mais aucun bouton précédent/suivant n’existe et Flèche droite ne change pas la diapositive. La répétition de reproduction est terminée ; rapport sans secrets `artifacts/conference-fullscreen-20261204/before.json`.

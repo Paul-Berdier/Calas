@@ -2,8 +2,8 @@ import type {APIRoute} from 'astro';
 import {requireEditor} from '../../../../server/auth/permissions';
 import {consumeRateLimit} from '../../../../server/auth/rate-limit';
 import {assertSameOrigin,HttpError,json,jsonError,readJson} from '../../../../server/http';
-import {conferenceInputSchema,conferenceUpdateSchema,controlSchema,sessionInputSchema} from '../../../../server/conferences/validation';
-import {conferenceCsv,controlConferenceSession,createConferenceSession,createConferenceTemplate,getConferenceSession,getConferenceTemplate,listConferenceSessions,listConferenceTemplates,updateConferenceTemplate} from '../../../../server/conferences/service';
+import {conferenceInputSchema,conferenceUpdateSchema,controlSchema,sessionDeleteTestsSchema,sessionInputSchema,sessionUpdateSchema} from '../../../../server/conferences/validation';
+import {conferenceCsv,controlConferenceSession,createConferenceSession,createConferenceTemplate,deleteConferenceTestSessions,getConferenceSession,getConferenceTemplate,listConferenceSessions,listConferenceTemplates,updateConferenceSession,updateConferenceTemplate} from '../../../../server/conferences/service';
 import {CONFERENCE_DOCUMENT_MAX_BYTES} from '../../../../lib/conferences';
 import {getConferenceComparison} from '../../../../server/conferences/comparison';
 
@@ -28,6 +28,8 @@ export const ALL:APIRoute=async({request,params})=>{try{
  if(collection==='templates'&&request.method==='POST'&&!id)return json(await createConferenceTemplate(await readJson(request,conferenceInputSchema,CONFERENCE_DOCUMENT_MAX_BYTES),actor),201);
  if(collection==='templates'&&request.method==='PATCH'&&id&&!action)return json(await updateConferenceTemplate(id,await readJson(request,conferenceUpdateSchema,CONFERENCE_DOCUMENT_MAX_BYTES),actor));
  if(collection==='sessions'&&request.method==='POST'&&!id)return json(await createConferenceSession(await readJson(request,sessionInputSchema,2000),actor),201);
+ if(collection==='sessions'&&request.method==='PATCH'&&id&&!action)return json(await updateConferenceSession(id,await readJson(request,sessionUpdateSchema,2000),actor));
+ if(collection==='sessions'&&request.method==='POST'&&id==='delete-tests'&&!action)return json(await deleteConferenceTestSessions(await readJson(request,sessionDeleteTestsSchema,16000),actor));
  if(collection==='sessions'&&request.method==='POST'&&id&&action==='control')return json(await controlConferenceSession(id,await readJson(request,controlSchema,1500),actor));
  throw new HttpError(405,'METHOD_NOT_ALLOWED','Cette opération est indisponible.');
 }catch(error){return jsonError(error);}};

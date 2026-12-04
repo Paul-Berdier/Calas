@@ -69,6 +69,7 @@ jobs:
       - run: pnpm check:conferences-ui
       - run: pnpm --filter @calas/web exec tsx ../../scripts/conferences-http-check.ts
       - run: pnpm --filter @calas/web exec tsx ../../scripts/conference-presentations-http-check.ts
+      - run: pnpm --filter @calas/web exec tsx ../../scripts/conference-session-management-http-check.ts
       - run: pnpm test
       - run: node scripts/pdf-cms-browser-check.mjs
       - run: node scripts/pdf-cms-ui-check.mjs
@@ -106,6 +107,7 @@ jobs:
             artifacts/conferences-admin-ui/
             artifacts/conferences-http/
             artifacts/conference-presentations-http/
+            artifacts/conference-session-management-http/
             artifacts/conference-slides-ui/
             artifacts/conference-fullscreen-ui/
             artifacts/conference-comparison-ui/

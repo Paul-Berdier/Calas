@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "at": "2026-12-04T16:47:36.486Z",
+  "checks": [
+    "Renommage authentifié et concurrent : origine, champs/version stricts, lien/code, dates, support, vote et réponse personnelle préservés",
+    "Suppression atomique : confirmation et lot borné, refus réel/actif/version périmée/ID absent sans suppression partielle",
+    "Droits relus par requête ; un éditeur renomme et supprime deux répétitions admissibles, réponses/liens retirés et sessions réelles/actives conservées",
+    "PDF privé et références partagées préservés, audit nominatif, déconnexion effective, aucune publication ni livraison"
+  ],
+  "database": "isolated-local",
+  "authentication": "real-better-auth-password-login",
+  "smtp": false,
+  "production": false,
+  "publicContentSeeded": false,
+  "privateStorageObjects": 1
+}

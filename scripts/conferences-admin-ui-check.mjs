@@ -28,19 +28,38 @@ page.on('pageerror', error => errors.push(error.message));
 const preset = stressConferencePreset(), now = new Date().toISOString();
 let template = { ...preset, id: '22222222-2222-4222-8222-222222222222', version: 0, archived: false, createdAt: now, updatedAt: now };
 let session = { id: '11111111-1111-4111-8111-111111111111', templateId: template.id, title: 'Répétition de recette', code: 'ABCD2345EFGH', rehearsal: true, version: 0, status: 'waiting', activeQuestionId: null, resultsVisible: false, questions: preset.questions, createdAt: now, expiresAt: new Date(Date.now() + 86400000).toISOString() };
-let sessions = [], connectionFailure = false, responseCount = 8, delayNextDetail = false;
+let sessions = [], connectionFailure = false, responseCount = 8, delayNextDetail = false, rejectNextSessionMutation = false, delayNextMutation = false;
+const sessionReads = [];
 const detail = () => ({ session, generatedAt: new Date().toISOString(), results: session.questions.map(question => ({ questionId: question.id, responses: responseCount, suppressed: !session.rehearsal && responseCount < 5, options: question.options.map((option, index) => ({ id: option.id, label: option.label, count: !session.rehearsal && responseCount < 5 ? null : index === 0 ? responseCount : 0, percentage: !session.rehearsal && responseCount < 5 ? null : index === 0 ? 100 : 0 })) })) });
 await context.route('**/api/admin/conferences/**', async route => {
   const req = route.request(), url = new URL(req.url()), path = url.pathname.replace('/api/admin/conferences/', ''), method = req.method();
   const send = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   if (method === 'GET' && path === 'templates/') return send({ items: [template], total: 1, offset: 0, limit: 12 });
-  if (method === 'GET' && path === 'sessions/') return send({ items: sessions, total: sessions.length, offset: 0, limit: 12 });
+  if (method === 'GET' && path === 'sessions/') {
+    sessionReads.push(url.search);
+    const q=(url.searchParams.get('q')??'').toLocaleLowerCase('fr-FR'), mode=url.searchParams.get('rehearsal'), offset=Number(url.searchParams.get('offset')??0);
+    const filtered=sessions.filter(value=>value.title.toLocaleLowerCase('fr-FR').includes(q)&&(mode===null||value.rehearsal===(mode==='true')));
+    return send({items:filtered.slice(offset,offset+12),total:filtered.length,offset,limit:12});
+  }
   if (method === 'GET' && path === `sessions/${session.id}/`) {
     if (delayNextDetail) { delayNextDetail = false; const previous = detail(); await new Promise(resolve => setTimeout(resolve, 13000)); return send(previous).catch(() => {}); }
     return connectionFailure ? send({ error: { message: 'Connexion de recette interrompue.' } }, 503) : send(detail());
   }
   if (method === 'GET' && path.endsWith('/export/')) return route.fulfill({ status: 200, contentType: 'text/csv', body: 'question,reponses\nrecette,8\n' });
   const body = req.postDataJSON(); writes.push({ path, method, body });
+  if ((method === 'PATCH' && path.startsWith('sessions/')) || path === 'sessions/delete-tests/') {
+    if(delayNextMutation){delayNextMutation=false;await new Promise(resolve=>setTimeout(resolve,300));}
+    if(rejectNextSessionMutation){rejectNextSessionMutation=false;return send({error:{message:'Une autre personne a modifié la session. Actualisez la liste.'}},409);}
+    if(method==='PATCH'){
+      const current=sessions.find(value=>path===`sessions/${value.id}/`);
+      if(!current||current.version!==body.version)return send({error:{message:'Version périmée.'}},409);
+      const renamed={...current,title:body.title,version:current.version+1};sessions=sessions.map(value=>value.id===current.id?renamed:value);if(session.id===current.id)session=renamed;
+      return send(renamed);
+    }
+    assert.equal(body.confirmed,true);
+    for(const item of body.items){const current=sessions.find(value=>value.id===item.id);assert(current);assert.equal(current.version,item.version);assert(current.rehearsal&&(current.status==='ended'||Date.parse(current.expiresAt)<=Date.now()));}
+    sessions=sessions.filter(value=>!body.items.some(item=>item.id===value.id));return send({deleted:body.items.length});
+  }
   if (method === 'POST' && path === 'templates/') { template = { ...template, ...body, version: 0 }; return send(template, 201); }
   if (method === 'PATCH' && path.startsWith('templates/')) { template = { ...template, ...body, version: template.version + 1 }; return send(template); }
   if (method === 'POST' && path === 'sessions/') { session = { ...session, title: body.title, rehearsal: body.rehearsal, questions: template.questions }; sessions = [session]; return send(session, 201); }
@@ -131,9 +150,16 @@ try {
     await page.getByRole('button', { name: 'Enregistrer la conférence', exact: true }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Conférence enregistrée' })).toBeVisible();
     await page.getByRole('button', { name: 'Créer une session', exact: true }).click();
-    await expect(page.getByRole('dialog')).toBeVisible(); await visual(`create-session-${width}`);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('textbox',{name:'Nom de la session',exact:true})).toHaveValue('');
+    const createWrites=writes.filter(value=>value.method==='POST'&&value.path==='sessions/').length;
+    await page.getByRole('button',{name:'Créer la répétition',exact:true}).click();
+    assert.equal(writes.filter(value=>value.method==='POST'&&value.path==='sessions/').length,createWrites,'Empty session name must not create a session');
+    await page.getByRole('textbox',{name:'Nom de la session',exact:true}).fill(`Répétition avec nom explicite ${width}`);
+    await visual(`create-session-${width}`);
     await page.getByRole('button', { name: 'Créer la répétition', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Inviter le public' })).toBeVisible();
+    assert.equal(session.title,`Répétition avec nom explicite ${width}`);checks.push(`session-requires-explicit-name-${width}`);
     await expect(page.getByAltText(`QR code pour participer à la session ${session.code}`)).toBeVisible();
     const projectionLink = page.getByRole('link', { name: 'Ouvrir l’écran des résultats' });
     assert.equal(await projectionLink.evaluate(element => getComputedStyle(element).color), 'rgb(255, 255, 255)');
@@ -207,6 +233,74 @@ try {
   await page.getByRole('link',{name:'Ouvrir la présentation',exact:true}).click();assert.equal(context.pages().length,1);assert.equal(await page.evaluate(()=>window.__openCalls),1);
   const fallback=page.getByRole('link',{name:'ouvrir la présentation dans un onglet',exact:true});await expect(fallback).toBeVisible();await expect(fallback).toHaveAttribute('rel','noopener noreferrer');
   const fallbackPromise=context.waitForEvent('page');await fallback.click();const fallbackPage=await fallbackPromise;await fallbackPage.waitForLoadState();assert.equal(await fallbackPage.evaluate(()=>window.opener),null);await fallbackPage.close();await page.evaluate(()=>{window.open=window.__originalOpen;});checks.push('separate-window-noopener-noreferrer-and-blocked-popup-fallback');
+  const makeListedSession=(title,patch={})=>({...structuredClone(session),id:crypto.randomUUID(),title,code:crypto.randomUUID().slice(0,12).toUpperCase(),version:7,status:'ended',rehearsal:true,...patch});
+  const goToSessions=async()=>{await page.goto(origin);await page.getByRole('button',{name:'Sessions et bilans',exact:true}).click();};
+  const sessionCard=title=>page.getByRole('article',{name:title,exact:true});
+  for(const width of [1280,390]){
+    const ended=makeListedSession('Test terminé — équipe A'),expired=makeListedSession('Test expiré — équipe B',{status:'waiting',expiresAt:new Date(Date.now()-60000).toISOString()}),real=makeListedSession('Intervention réelle — équipe C',{rehearsal:false}),active=makeListedSession('Test actif — équipe D',{status:'waiting',expiresAt:new Date(Date.now()+86400000).toISOString()}),renameTarget=makeListedSession('Test à renommer — équipe E');
+    sessions=[ended,expired,real,active,renameTarget];await page.setViewportSize({width,height:900});await goToSessions();
+    await expect(sessionCard(expired.title)).toContainText('Expirée');
+    for(const protectedSession of [real,active]){
+      await expect(sessionCard(protectedSession.title).getByRole('checkbox')).toHaveCount(0);
+      await expect(sessionCard(protectedSession.title).getByRole('button',{name:'Supprimer ce test',exact:true})).toHaveCount(0);
+    }
+    await visual(`session-management-${width}`);
+    // Renaming is the only mutable metadata; a title remains visible to participants.
+    await sessionCard(renameTarget.title).getByRole('button',{name:'Renommer',exact:true}).click();
+    await expect(page.getByRole('dialog')).toContainText('téléphones');
+    const newTitle=`Test renommé — équipe E — ${width}`;
+    await page.getByRole('textbox',{name:'Nouveau nom de la session',exact:true}).fill(newTitle);await visual(`rename-session-${width}`);
+    const beforeRename=structuredClone(renameTarget);await page.getByRole('button',{name:'Enregistrer le nom',exact:true}).click();
+    await expect(sessionCard(newTitle)).toBeVisible();const saved=sessions.find(value=>value.id===renameTarget.id);
+    assert.deepEqual(saved,{...beforeRename,title:newTitle,version:beforeRename.version+1});
+    assert.deepEqual(writes.at(-1),{path:`sessions/${renameTarget.id}/`,method:'PATCH',body:{version:beforeRename.version,title:newTitle}});
+    // A stale version refreshes the list and never retries the mutation.
+    await sessionCard(newTitle).getByRole('button',{name:'Renommer',exact:true}).click();await page.getByRole('textbox',{name:'Nouveau nom de la session',exact:true}).fill('Nom refusé pour conflit');
+    rejectNextSessionMutation=true;const renameCount=writes.length;
+    await page.getByRole('button',{name:'Enregistrer le nom',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('alert')).toContainText('Une autre personne');await expect(sessionCard(newTitle)).toBeVisible();assert.equal(writes.length,renameCount+1);assert.equal(sessions.find(value=>value.id===renameTarget.id).title,newTitle);
+    checks.push(`rename-preserves-session-and-conflict-refreshes-without-retry-${width}`);
+    await sessionCard(ended.title).getByRole('checkbox').check();await sessionCard(expired.title).getByRole('checkbox').check();
+    await page.getByRole('button',{name:'Supprimer les tests sélectionnés (2)',exact:true}).click();
+    const deleteDialog=page.getByRole('dialog');await expect(deleteDialog).toContainText('irréversible');await expect(deleteDialog).toContainText(ended.title);await expect(deleteDialog).toContainText(expired.title);await expect(deleteDialog).not.toContainText(real.title);
+    await visual(`delete-tests-confirmation-${width}`);
+    const deleteCount=writes.filter(value=>value.path==='sessions/delete-tests/').length;
+    await deleteDialog.getByRole('button',{name:'Annuler',exact:true}).click();assert.equal(writes.filter(value=>value.path==='sessions/delete-tests/').length,deleteCount);assert.equal(sessions.length,5);
+    await page.getByRole('button',{name:'Supprimer les tests sélectionnés (2)',exact:true}).click();delayNextMutation=true;
+    await page.getByRole('button',{name:'Supprimer définitivement 2 tests',exact:true}).evaluate(button=>{button.click();button.click();});
+    await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.getByRole('status').filter({hasText:'2 répétitions de test supprimées'})).toBeVisible();
+    assert.equal(writes.filter(value=>value.path==='sessions/delete-tests/').length,deleteCount+1);assert.deepEqual(writes.at(-1).body,{items:[{id:ended.id,version:ended.version},{id:expired.id,version:expired.version}],confirmed:true});
+    assert.deepEqual(sessions.map(value=>value.id),[real.id,active.id,renameTarget.id]);
+    await expect(sessionCard(ended.title)).toHaveCount(0);await expect(sessionCard(real.title)).toBeVisible();
+    checks.push(`delete-only-ended-or-expired-rehearsals-explicit-confirmation-single-request-${width}`);
+    // Per-card deletion uses the same confirmation, and stale selections are discarded.
+    await sessionCard(newTitle).getByRole('checkbox').check();await sessionCard(newTitle).getByRole('button',{name:'Supprimer ce test',exact:true}).click();
+    rejectNextSessionMutation=true;const conflictDeletes=writes.length;await page.getByRole('button',{name:'Supprimer définitivement 1 test',exact:true}).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.getByRole('alert')).toContainText('Une autre personne');await expect(sessionCard(newTitle).getByRole('checkbox')).not.toBeChecked();assert.equal(writes.length,conflictDeletes+1);assert.equal(sessions.length,3);
+    checks.push(`single-test-delete-conflict-clears-selection-and-refreshes-${width}`);
+    // Search and mode are server parameters, and survive a visit to the control room.
+    session=active;
+    await page.getByRole('combobox',{name:'Type de sessions',exact:true}).selectOption('real');await expect(page.getByRole('article')).toHaveCount(1);await expect(sessionCard(real.title)).toBeVisible();
+    await page.getByRole('combobox',{name:'Type de sessions',exact:true}).selectOption('rehearsal');await page.getByRole('searchbox',{name:'Rechercher une session',exact:true}).fill('équipe D');
+    await expect(page.getByRole('article')).toHaveCount(1);await sessionCard(active.title).getByRole('button',{name:'Ouvrir la session et son bilan',exact:true}).click();
+    await expect(page.getByRole('heading',{name:active.title,exact:true})).toBeVisible();await page.getByRole('button',{name:'Toutes les sessions',exact:true}).click();
+    await expect(page.getByRole('searchbox',{name:'Rechercher une session',exact:true})).toHaveValue('équipe D');await expect(page.getByRole('combobox',{name:'Type de sessions',exact:true})).toHaveValue('rehearsal');await expect(sessionCard(active.title)).toBeVisible();await expect(page.getByRole('article')).toHaveCount(1);
+    assert(sessionReads.some(value=>value.includes('q=%C3%A9quipe%20D')&&value.includes('rehearsal=true')));assert(sessionReads.some(value=>value.includes('rehearsal=false')));
+    checks.push(`session-search-mode-filter-retained-after-control-room-${width}`);
+  }
+  // Selection is page-local; removing the last page returns to the preceding valid page.
+  sessions=Array.from({length:18},(_,index)=>makeListedSession(`Répétition paginée ${String(index+1).padStart(2,'0')}`));
+  await page.setViewportSize({width:1280,height:900});await goToSessions();await expect(page.getByRole('article')).toHaveCount(12);
+  await sessionCard('Répétition paginée 01').getByRole('checkbox').check();
+  const pagination=page.getByRole('navigation',{name:'Pagination des sessions',exact:true});await pagination.getByRole('button',{name:'Suivants',exact:true}).click();await expect(page.getByRole('article')).toHaveCount(6);
+  await expect(page.getByRole('button',{name:'Supprimer les tests sélectionnés (0)',exact:true})).toBeDisabled();await expect(pagination).toContainText('13–18 sur 18');
+  await page.getByRole('searchbox',{name:'Rechercher une session',exact:true}).fill('paginée 18');await expect(page.getByRole('article')).toHaveCount(1);await expect(sessionCard('Répétition paginée 18')).toBeVisible();await expect(pagination).toContainText('1–1 sur 1');
+  await page.getByRole('searchbox',{name:'Rechercher une session',exact:true}).fill('');await expect(page.getByRole('article')).toHaveCount(12);await pagination.getByRole('button',{name:'Suivants',exact:true}).click();await expect(page.getByRole('article')).toHaveCount(6);
+  await page.getByRole('checkbox',{name:'Sélectionner les tests supprimables de cette page (6)',exact:true}).check();await page.getByRole('button',{name:'Supprimer les tests sélectionnés (6)',exact:true}).click();
+  await expect(page.getByRole('dialog').getByRole('listitem')).toHaveCount(6);await page.getByRole('button',{name:'Supprimer définitivement 6 tests',exact:true}).click();
+  await expect(page.getByRole('article')).toHaveCount(12);await expect(pagination).toContainText('1–12 sur 12');await expect(pagination.getByRole('button',{name:'Précédents',exact:true})).toBeDisabled();assert.equal(sessions.length,12);
+  await expect(page.getByRole('button',{name:'Supprimer les tests sélectionnés (0)',exact:true})).toBeDisabled();
+  checks.push('server-pagination-search-beyond-first-page-selection-scoping-and-last-page-correction');
   assert.equal(errors.length, 0, errors.join('\n'));
   assert(writes.every(value => !value.path.includes('outreach')));
   await writeFile(resolve(output, 'report.json'), JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), checks, commandCount: commands.length, pageErrors: errors, realEmailSent: false, productionWrites: false }, null, 2));

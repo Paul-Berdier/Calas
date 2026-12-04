@@ -56,6 +56,16 @@ Pour Google Slides ou PowerPoint, exporter le document en **PDF**, puis l’impo
 
 Les fichiers sont privés, partagés entre les éditrices et administrateurs. Les sessions conservent leurs fichiers d’origine, même après une modification du modèle ; les supports référencés ne peuvent pas être supprimés. Aucun lien Google externe n’est chargé sur le téléphone des participants. Une coupure réseau masque les résultats jusqu’à réception d’un état frais ; la présentation et les votes exigent une connexion au site.
 
+## Nommer, retrouver et supprimer les tests
+
+À chaque création, renseigner un **Nom de la session**, par exemple « Entreprise X — 12 décembre ». Le titre du support reste affiché séparément ; le nom de session n’est plus rempli automatiquement. Ce nom est visible sur les téléphones et la projection, donc ne pas y placer une note confidentielle. Deux noms identiques restent possibles ; date et code distinguent leurs sessions.
+
+Dans **Sessions et bilans**, rechercher par nom et filtrer **Sessions réelles** ou **Répétitions de test**. **Renommer** change le nom sans modifier le lien, les questions ou les réponses. Les liens expirés sont signalés ; les filtres restent sélectionnés au retour du bilan.
+
+Pour retirer les tests inutiles, utiliser **Supprimer ce test**, ou cocher les répétitions puis **Supprimer les tests sélectionnés**. La sélection porte uniquement sur la page affichée. La confirmation liste les noms, codes et dates ; la suppression efface définitivement leurs réponses et bilans, mais conserve les conférences préparées et les PDF. Seules les répétitions terminées ou expirées peuvent être supprimées. Les sessions réelles sont protégées côté serveur. Si un élément a changé depuis la sélection, aucun élément du lot n’est supprimé : relire la liste avant de confirmer à nouveau.
+
+Pour refaire un test, créer une nouvelle répétition depuis la conférence préparée avec un nouveau nom. Une session terminée n’est jamais remise à zéro ni rouverte.
+
 ## Comparer plusieurs sessions
 
 Dans **Conférences → Comparer les sessions**, choisir le mode réel ou répétition, rechercher les sessions puis en sélectionner deux à quatre. La première sert de référence. Lancer explicitement la comparaison pour obtenir un instantané daté ; changer la sélection ne modifie pas les chiffres déjà affichés avant une nouvelle comparaison.

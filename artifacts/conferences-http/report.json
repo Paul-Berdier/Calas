@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "checkedAt": "2026-12-04T16:03:29.018Z",
+  "checkedAt": "2026-12-04T16:47:54.667Z",
   "checks": [
     "Authentification réelle par mot de passe, session non MFA et gardes anonyme/origine/validation",
     "Droits éditeur/administrateur et refus immédiat du compte non vérifié ou suspendu",

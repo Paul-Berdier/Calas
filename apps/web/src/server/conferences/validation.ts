@@ -29,6 +29,9 @@ function validateDeck(input:z.infer<typeof conferenceBaseSchema>,ctx:z.Refinemen
 export const conferenceInputSchema=conferenceBaseSchema.superRefine((input,ctx)=>validateDeck(input,ctx));
 export const conferenceUpdateSchema=conferenceBaseSchema.extend({version:z.number().int().min(0),archived:z.boolean().optional()}).superRefine((input,ctx)=>validateDeck(input,ctx,true));
 export const sessionInputSchema=z.object({templateId:uuidSchema,title:z.string().trim().min(3).max(180),rehearsal:z.boolean(),version:z.number().int().min(0)}).strict();
+export const sessionUpdateSchema=z.object({version:z.number().int().min(0),title:z.string().trim().min(3).max(180)}).strict();
+export const sessionDeleteTestsSchema=z.object({items:z.array(z.object({id:uuidSchema,version:z.number().int().min(0)}).strict()).min(1).max(100)
+ .refine(items=>new Set(items.map(item=>item.id)).size===items.length,'Choisissez chaque répétition une seule fois.'),confirmed:z.literal(true)}).strict();
 export const controlSchema=z.object({version:z.number().int().min(0),action:z.enum(['open','close','reveal','hide','end','navigate']),questionId:uuidSchema.optional(),slideId:uuidSchema.optional()}).strict().superRefine((input,ctx)=>{
  if((input.action==='open')!==Boolean(input.questionId))ctx.addIssue({code:'custom',message:'Choisissez une question uniquement pour ouvrir son vote.'});
  if((input.action==='navigate')!==Boolean(input.slideId))ctx.addIssue({code:'custom',message:'Choisissez une diapositive uniquement pour la navigation.'});

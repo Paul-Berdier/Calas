@@ -4,7 +4,7 @@ import type {Actor} from '../auth/permissions';
 import {getPool} from '../db';
 import {HttpError} from '../http';
 import {CONFERENCE_MIN_RESULTS, type ConferenceDetail, type ConferenceInput, type ConferenceList, type ConferencePublicState, type ConferenceQuestion, type ConferenceResult, type ConferenceSession, type ConferenceSlide, type ConferenceTemplate} from '../../lib/conferences';
-import {codePattern, conferenceInputSchema, conferenceUpdateSchema, controlSchema, pageSchema, participantPattern, sessionInputSchema, validated, validateSelection, voteSchema} from './validation';
+import {codePattern, conferenceInputSchema, conferenceUpdateSchema, controlSchema, pageSchema, participantPattern, sessionDeleteTestsSchema, sessionInputSchema, sessionUpdateSchema, validated, validateSelection, voteSchema} from './validation';
 
 interface TemplateRow {id:string;version:number;title:string;description:string;questions:ConferenceQuestion[];slides:ConferenceSlide[];archived:boolean;created_at:Date;updated_at:Date}
 interface SessionRow {id:string;template_id:string;title:string;code:string;rehearsal:boolean;version:number;status:ConferenceSession['status'];active_question_id:string|null;results_visible:boolean;questions:ConferenceQuestion[];slides:ConferenceSlide[];active_slide_id:string|null;revealed_question_ids:string[];archived_results:ConferenceResult[]|null;created_at:Date;expires_at:Date}
@@ -59,6 +59,33 @@ export async function createConferenceSession(input:unknown,actor:Actor):Promise
  return transaction(async client=>{const template=(await client.query<TemplateRow>('SELECT * FROM conference_templates WHERE id=$1 FOR SHARE',[value.templateId])).rows[0];if(!template)throw notFound();checkVersion(template.version,value.version);if(template.archived)throw new HttpError(409,'ARCHIVED','Restaurez cette conférence avant de créer une session.');
  const assets=await validateAssets(client,template.slides);
  const row=(await client.query<SessionRow>("INSERT INTO conference_sessions(template_id,title,code,rehearsal,questions,slides,active_slide_id,created_by,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,now()+($9::int*interval '1 day')) RETURNING *",[template.id,value.title,newCode(),value.rehearsal,JSON.stringify(template.questions),JSON.stringify(template.slides),template.slides[0]?.id??null,actor.id,value.rehearsal?1:7])).rows[0];await syncAssetReferences(client,'session',row.id,assets);await audit(client,actor,'conference.session.created',row.id,row.title);return sessionDto(row);});
+}
+/** A session name is independent of its frozen presentation and recorded responses. */
+export async function updateConferenceSession(id:string,input:unknown,actor:Actor):Promise<ConferenceSession>{
+ authorize(actor);uuid(id);const value=validated(sessionUpdateSchema,input);
+ return transaction(async client=>{const row=await sessionById(client,id,true);checkVersion(row.version,value.version);
+  const updated=(await client.query<SessionRow>('UPDATE conference_sessions SET title=$2,version=version+1,updated_at=now() WHERE id=$1 RETURNING *',[id,value.title])).rows[0];
+  await audit(client,actor,'conference.session.renamed',id,updated.title);return sessionDto(updated);
+ });
+}
+/** Delete only explicitly selected old rehearsals; a mixed or stale batch never partially succeeds. */
+export async function deleteConferenceTestSessions(input:unknown,actor:Actor):Promise<{deleted:number}>{
+ authorize(actor);const value=validated(sessionDeleteTestsSchema,input),items=[...value.items].sort((a,b)=>a.id.localeCompare(b.id));
+ return transaction(async client=>{
+  const ids=items.map(item=>item.id);
+  // The same ordered locks serialize deletion with votes, controls, renames and retention.
+  const rows=(await client.query<SessionRow&{expired:boolean}>('SELECT *,expires_at<=now() AS expired FROM conference_sessions WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[ids])).rows;
+  if(rows.length!==items.length)throw notFound();
+  for(const row of rows){
+   checkVersion(row.version,items.find(item=>item.id===row.id)!.version);
+   if(!row.rehearsal)throw new HttpError(409,'REAL_SESSION','Les sessions réelles et leurs bilans ne peuvent pas être supprimés. Aucune répétition n’a été supprimée.');
+   if(row.status!=='ended'&&!row.expired)throw new HttpError(409,'ACTIVE_TEST','Terminez cette répétition avant de la supprimer, ou attendez l’expiration de son lien. Aucune répétition n’a été supprimée.');
+  }
+  for(const row of rows)await audit(client,actor,'conference.session.deleted',row.id,row.title);
+  // FK cascades remove response rows and session asset references, never the private files or templates.
+  const deleted=(await client.query('DELETE FROM conference_sessions WHERE id=ANY($1::uuid[])',[ids])).rowCount??0;
+  return {deleted};
+ });
 }
 async function sessionById(client:PoolClient,id:string,lock=false){uuid(id);const row=(await client.query<SessionRow>('SELECT * FROM conference_sessions WHERE id=$1'+(lock?' FOR UPDATE':''),[id])).rows[0];if(!row)throw notFound();return row;}
 async function sessionByCode(client:PoolClient,code:string,lock=false){if(!codePattern.test(code))throw notFound();const row=(await client.query<SessionRow>('SELECT * FROM conference_sessions WHERE code=$1 AND expires_at>now()'+(lock?' FOR SHARE':''),[code])).rows[0];if(!row)throw notFound();return row;}

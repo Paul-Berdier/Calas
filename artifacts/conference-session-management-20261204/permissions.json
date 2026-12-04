@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-04T16:47:51.085Z",
+  "mode": "--apply",
+  "database": "calas_staging",
+  "role": "calas_app",
+  "permission": "DELETE ON conference_sessions",
+  "before": false,
+  "after": true,
+  "changed": true,
+  "dataMutated": false,
+  "schemaMigrated": false
+}
