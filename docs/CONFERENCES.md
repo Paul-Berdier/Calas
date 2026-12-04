@@ -6,21 +6,43 @@ La demande complémentaire de Paul du 2 décembre 2026 ajoute les diapositives a
 
 Les comptes actuels de Sara, Agnès et Paul utilisent leurs droits existants. La rubrique Conférences est partagée entre les éditeurs et administrateurs ; le public ne peut accéder ni aux modèles, ni aux archives, ni à la régie. Une page de projection privée peut être partagée à l’écran, sans partager l’administration entière.
 
+## Support fourni le 4 décembre 2026
+
+**État : support préparé et relu localement ; import en production, déploiement et recette standalone de cette évolution restent à vérifier.** Consulter [VALIDATION.md](VALIDATION.md) pour l’état des vérifications, distinct de la version déjà en ligne du 2 décembre.
+
+Le fichier fourni **Stress et émotions au travail.pptx** contient 26 pages. Le plan du support **Stress au travail : du signal à l’action — support interactif** comprend 30 écrans : 24 pages du PDF privé issu du PowerPoint, une page de participation dynamique et cinq questions modifiables dans Calas. La page source 3, consacrée à Wooclap, est remplacée par la participation Calas ; les quatre premières questions s’insèrent après les pages source 6, 8, 11 et 22 ; la cinquième remplace la page source 23. Le PDF source complet est conservé dans le stockage privé, sans téléchargement public.
+
+Les notes des 26 pages sont extraites du PowerPoint et préparées pour la régie. Les consignes d’accès sont adaptées au code Calas de chaque session. Les notes ne sont ni imprimées dans les images projetées ni envoyées aux téléphones. Ce support préparé est distinct du modèle de démarrage à huit diapositives décrit plus bas ; aucune installation ne l’importe automatiquement.
+
+Les pages PDF préservent les graphiques et la mise en page, mais ne permettent pas de modifier chaque texte, forme ou objet dans Calas et ne conservent pas les animations PowerPoint. Pour changer ces pages, modifier le PowerPoint puis réimporter son PDF. Les cinq questions, leurs choix, leurs explications facultatives et les notes de régie restent éditables dans le modèle Calas. Créer ensuite une nouvelle session pour utiliser les modifications : les sessions déjà créées gardent leur copie d’origine.
+
 ## Préparer puis animer
 
 1. Dans **Conférences**, créer une présentation ou choisir le modèle **Stress et émotions au travail**. Relire le titre, les questions et les choix. « Aucun » et « Nulle part » excluent les autres choix lorsque la case d’exclusivité est cochée. Ajouter éventuellement une explication à révéler après chaque question.
 2. Enregistrer. Les modèles se modifient, se dupliquent et s’archivent ; archiver un modèle conserve ses sessions.
 3. Créer une **répétition** pour tester avec les téléphones. Son lien expire après 24 h et ses résultats sont distincts. Aucune réponse fictive n’est créée automatiquement.
 4. Pour l’intervention, créer une **session réelle**, avec un titre visible par les participants. Le lien expire après sept jours à compter de la création ; le préparer durant la semaine de la conférence. Chaque session fige une copie des questions, diapositives, notes et explications : modifier le modèle ne change pas une session déjà créée.
-5. Ouvrir la fenêtre de présentation, puis afficher son QR code ou son code à douze caractères. Les participants peuvent aussi ouvrir `/participer/` et saisir le code. Leur bouton « Participer » initialise un cookie technique temporaire ; aucun compte, nom ou e-mail n’est demandé.
-6. Dans la régie, naviguer entre les diapositives. Sur une diapositive de question, ouvrir le vote. Les téléphones se mettent à jour toutes les 2,5 secondes environ, sous réserve de la connexion. **Révéler les résultats** ferme automatiquement le vote et affiche les résultats ainsi que l’explication facultative sur la projection et les téléphones. Une question révélée ne peut plus être rouverte dans cette session. Masquer les résultats ou changer de diapositive les retire des téléphones. Revenir à une question conserve ses réponses.
+5. Ouvrir la fenêtre de présentation, puis afficher son QR code ou son code à douze caractères. Les participants peuvent aussi ouvrir `/participer/` et saisir le code. Leur bouton « Participer » initialise un cookie technique temporaire ; aucun compte, nom ou e-mail n’est demandé. Si le navigateur bloque la fenêtre, utiliser le lien de secours proposé pour ouvrir la présentation dans un onglet.
+6. Dans la régie, naviguer entre les diapositives. Sur une diapositive de question, le panneau **Question en cours**, juste sous Précédent/Suivant et avant l’aperçu, réunit l’état, le compteur de réponses et les boutons pour ouvrir, fermer, révéler ou masquer. Les téléphones se mettent à jour toutes les 2,5 secondes environ, sous réserve de la connexion. **Révéler les résultats** ferme automatiquement le vote et affiche les résultats ainsi que l’explication facultative sur la projection et les téléphones. Une question révélée ne peut plus être rouverte dans cette session. Masquer les résultats ou changer de diapositive les retire des téléphones. Revenir à une question conserve ses réponses. En cas de perte de connexion, les commandes sont désactivées et le compteur est indisponible jusqu’à réception d’un état frais.
 7. Terminer la session après l’intervention. Cette action est confirmée et définitive ; pour une nouvelle intervention, créer une nouvelle session. Les bilans restent consultables et exportables en CSV.
 
 Partager uniquement la **fenêtre de présentation** dans l’outil de visioconférence. Les notes restent dans la régie et n’apparaissent ni sur cette fenêtre ni sur les téléphones. Les résultats occupent les diapositives de question ; ils ne sont pas incrustés dans un PDF importé.
 
+### Partager dans Zoom ou Teams
+
+1. Garder la régie ouverte dans sa fenêtre privée. Le bouton de présentation demande une nouvelle fenêtre de 1 280 × 720, que le navigateur peut adapter à l’écran disponible.
+2. Dans Zoom ou Teams, lancer le partage d’écran et sélectionner **uniquement la fenêtre de présentation Calas**. Vérifier l’aperçu du partage pour ne montrer ni la régie ni ses notes. Le site ne lance pas lui-même la réunion ou le partage.
+3. Afficher la page de participation et copier le lien de cette session dans la discussion de la réunion : les personnes sur ordinateur peuvent ainsi voter depuis le même appareil, et les autres scanner le QR avec leur téléphone.
+4. Utiliser **Plein écran** si souhaité, puis **Masquer les commandes** pour réduire les boutons visibles. Le petit bouton **Commandes** permet de les retrouver. Le panneau QR temporaire se ferme lorsque la régie change de diapositive, même si les commandes sont masquées.
+5. Piloter les diapositives et les votes depuis la régie privée. Avant l’intervention, faire une répétition avec au moins un téléphone et vérifier ce que voit une personne connectée à la réunion. Aucun résultat de test n’est ajouté aux sessions réelles.
+
 ## Créer, importer et modifier les diapositives
 
 Dans l’éditeur, ajouter des diapositives de titre, texte, image ou question. Réordonner les éléments avec leurs commandes, dupliquer un modèle avant de le décliner, et enregistrer avant de créer une session. Un support peut contenir jusqu’à 80 diapositives et 30 questions. Un questionnaire sans diapositives conserve son pilotage habituel.
+
+Le choix **Préparer « Stress et émotions »** propose huit diapositives modifiables : accueil, consignes de participation, les cinq questions fournies et clôture. Ce support de départ ne contient pas les diapositives pédagogiques de Sara ni des explications ajoutées automatiquement. Compléter ou importer le support avant l’intervention, puis placer chaque question à son emplacement. Les codes et liens de participation proviennent de la session créée ; aucun ancien code Wooclap n’est figé dans le modèle. Ce choix n’enregistre rien tant que l’éditrice ne confirme pas l’enregistrement ; il ne modifie aucun modèle ou session existant.
+
+Le bouton **Participation** ajoute une diapositive avec titre et consignes modifiables. Son QR code, son lien et son code sont calculés pour la session en cours : une duplication ou une nouvelle intervention ne réutilise pas le code d’un autre événement. Aucun code à saisir manuellement dans le modèle. Elle peut remplacer la page d’accès à un ancien outil de vote dans un support importé.
 
 Pour Google Slides ou PowerPoint, exporter le document en **PDF**, puis l’importer dans Calas : 20 Mo et 40 pages maximum par fichier. L’aperçu permet de sélectionner les pages à insérer, puis d’intercaler les questions à leur emplacement. Le PDF garde sa mise en page ; ses mots et objets ne deviennent pas éditables dans Calas. Modifier le document original puis importer sa nouvelle version, ou recréer une page avec les blocs titre/texte natifs pour en modifier le contenu directement. Les animations PowerPoint/Google Slides ne sont pas conservées dans le PDF. Les images importées sont limitées à 12 Mo et validées côté serveur.
 
@@ -68,7 +90,7 @@ La première version utilise une actualisation HTTP bornée, sans infrastructure
 
 ## Source du modèle
 
-Les cinq questions proviennent du document partagé par Paul : [Les 5 questions Wooclap – Conférence stress et émotions](https://docs.google.com/document/d/1rscsZg-mHpUIQJSqxd0VH2_YtIWy1VT6L2fDMfSwc0k/edit), consulté le 2 décembre 2026. Deux questions à choix multiples, trois à choix unique. Le code d’événement Wooclap n’est pas repris : chaque session Calas possède son propre code. Le diaporama Google Slides fourni ensuite est une source distincte : son aperçu est consultable mais son export automatique n’a pas abouti. Il n’est pas importé par l’installation. Son PDF doit être importé explicitement, puis les anciennes consignes Wooclap doivent être remplacées dans le document source avant l’intervention.
+Les cinq questions proviennent du document partagé par Paul : [Les 5 questions Wooclap – Conférence stress et émotions](https://docs.google.com/document/d/1rscsZg-mHpUIQJSqxd0VH2_YtIWy1VT6L2fDMfSwc0k/edit), consulté le 2 décembre 2026. Deux questions à choix multiples, trois à choix unique. Le code d’événement Wooclap n’est pas repris : chaque session Calas possède son propre code. L’export automatique du Google Slides fourni le 2 décembre n’avait pas abouti. Le PowerPoint transmis le 4 décembre fournit désormais les 26 pages et leurs notes pour le support préparé ci-dessus ; son import est une opération explicite, jamais une étape du démarrage ou de l’installation.
 
 ## Contrôles
 

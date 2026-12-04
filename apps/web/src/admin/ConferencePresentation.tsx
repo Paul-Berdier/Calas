@@ -60,6 +60,10 @@ export function ConferenceQr({ code }: { code: string }) {
   return <div className="conference-qr">{image ? <img src={image} alt={`QR code pour participer à la session ${code}`} width="280" height="280"/> : <p>{error ? 'QR code indisponible. Utilisez le lien ou le code.' : 'Préparation du QR code…'}</p>}</div>;
 }
 
+function ConferenceParticipation({code}:{code:string}){
+  return <div className="conference-slide-join"><ConferenceQr code={code}/><div className="conference-slide-join-instructions"><p>Sur votre téléphone, ouvrez</p><a href={`/participer/${encodeURIComponent(code)}/`} target="_blank" rel="noopener noreferrer">{typeof window==='undefined'?'www.calas-conseil.fr':window.location.host}/participer/</a><p>Code de la session</p><p className="conference-code">{code}</p><p className="conference-note">Sans compte ni application. Participation facultative.</p></div></div>;
+}
+
 export function ConferenceResults({ question, result, rehearsal = false }: { question: ConferenceQuestion; result?: ConferenceResult; rehearsal?: boolean }) {
   if (!result) return <p>Aucune réponse enregistrée pour cette question.</p>;
   return <div className="conference-results">
@@ -76,23 +80,26 @@ export default function ConferencePresentation({ sessionId }: { sessionId: strin
   const { data, error, refresh } = useConferenceDetail(sessionId);
   const [fullscreenError, setFullscreenError] = useState('');
   const [showJoin,setShowJoin]=useState(false);
+  const [showControls,setShowControls]=useState(true);
   const session = data?.session;
   const slides=session?.slides??[],slide=slides.find(value=>value.id===session?.activeSlideId);
   const question = session?.questions.find(value => value.id === (slide?.kind==='question'?slide.questionId:session.activeQuestionId));
   const result = data?.results.find(value => value.questionId === question?.id);
   const expired = session ? Date.parse(session.expiresAt) <= Date.now() : false;
+  // The invitation must never cover a slide selected from the separate control room.
+  useEffect(()=>{setShowJoin(false);},[session?.id,session?.activeSlideId,session?.activeQuestionId]);
   async function fullscreen() {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); setFullscreenError(''); }
     catch { setFullscreenError('Le plein écran est indisponible dans ce navigateur. Vous pouvez agrandir cette fenêtre.'); }
   }
   return <main className="conference-projection">
-    <header className="conference-projection-header"><img src="/brand/wordmark.svg" alt="Calas Conseil" width="240" height="50"/><div className="conference-screen-actions">{!!slides.length&&session?.status!=='ended'&&!expired&&!error&&<button type="button" className="conference-screen-button" aria-pressed={showJoin} onClick={()=>setShowJoin(value=>!value)}>{showJoin?'Revenir aux diapositives':'Afficher le QR de participation'}</button>}<button type="button" className="conference-screen-button" onClick={fullscreen}>Plein écran</button></div></header>
+    <header className="conference-projection-header"><img src="/brand/wordmark.svg" alt="Calas Conseil" width="240" height="50"/><div className="conference-screen-toolbar"><div id="conference-screen-actions" className="conference-screen-actions" hidden={!showControls}>{!!slides.length&&slide?.kind!=='participation'&&session?.status!=='ended'&&!expired&&!error&&<button type="button" className="conference-screen-button" aria-pressed={showJoin} onClick={()=>setShowJoin(value=>!value)}>{showJoin?'Revenir aux diapositives':'Afficher le QR de participation'}</button>}<button type="button" className="conference-screen-button" onClick={fullscreen}>Plein écran</button></div><button type="button" className="conference-screen-button conference-controls-toggle" aria-expanded={showControls} aria-controls="conference-screen-actions" aria-label={showControls?'Masquer les commandes de présentation':'Afficher les commandes de présentation'} onClick={()=>setShowControls(value=>!value)}>{showControls?'Masquer les commandes':'Commandes'}</button></div></header>
     {fullscreenError && <p role="status">{fullscreenError}</p>}
     {error ? <section className="conference-projection-wait" role="alert"><h1>Connexion interrompue</h1><p>La synchronisation reprend automatiquement. Les résultats restent masqués en attendant.</p><button type="button" onClick={refresh}>Réessayer maintenant</button></section> : !session ? <section className="conference-projection-wait" role="status"><h1>Préparation de la session…</h1></section> : <>
       <div className="conference-projection-meta"><p>{session.title}</p>{session.rehearsal && <strong className="conference-rehearsal">Répétition · réponses de test</strong>}</div>
       {session.status === 'ended' || expired ? <section className="conference-projection-wait"><h1>Merci pour votre participation</h1><p>Cette session est terminée.</p></section> : slides.length&&showJoin?<section className="conference-projection-wait conference-slide-invitation"><h1>Participer à la conférence</h1><ConferenceQr code={session.code}/><p>Ouvrez {typeof window==='undefined'?'www.calas-conseil.fr':window.location.host}/participer/</p><p className="conference-code">{session.code}</p><p>Sans compte ni application. Participation facultative.</p></section>:slides.length?<div className="conference-deck-projection">
         <div className="conference-deck-projection-meta"><span>Diapositive {slides.findIndex(value=>value.id===slide?.id)+1} / {slides.length}</span>{slide?.kind==='question'&&<span>{session.status==='open'?'Vote ouvert':'Vote fermé'} · Participer : {typeof window==='undefined'?'www.calas-conseil.fr':window.location.host}/participer/ · {session.code}</span>}</div>
-        {slide?<ConferenceSlideView slide={slide} question={question} heading="h1">{slide.kind==='question'&&question?<>{session.resultsVisible?<><ConferenceResults question={question} result={result} rehearsal={session.rehearsal}/>{question.explanation&&<section className="conference-question-explanation"><h2>Pour comprendre</h2><p>{question.explanation}</p></section>}</>:<><p className="conference-vote-prompt">{session.status==='open'?'À vous de répondre sur votre téléphone.':'Le vote n’est pas ouvert. Les résultats seront révélés par l’animatrice.'}</p><ul>{question.options.map(option=><li key={option.id}>{option.label}</li>)}</ul><p className="conference-note">{question.type==='multiple'?'Plusieurs choix possibles.':'Une seule réponse.'}</p></>}</>:undefined}</ConferenceSlideView>:<p role="status">La diapositive est en cours de synchronisation.</p>}
+        {slide?<ConferenceSlideView slide={slide} question={question} heading="h1">{slide.kind==='participation'?<ConferenceParticipation code={session.code}/>:slide.kind==='question'&&question?<>{session.resultsVisible?<><ConferenceResults question={question} result={result} rehearsal={session.rehearsal}/>{question.explanation&&<section className="conference-question-explanation"><h2>Pour comprendre</h2><p>{question.explanation}</p></section>}</>:<><p className="conference-vote-prompt">{session.status==='open'?'À vous de répondre sur votre téléphone.':'Le vote n’est pas ouvert. Les résultats seront révélés par l’animatrice.'}</p><ul>{question.options.map(option=><li key={option.id}>{option.label}</li>)}</ul><p className="conference-note">{question.type==='multiple'?'Plusieurs choix possibles.':'Une seule réponse.'}</p></>}</>:undefined}</ConferenceSlideView>:<p role="status">La diapositive est en cours de synchronisation.</p>}
       </div>:<div className="conference-projection-grid">
         <section className="conference-projection-question">
           {question ? <><p className="conference-kicker">Question {session.questions.findIndex(value => value.id === question.id) + 1} sur {session.questions.length} · {session.status === 'open' ? 'Vote ouvert' : 'Vote fermé'}</p><h1>{question.title}</h1>

@@ -13,6 +13,7 @@ const slideBase={id:uuidSchema,title:z.string().trim().max(180),notes:z.string()
 export const slideSchema=z.discriminatedUnion('kind',[
  z.object({...slideBase,kind:z.literal('title'),body:z.string().max(6000)}).strict(),
  z.object({...slideBase,kind:z.literal('text'),body:z.string().max(6000)}).strict(),
+ z.object({...slideBase,kind:z.literal('participation'),body:z.string().max(6000)}).strict(),
  z.object({...slideBase,kind:z.literal('image'),assetId:uuidSchema,alt:z.string().trim().max(500)}).strict(),
  z.object({...slideBase,kind:z.literal('pdf'),assetId:uuidSchema,page:z.number().int().min(1).max(40)}).strict(),
  z.object({...slideBase,kind:z.literal('question'),questionId:uuidSchema}).strict(),

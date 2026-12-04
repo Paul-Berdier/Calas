@@ -1,5 +1,19 @@
 # Migration vers le CMS Calas Conseil
 
+## Support PowerPoint et régie de visioconférence — 4 décembre 2026
+
+**État : code et plan de support préparés ; import en production, déploiement et recette standalone restent à vérifier.** Aucun résultat historique du 2 décembre ne vaut validation de cette évolution.
+
+Aucune migration SQL supplémentaire n’est requise. Les diapositives JSONB et les fichiers privés introduits par `0010` portent la page de participation dynamique, les pages PDF, les questions et les notes. Ne pas modifier les migrations déjà appliquées ni lancer de seed. Le build et le démarrage ne créent aucun modèle, fichier ou session.
+
+Le PowerPoint fourni contient 26 pages. Le plan explicite prépare **Stress au travail : du signal à l’action — support interactif**, avec 30 écrans : 24 références aux pages du PDF privé, une participation Calas à la place de la page Wooclap source 3 et cinq questions (après les pages source 6, 8, 11, 22, puis à la place de la page 23). Les notes extraites du PowerPoint sont conservées dans la régie privée ; les anciennes consignes d’accès sont adaptées à la session Calas. Le PDF source complet reste privé. Le modèle de démarrage à huit diapositives reste distinct et ne remplace aucun modèle existant.
+
+Pour la mise en service : terminer les contrôles du code et du serveur standalone recompilé, conserver une sauvegarde privée vérifiée et la référence déployée, puis déployer le code compatible sur le service Railway existant. Importer explicitement le PDF dans les actifs privés de conférence, vérifier ses octets et le refus d’accès anonyme, puis créer le nouveau modèle préparé sans écraser un modèle ou une session existants. Contrôler le compte des 30 écrans, leur ordre, les cinq questions et l’absence de notes dans la projection et dans l’API mobile. Une répétition séparée vérifie ensuite navigation, fenêtre de partage, vote, révélation et conservation des réponses ; aucune réponse de recette ne doit être injectée dans une session réelle.
+
+Le support conserve sa mise en page PDF, sans édition des objets graphiques ni animations PowerPoint. Questions, choix, explications facultatives et notes du modèle restent modifiables ; créer une nouvelle session pour prendre en compte leurs changements. Les fichiers et nouvelles données sont couverts par la sauvegarde existante, à confirmer par une archive postérieure à l’import. Aucun nouveau service ni abonnement.
+
+Retour applicatif : conserver le PDF, le modèle et les sessions. Une version antérieure qui ne reconnaît pas le type de diapositive `participation` ne doit pas servir les supports concernés ; désactiver leur utilisation le temps de rétablir un code compatible. Ne pas supprimer les données ou transformer les sessions figées pour revenir en arrière. Les preuves de l’import et du déploiement seront consignées dans [VALIDATION.md](VALIDATION.md).
+
 ## PDF dans les cartes et remplacement à adresse stable — 4 décembre 2026
 
 **État : déployé et vérifié en production.** Code `e22333f`, déploiement `e94553be-0d7d-4b2c-bea9-6ca3586a5e86`. Plaquette de Sara publiée sur `/equipes/` v10 ; autres champs et historique conservés. Preuves détaillées dans VALIDATION.md et `artifacts/plaquette-20261204/`.

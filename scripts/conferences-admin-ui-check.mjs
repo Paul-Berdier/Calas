@@ -50,8 +50,9 @@ await context.route('**/api/admin/conferences/**', async route => {
     session = { ...session, version: session.version + 1 };
     if (body.action === 'open') session = { ...session, activeQuestionId: body.questionId, status: 'open', resultsVisible: false };
     if (body.action === 'close') session.status = 'closed';
-    if (body.action === 'reveal') session.resultsVisible = true;
+    if (body.action === 'reveal') { session.resultsVisible = true; session.status = 'closed'; session.revealedQuestionIds = [...new Set([...(session.revealedQuestionIds??[]),session.activeQuestionId])]; }
     if (body.action === 'hide') session.resultsVisible = false;
+    if (body.action === 'navigate') {const slide=session.slides.find(value=>value.id===body.slideId);session.activeSlideId=slide.id;session.activeQuestionId=slide.kind==='question'?slide.questionId:null;session.status='waiting';session.resultsVisible=false;}
     if (body.action === 'end') { session.status = 'ended'; session.resultsVisible = false; }
     return send(detail());
   }
@@ -119,8 +120,38 @@ try {
     await expect(page.getByText(/réponse enregistrée/)).toHaveCount(0); await visual(`disconnected-projection-${width}`);
     connectionFailure = false; await page.getByRole('button', { name: 'Réessayer maintenant' }).click();
     await expect(page.getByRole('heading', { name: session.questions[0].title })).toBeVisible();
-    responseCount = 8; session = { ...session, rehearsal: true, status: 'waiting', activeQuestionId: null, resultsVisible: false, version: session.version + 1 };
+    responseCount = 8; session = { ...session, rehearsal: true, status: 'waiting', activeQuestionId: null, resultsVisible: false, revealedQuestionIds:[], version: session.version + 1 };
   }
+  // Slide sessions keep the voting controls next to the active slide, not in every historical result card.
+  const controlSlides=[{id:'33333333-3333-4333-8333-333333333333',kind:'title',title:'Accueil',body:'Bienvenue',notes:'NOTE PRIVÉE'}, {id:'44444444-4444-4444-8444-444444444444',kind:'question',title:'Question',questionId:session.questions[0].id,notes:'NOTE PRIVÉE'}, {id:'55555555-5555-4555-8555-555555555555',kind:'text',title:'Échange',body:'Échange collectif',notes:''}];
+  for(const width of [1280,390]){
+    session={...session,slides:controlSlides,activeSlideId:controlSlides[0].id,activeQuestionId:null,status:'waiting',resultsVisible:false,revealedQuestionIds:[],expiresAt:new Date(Date.now()+86400000).toISOString(),version:session.version+1};sessions=[session];
+    await page.setViewportSize({width,height:720});await page.goto(origin);await page.getByRole('button',{name:'Sessions et bilans',exact:true}).click();await page.getByRole('button',{name:'Ouvrir la session et son bilan',exact:true}).click();
+    const panel=page.getByRole('region',{name:'Question en cours',exact:true});await expect(panel).toHaveCount(0);
+    await page.getByRole('button',{name:'Diapositive suivante',exact:true}).click();await expect(panel).toBeVisible();
+    assert(await panel.evaluate(element=>!!(element.compareDocumentPosition(document.querySelector('.conference-slide-preview'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+    await expect(page.getByRole('button',{name:'Ouvrir le vote',exact:true})).toHaveCount(1);
+    await panel.getByRole('button',{name:'Ouvrir le vote',exact:true}).click();await expect(panel.getByText('Vote ouvert : le public peut répondre.',{exact:false})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Fermer le vote et avancer',exact:true})).toBeEnabled();
+    await panel.getByRole('button',{name:'Fermer le vote',exact:true}).click();await expect(panel.getByRole('button',{name:'Rouvrir le vote',exact:true})).toBeEnabled();
+    await panel.getByRole('button',{name:'Révéler les résultats à l’écran',exact:true}).click();await expect(panel.getByRole('button',{name:'Vote terminé',exact:true})).toBeDisabled();
+    await panel.getByRole('button',{name:'Masquer les résultats à l’écran',exact:true}).click();await expect(panel.getByRole('button',{name:'Vote terminé',exact:true})).toBeDisabled();
+    await panel.scrollIntoViewIfNeeded();await visual(`current-question-${width}`);
+    connectionFailure=true;await page.getByRole('button',{name:'Actualiser la session',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'Connexion de recette interrompue'})).toBeVisible();await expect(panel.getByRole('button',{name:'Révéler les résultats à l’écran',exact:true})).toBeDisabled();await expect(panel.locator('.conference-current-count strong')).toHaveText('—');
+    connectionFailure=false;await page.getByRole('button',{name:'Réessayer maintenant',exact:true}).click();await expect(panel.getByRole('button',{name:'Révéler les résultats à l’écran',exact:true})).toBeEnabled();
+    session={...session,version:session.version+1};const unchangedStatus=session.status;
+    await panel.getByRole('button',{name:'Révéler les résultats à l’écran',exact:true}).click();await expect(page.getByRole('alert').filter({hasText:'Une autre personne a modifié la session'})).toBeVisible();assert.equal(session.status,unchangedStatus);assert.equal(session.resultsVisible,false);
+    await page.getByRole('button',{name:'Diapositive suivante',exact:true}).click();await expect(panel).toHaveCount(0);
+    checks.push(`compact-vote-guards-conflict-and-recovery-${width}`);
+  }
+  // A click opens exactly one separate presentation window; blocked popups offer an ordinary link.
+  await context.route('**/admin/conferences/*/present/',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="fr"><title>Projection de recette</title><body>Projection</body></html>'}));
+  await page.setViewportSize({width:1280,height:720});
+  const popupPromise=context.waitForEvent('page');await page.getByRole('link',{name:'Ouvrir la présentation',exact:true}).click();const popup=await popupPromise;await popup.waitForLoadState();assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(context.pages().length,2);assert.equal(await popup.evaluate(()=>document.referrer),'');await popup.close();
+  await page.evaluate(()=>{window.__openCalls=0;window.__originalOpen=window.open;window.open=()=>{window.__openCalls++;return null;};});
+  await page.getByRole('link',{name:'Ouvrir la présentation',exact:true}).click();assert.equal(context.pages().length,1);assert.equal(await page.evaluate(()=>window.__openCalls),1);
+  const fallback=page.getByRole('link',{name:'ouvrir la présentation dans un onglet',exact:true});await expect(fallback).toBeVisible();await expect(fallback).toHaveAttribute('rel','noopener noreferrer');
+  const fallbackPromise=context.waitForEvent('page');await fallback.click();const fallbackPage=await fallbackPromise;await fallbackPage.waitForLoadState();assert.equal(await fallbackPage.evaluate(()=>window.opener),null);await fallbackPage.close();await page.evaluate(()=>{window.open=window.__originalOpen;});checks.push('separate-window-noopener-noreferrer-and-blocked-popup-fallback');
   assert.equal(errors.length, 0, errors.join('\n'));
   assert(writes.every(value => !value.path.includes('outreach')));
   await writeFile(resolve(output, 'report.json'), JSON.stringify({ status: 'passed', checkedAt: new Date().toISOString(), checks, commandCount: commands.length, pageErrors: errors, realEmailSent: false, productionWrites: false }, null, 2));

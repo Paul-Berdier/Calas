@@ -1,5 +1,25 @@
 # Revue éditoriale et autorisation de publication
 
+## Support PowerPoint et régie Zoom/Teams — 4 décembre 2026
+
+**État : vérifications locales et recettes standalone réussies ; import en production et déploiement restent à vérifier.** Les validations du 2 décembre conservées plus bas décrivent la version précédente.
+
+Le PowerPoint fourni par Paul comporte 26 pages, converties en PDF privé et relues visuellement une par une : aucun texte tronqué ni chevauchement grossier, et aucune note de présentateur imprimée. Deux retours à la ligne peu élégants restent visibles sur les pages source 24 et 25, sans perte de contenu. Cette revue vérifie le rendu de la conversion, pas le contenu scientifique ou une validation éditoriale par Sara et Agnès.
+
+Le plan préparé et validé comporte 30 écrans : 24 pages PDF, une page de participation dynamique remplaçant la page source 3 et cinq questions. Les quatre premières s’intercalent après les pages source 6, 8, 11 et 22 ; la cinquième remplace la page source 23. Les notes sont extraites des 26 pages OOXML et préparées dans les champs privés du modèle. La source et le plan de travail restent dans `.cache/conference-stress-20261204/`, hors dépôt ; aucun téléchargement public du support n’est créé par cette préparation.
+
+| Périmètre | Preuves locales obtenues |
+| --- | --- |
+| Régie et fenêtre dédiée | 25 contrôles dans `artifacts/conferences-admin-ui/report.json` : parcours historique sans slides, panneau **Question en cours** avant aperçu à 1 280 × 720 et 390 px, compteur, ouverture/fermeture, révélation irréversible et masquage, conflit de version, coupure réseau et reprise. Une seule fenêtre s’ouvre, sans `opener` ni référent ; une ouverture bloquée propose un lien ordinaire sans second onglet automatique. Captures relues, aucun débordement, aucune violation Axe ni erreur navigateur. |
+| Diapositives et projection | 38 contrôles dans `artifacts/conference-slides-ui/report.json` : édition, import PDF/image, participation dynamique à 1 280 × 720 et 1 920 × 1 080, QR/lien/code propres à la session et notes absentes de la projection. Le QR temporaire disparaît lors d’une navigation depuis la régie, même avec les commandes masquées. Résultats/explication, réponse conservée, fin de session et masquage en cas de coupure sont couverts. Aucune erreur navigateur ni requête externe. |
+| Vérification ciblée du code de régie | ESLint passe sur `apps/web/src/admin/Conferences.tsx` avec Node 24.19.0. Les contrôles globaux et le nouveau build seront consignés après leur exécution. |
+
+Les recettes UI utilisent de vrais composants et des réponses synthétiques, sans PostgreSQL de production ni envoi SMTP. Elles ne prouvent ni l’import du support en ligne ni une véritable réunion Zoom/Teams. Le partage reste une action de l’intervenante : sélectionner uniquement la fenêtre de présentation, garder la régie et les notes privées, puis vérifier l’aperçu de la réunion. Le PDF préserve les pages graphiques mais n’importe ni leurs objets éditables ni leurs animations ; les questions et les notes restent modifiables dans le modèle Calas.
+
+Contrôles globaux réussis avec Node 24.19.0 : Astro check (174 fichiers, zéro erreur/avertissement, 36 indications de dépréciation), TypeScript MCP, ESLint et compilation SSR/runner. Les 38 tests conférences/présentations/MCP passent avec PostgreSQL isolé. Après compilation, les deux recettes standalone `conference-presentations-http-check.ts` et `conferences-http-check.ts` passent : authentification réelle, PDF privé, notes non projetées, votes/résultats, anciens questionnaires sans slides, comparaison et export. Preuves dans `artifacts/conference-presentations-http/` et `artifacts/conferences-http/`.
+
+À compléter après vérification : référence du commit et déploiement, empreinte du PDF importé, identifiant/version du nouveau modèle et recette privée en ligne. Les sauvegardes existantes prennent en charge le JSONB et les fichiers privés ; aucune archive postérieure à cet import encore en attente n’est revendiquée.
+
 ## Plaquettes PDF dans les cartes — 4 décembre 2026
 
 La Médiathèque propose un filtre Documents PDF et l’import direct sans création d’article. Chaque élément de section de page dispose d’un document facultatif, d’un libellé et d’une autorisation explicite de mise à disposition publique. Le bouton ouvre le PDF du domaine Calas dans un nouvel onglet. Un éditeur peut remplacer une plaquette déjà publiée par un autre membre de l’équipe, après confirmation, en conservant son identifiant et son URL. Les fichiers privés, la suppression et les métadonnées conservent leurs restrictions antérieures.

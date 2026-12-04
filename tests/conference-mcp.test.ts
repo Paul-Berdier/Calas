@@ -99,6 +99,7 @@ test('conference tools validate confirmations, versions, bounded payloads and co
   assert.equal(executions, 0);
   const valid: Array<[string, unknown]> = [
     ['calas_create_conference_template', input],
+    ['calas_create_conference_template', {...input,slides:[{id:randomUUID(),kind:'participation',title:'Participer à la conférence',body:'Rejoignez la session.',notes:'Consigne privée'}]}],
     ['calas_update_conference_template', { id, changes: { ...input, version: 0 } }],
     ['calas_update_conference_template', { id, changes: { ...input, version: 1, archived: true }, confirmation: true }],
     ['calas_create_conference_session', { templateId: id, title: 'Répétition', rehearsal: true, version: 0, confirmation: true }],

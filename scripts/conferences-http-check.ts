@@ -68,7 +68,7 @@ try {
   const login = await call('/api/auth/sign-in/email/', { email, password }); assert.equal(login.status(), 200);
   const storedSessions = (await getPool().query('SELECT mfa_verified FROM auth_session WHERE user_id=$1', [userId])).rows;
   assert.equal(storedSessions.length, 1); assert.equal(storedSessions[0].mfa_verified, false);
-  const preset = stressConferencePreset();
+  const preset = {...stressConferencePreset(),slides:[]};
   const explanation = 'Les besoins exprimés sont des repères collectifs.\nCette question ne constitue pas un diagnostic personnel.';
   const multipleExplanation = 'Plusieurs signaux peuvent coexister. Prenons le temps d’en parler.';
   const input = { ...preset, title: 'Conférence HTTP isolée', questions: [{ ...preset.questions[1], explanation }, { ...preset.questions[0], explanation: multipleExplanation }, ...preset.questions.slice(2)] };

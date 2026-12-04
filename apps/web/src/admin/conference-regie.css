@@ -1,0 +1,7 @@
+.conference-current-question{display:grid;gap:14px;padding:20px;border:1px solid #c9b797;border-left:4px solid #94672f;border-radius:8px;background:#fffcf6;scroll-margin-top:16px}
+.conference-current-question h2{font-size:20px;line-height:1.4;margin-top:8px;max-width:760px;overflow-wrap:anywhere}
+.conference-current-question .conference-row{align-items:flex-start}
+.conference-current-question .conference-row>div{flex:1;min-width:0}
+.conference-current-count{font-size:13px;white-space:nowrap;margin:0;padding:8px 12px;border-radius:6px;background:#ede5d7;color:#14213a}
+.conference-current-count strong{font-size:23px;margin-right:5px}
+@media(max-width:600px){.conference-current-question{padding:15px;gap:12px}.conference-current-question h2{font-size:18px}.conference-current-question .conference-row{flex-direction:column;gap:12px}.conference-current-question .admin-actions{align-items:stretch}.conference-current-question .admin-actions>.admin-button{flex:1;min-width:140px}}

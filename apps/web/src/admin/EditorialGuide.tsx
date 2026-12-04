@@ -4,7 +4,7 @@ const topics = [
   {
     title: 'Animer une conférence avec des votes',
     steps: [
-      'Dans « Conférences », préparez vos questions ou choisissez le modèle « Stress et émotions au travail ». Les slides restent dans votre outil habituel.',
+      'Dans « Conférences », créez vos diapositives ou importez un PDF, puis intercalez les questions. Le modèle « Stress et émotions au travail » propose huit diapositives de départ, dont les cinq questions fournies.',
       'Créez une session de répétition pour essayer le parcours avec vos téléphones. Pour l’intervention, créez une nouvelle session réelle : son lien, son code et ses réponses sont distincts.',
       'Partagez le QR code ou le lien. Ouvrez la première question, fermez le vote lorsque vous le souhaitez puis révélez les résultats. La fenêtre de présentation peut être projetée ou partagée en visioconférence.',
       'Terminez la session après la dernière question. Le bilan ne contient que des résultats collectifs ; les répartitions sont masquées sous cinq réponses en session réelle. Vérifiez le contexte avant de transmettre un export.',

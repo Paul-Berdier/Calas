@@ -32,6 +32,22 @@ test('conference templates validate bounded unique questions and meaningful opti
  for(const invalid of [{...input,title:''},{...input,questions:[]},{...input,questions:[input.questions[0],input.questions[0]]},{...input,questions:[{...input.questions[0],options:[input.questions[0].options[0],input.questions[0].options[0]]}]},{...input,questions:[{...input.questions[0],options:[input.questions[0].options[0]]}]},{...input,questions:[{...input.questions[0],title:'x'.repeat(701)}]},{...input,secret:'not-allowed'}])assert(!conferenceInputSchema.safeParse(invalid).success);
  assert(!controlSchema.safeParse({version:0,action:'open'}).success);assert(!controlSchema.safeParse({version:0,action:'end',questionId:randomUUID()}).success);
 });
+test('the starter deck preserves the supplied questions and binds independent question slides',()=>{
+ const first=stressConferencePreset(),second=stressConferencePreset();
+ assert.deepEqual(first.questions.map(question=>[question.title,question.type,question.options.map(option=>[option.label,option.exclusive===true])]),[
+  ['Lesquels de ces signaux de stress reconnaissez-vous chez vous ces derniers mois ?','multiple',[['Le corps',false],['Les émotions',false],['Les pensées',false],['Les comportements',false],['Aucun',true]]],
+  ['Quel besoin est le plus touché dans votre travail en ce moment ?','single',[['Exister (être reconnu, bien faire mon travail)',false],['Appartenir (ma place, le soutien, l’équité, la sécurité)',false],['Grandir (marges de manœuvre, apprendre, le sens)',false],['Aucun en ce moment',false]]],
+  ['Derrière votre stress, sauriez-vous dire quelle émotion il y avait ?','single',[['Oui, facilement',false],['À peu près',false],['Pas vraiment',false]]],
+  ['Dans votre équipe, quand quelque chose coince, où peut-on en parler ?','multiple',[['En réunion d’équipe',false],['Avec mon manager',false],['Avec un collègue',false],['Avec un représentant du personnel',false],['Nulle part',true]]],
+  ['Avec ce que vous savez maintenant, votre stress au travail est…','single',[['Ponctuel, il retombe',false],['En train de s’installer',false],['Installé depuis plusieurs mois',false],['Je ne me sens pas stressé',false]]],
+ ]);
+ assert.equal(first.slides?.length,8);assert.equal(first.slides?.[0].kind,'title');assert.equal(first.slides?.[1].kind,'participation');assert.equal(first.slides?.[7].kind,'text');
+ assert.deepEqual(first.slides?.filter(slide=>slide.kind==='question').map(slide=>slide.questionId),first.questions.map(question=>question.id));
+ assert(first.questions.every(question=>question.explanation===undefined));assert(first.slides?.every(slide=>slide.notes===''));
+ const identifiers=(value:typeof first)=>[...value.questions.flatMap(question=>[question.id,...question.options.map(option=>option.id)]),...value.slides!.map(slide=>slide.id)];
+ const ids=identifiers(first),next=identifiers(second);assert.equal(new Set([...ids,...next]).size,ids.length+next.length);
+ assert(ids.every(id=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)));assert(conferenceInputSchema.safeParse(first).success);assert(conferenceInputSchema.safeParse(second).success);
+});
 test('single choice, exclusive choices and duplicate selections are enforced server-side',()=>{
  const questions=stressConferencePreset().questions,multiple=questions[0],single=questions[1];
  assert.equal(validateSelection(multiple,multiple.options.slice(0,2).map(option=>option.id)).length,2);
@@ -76,7 +92,7 @@ test('conference snapshots, voting races, boundaries and retention on isolated P
    try{await client.query('BEGIN');await client.query(`CREATE ROLE "${role}" NOLOGIN`);await client.query(`GRANT USAGE ON SCHEMA public TO "${role}"`);await client.query(`GRANT SELECT ON ALL TABLES IN SCHEMA public TO "${role}"`);await client.query(`SET LOCAL ROLE "${role}"`);assert.equal((await client.query(query)).rows.length,0);}
    finally{await client.query('ROLLBACK');client.release();}
   });
-  const input=stressConferencePreset(),template=await createConferenceTemplate(input,actor);
+  const input={...stressConferencePreset(),slides:[]},template=await createConferenceTemplate(input,actor);
   const session=await createConferenceSession({templateId:template.id,title:'Session réelle de recette',version:template.version,rehearsal:false},actor);
   const q=session.questions[0],selection=[q.options[0].id],token=newParticipantToken();
   await t.test('snapshot and role boundaries, archived templates and pagination',async()=>{
@@ -117,6 +133,21 @@ test('conference snapshots, voting races, boundaries and retention on isolated P
    await getPool().query("UPDATE conference_sessions SET expires_at=now()-interval '31 days' WHERE id=ANY($1::uuid[])",[[session.id,small.id]]);await assert.rejects(()=>getPublicConference(small.code),{status:404});await assert.rejects(()=>recordConferenceVote(small.code,token,{questionId:q.id,optionIds:selection}),{status:404});
    const archived=await archiveExpiredConferenceResponses();assert.equal(archived.sessions,2);assert(archived.responses>=102);assert.deepEqual((await getConferenceSession(session.id,actor)).results,bigBefore);assert.deepEqual((await getConferenceSession(small.id,actor)).results,smallBefore);assert.equal((await getPool().query('SELECT count(*)::int count FROM conference_responses WHERE session_id=ANY($1::uuid[])',[[session.id,small.id]])).rows[0].count,0);assert.deepEqual(await archiveExpiredConferenceResponses(),{sessions:0,responses:0});
    const audit=(await getPool().query("SELECT metadata FROM audit_logs WHERE resource_type='conference'")).rows;assert(audit.every((row:{metadata:unknown})=>JSON.stringify(row.metadata)==='{}'));
+  });
+  await t.test('starter slides and questions are frozen in a session and require navigation before opening',async()=>{
+   const prepared=stressConferencePreset(),model=await createConferenceTemplate(prepared,actor),run=await createConferenceSession({templateId:model.id,title:'Support de départ',rehearsal:true,version:0},actor),question=run.questions[0];
+   assert.deepEqual(run.slides,prepared.slides);assert.equal(run.activeSlideId,prepared.slides![0].id);assert.deepEqual(run.questions,prepared.questions);
+   await assert.rejects(()=>controlConferenceSession(run.id,{version:0,action:'open',questionId:question.id},actor),{status:409,code:'SLIDE_QUESTION'});
+   const participation=run.slides.find(slide=>slide.kind==='participation')!;assert(participation);
+   const invite=await controlConferenceSession(run.id,{version:0,action:'navigate',slideId:participation.id},actor);assert.equal(invite.session.activeSlideId,participation.id);assert.equal(invite.session.activeQuestionId,null);assert.equal(invite.session.status,'waiting');
+   await assert.rejects(()=>controlConferenceSession(run.id,{version:1,action:'open',questionId:question.id},actor),{status:409,code:'SLIDE_QUESTION'});
+   const changed=structuredClone(prepared);changed.slides![0].title='Accueil révisé';changed.questions[0].title='Question révisée dans le modèle uniquement';
+   await updateConferenceTemplate(model.id,{...changed,version:model.version},actor);
+   const snapshot=(await getConferenceSession(run.id,actor)).session;assert.deepEqual(snapshot.slides,prepared.slides);assert.deepEqual(snapshot.questions,prepared.questions);
+   const slide=run.slides.find(slide=>slide.kind==='question'&&slide.questionId===question.id)!;
+   await controlConferenceSession(run.id,{version:1,action:'navigate',slideId:slide.id},actor);await controlConferenceSession(run.id,{version:2,action:'open',questionId:question.id},actor);
+   const participant=newParticipantToken();await recordConferenceVote(run.code,participant,{questionId:question.id,optionIds:[question.options[0].id]});await controlConferenceSession(run.id,{version:3,action:'reveal'},actor);
+   const publicState=await getPublicConference(run.code,participant);assert.equal(publicState.question?.title,prepared.questions[0].title);assert.equal(publicState.result?.responses,1);assert.equal(publicState.explanation,null);assert(!('slides' in publicState));
   });
  }finally{await closeDatabase();for(const [key,value]of Object.entries(before)){if(value===undefined)delete process.env[key];else process.env[key]=value;}await control.query(`DROP DATABASE "${name}" WITH (FORCE)`);await control.end();}
 });

@@ -23,7 +23,8 @@ export function ConferenceSlideView({slide,question,children,heading='h2'}:{slid
   return <section className={`conference-slide conference-slide-${slide.kind}`} aria-label="Diapositive affichée">
     {slide.kind==='pdf'?<><Heading className="conference-visually-hidden">{slide.title||`Page ${slide.page} du document`}</Heading><PdfPage assetId={slide.assetId} page={slide.page} title={slide.title}/></>:<>
       <Heading className={!title?'conference-visually-hidden':undefined}>{title||'Diapositive'}</Heading>
-      {(slide.kind==='title'||slide.kind==='text')&&<div className="conference-slide-copy">{slide.body}</div>}
+      {(slide.kind==='title'||slide.kind==='text'||slide.kind==='participation')&&<div className="conference-slide-copy">{slide.body}</div>}
+      {slide.kind==='participation'&&(children??<p className="conference-note conference-participation-placeholder">Le QR code et le code de participation seront ajoutés pour chaque session.</p>)}
       {slide.kind==='image'&&<img src={conferenceAssetUrl(slide.assetId)} alt={slide.alt}/>}
       {slide.kind==='question'&&(children??<><ul>{question?.options.map(option=><li key={option.id}>{option.label}</li>)}</ul><p className="conference-note">{question?.type==='multiple'?'Plusieurs choix possibles.':'Un seul choix.'}</p></>)}
     </>}

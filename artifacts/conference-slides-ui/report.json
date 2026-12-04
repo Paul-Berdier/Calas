@@ -1,10 +1,13 @@
 {
   "status": "passed",
-  "at": "2026-12-02T17:44:57.403Z",
+  "at": "2026-12-04T04:29:27.601Z",
   "checks": [
     "native-editor-1440",
     "native-editor-390",
     "keyboard-reorder-and-long-text-warning",
+    "participation-editor-1440",
+    "participation-editor-390",
+    "participation-preview-has-no-invented-session-code",
     "pdf-selection-1440",
     "pdf-selection-390",
     "cancel-local-analysis-without-upload",
@@ -20,9 +23,18 @@
     "control-390",
     "title-projection-1440",
     "title-projection-390",
+    "share-invitation-1440",
+    "share-invitation-390",
+    "projection-controls-hide-restore-mouse-keyboard-focus",
     "pdf-projection-1440",
     "pdf-projection-390",
     "pdf-projector-1280x720",
+    "regie-navigation-dismisses-qr-with-controls-hidden",
+    "participation-projection-1440",
+    "participation-projection-390",
+    "participation-projector-1280x720",
+    "participation-projector-1920x1080",
+    "participation-uses-session-qr-link-code-and-keeps-notes-private",
     "results-and-explanation-1440",
     "results-and-explanation-390",
     "reveal-closes-vote-and-explanation-hidden-until-reveal",
@@ -31,19 +43,20 @@
   ],
   "uploadAttempts": [
     {
-      "key": "ef4dc9b2-1a04-49f8-badd-70a4e130f1bc",
+      "key": "e993ef01-0465-4041-901d-3b7a06854f26",
       "name": "atelier.pdf"
     },
     {
-      "key": "ef4dc9b2-1a04-49f8-badd-70a4e130f1bc",
+      "key": "e993ef01-0465-4041-901d-3b7a06854f26",
       "name": "atelier.pdf"
     },
     {
-      "key": "d78440fb-76e0-45fb-881b-931c70ccbbda",
+      "key": "c0e2610e-a610-4da3-82d6-fc2938d1a883",
       "name": "illustration.png"
     }
   ],
   "commands": [
+    "navigate",
     "navigate",
     "navigate",
     "open",

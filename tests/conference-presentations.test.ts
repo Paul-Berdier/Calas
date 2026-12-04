@@ -27,6 +27,9 @@ function input():ConferenceInput{
 
 test('presentation validation permits slides-only documents and rejects empty, ambiguous or unsafe shapes',()=>{
  assert(conferenceInputSchema.safeParse({title:'Support sans vote',description:'',questions:[],slides:[titleSlide()]}).success);
+ const participation={id:randomUUID(),kind:'participation',title:'Participer à la conférence',body:'Rejoignez la session.',notes:'Consigne privée'};
+ assert(conferenceInputSchema.safeParse({title:'Accès à la conférence',description:'',questions:[],slides:[participation]}).success);
+ for(const change of [{code:'ABCD2345EFGH'},{url:'https://outside.example/'},{body:'x'.repeat(6001)},{notes:'x'.repeat(4001)}])assert(!conferenceInputSchema.safeParse({title:'Accès à la conférence',description:'',questions:[],slides:[{...participation,...change}]}).success);
  assert(conferenceInputSchema.safeParse(input()).success);
  assert(conferenceUpdateSchema.safeParse({title:'Ancien client',description:'',questions:[],version:0}).success,'The service validates omitted slides against the stored deck.');
  const value=input();
@@ -145,7 +148,7 @@ test('presentations, private assets, reveal races and safe migration on isolated
    }
   });
   await t.test('a reveal racing against votes yields a final stable total and never permits later answers',async()=>{
-   const base=await createConferenceTemplate(stressConferencePreset(),actor),current=await createConferenceSession({templateId:base.id,title:'Course de recette',rehearsal:false,version:0},actor),q=current.questions[0];
+   const base=await createConferenceTemplate({...stressConferencePreset(),slides:[]},actor),current=await createConferenceSession({templateId:base.id,title:'Course de recette',rehearsal:false,version:0},actor),q=current.questions[0];
    await controlConferenceSession(current.id,{version:0,action:'open',questionId:q.id},actor);
    const votes=Array.from({length:20},()=>recordConferenceVote(current.code,newParticipantToken(),{questionId:q.id,optionIds:[q.options[0].id]})),reveal=controlConferenceSession(current.id,{version:1,action:'reveal'},actor);
    const outcomes=await Promise.allSettled(votes);await reveal;const accepted=outcomes.filter(value=>value.status==='fulfilled').length;

@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "checkedAt": "2026-12-02T17:42:16.377Z",
+  "checkedAt": "2026-12-04T04:26:10.056Z",
   "checks": [
     "templates-1440",
     "editor-1440",
@@ -21,9 +21,14 @@
     "projection-390",
     "hidden-results-absent-from-dom-390",
     "suppressed-projection-390",
-    "disconnected-projection-390"
+    "disconnected-projection-390",
+    "current-question-1280",
+    "compact-vote-guards-conflict-and-recovery-1280",
+    "current-question-390",
+    "compact-vote-guards-conflict-and-recovery-390",
+    "separate-window-noopener-noreferrer-and-blocked-popup-fallback"
   ],
-  "commandCount": 4,
+  "commandCount": 18,
   "pageErrors": [],
   "realEmailSent": false,
   "productionWrites": false

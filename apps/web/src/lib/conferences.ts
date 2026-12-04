@@ -3,7 +3,7 @@ export interface ConferenceOption { id: string; label: string; exclusive?: boole
 export interface ConferenceQuestion { id: string; title: string; type: 'single' | 'multiple'; options: ConferenceOption[]; explanation?: string }
 interface ConferenceSlideBase { id: string; title: string; notes: string }
 export type ConferenceSlide = ConferenceSlideBase & (
-  | {kind:'title'|'text';body:string}
+  | {kind:'title'|'text'|'participation';body:string}
   | {kind:'image';assetId:string;alt:string}
   | {kind:'pdf';assetId:string;page:number}
   | {kind:'question';questionId:string}
@@ -63,14 +63,22 @@ export function stressConferencePreset(): ConferenceInput {
     id: crypto.randomUUID(), title, type,
     options: labels.map((label, index) => ({ id: crypto.randomUUID(), label, ...(index === exclusive ? { exclusive: true } : {}) })),
   });
-  return {
-    title: 'Stress et émotions au travail', description: 'Cinq questions pour échanger sur le stress et les émotions au travail.',
-    questions: [
+  const title = 'Stress et émotions au travail';
+  const questions = [
       q('Lesquels de ces signaux de stress reconnaissez-vous chez vous ces derniers mois ?', 'multiple', ['Le corps', 'Les émotions', 'Les pensées', 'Les comportements', 'Aucun'], 4),
       q('Quel besoin est le plus touché dans votre travail en ce moment ?', 'single', ['Exister (être reconnu, bien faire mon travail)', 'Appartenir (ma place, le soutien, l’équité, la sécurité)', 'Grandir (marges de manœuvre, apprendre, le sens)', 'Aucun en ce moment']),
       q('Derrière votre stress, sauriez-vous dire quelle émotion il y avait ?', 'single', ['Oui, facilement', 'À peu près', 'Pas vraiment']),
       q('Dans votre équipe, quand quelque chose coince, où peut-on en parler ?', 'multiple', ['En réunion d’équipe', 'Avec mon manager', 'Avec un collègue', 'Avec un représentant du personnel', 'Nulle part'], 4),
       q('Avec ce que vous savez maintenant, votre stress au travail est…', 'single', ['Ponctuel, il retombe', 'En train de s’installer', 'Installé depuis plusieurs mois', 'Je ne me sens pas stressé']),
+  ];
+  return {
+    title, description: 'Support de départ avec cinq questions pour échanger sur le stress et les émotions au travail.',
+    questions,
+    slides: [
+      {id:crypto.randomUUID(),kind:'title',title,body:'Conférence interactive',notes:''},
+      {id:crypto.randomUUID(),kind:'participation',title:'Participer à la conférence',body:'Scannez le QR code affiché à l’écran ou ouvrez le lien partagé dans la conversation.\n\nRejoignez la session, puis répondez lorsque le vote est ouvert. Aucun compte n’est nécessaire.\n\nLes résultats s’affichent lorsque les intervenantes les révèlent.',notes:''},
+      ...questions.map((question,index):ConferenceSlide=>({id:crypto.randomUUID(),kind:'question',title:`Question ${index+1}`,questionId:question.id,notes:''})),
+      {id:crypto.randomUUID(),kind:'text',title:'Merci pour votre participation',body:'Prenons un temps pour échanger sur vos questions et vos retours.',notes:''},
     ],
   };
 }

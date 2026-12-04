@@ -59,7 +59,13 @@ La rubrique **Conférences** prépare des questionnaires et crée des sessions r
 
 L’onglet **Comparer les sessions** rapproche deux à quatre interventions sur leurs questions identiques, avec effectifs, pourcentages, écarts et export CSV. Les répétitions restent séparées et les petits effectifs protégés. Le connecteur IA peut lire les bilans et, avec la permission explicite `conferences`, préparer les questionnaires et piloter les votes. La migration `0009` autorise ce nouveau droit sans élargir les accès existants ; les personnes doivent reconnecter l’assistant pour le lui accorder. [Validation de cette évolution](docs/VALIDATION.md).
 
-La version avec présentations `c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f` est en production, avec les onze migrations jusqu’à `0010` et le job de sauvegarde actualisé. Quatre groupes de recette authentifiée et dix contrôles publics passent. Aucun e-mail, campagne ou contenu éditorial existant n’est modifié, aucun service ni abonnement ajouté. Le Google Slides fourni reste à exporter en PDF puis à importer explicitement. [Migration et exploitation](docs/MIGRATION.md) · [Preuves et limites](docs/VALIDATION.md).
+Le déploiement des présentations du 2 décembre, `c3b90d7a8df66f1fd2f1f582af4136cf7dbbaa0f`, a été vérifié avec les onze migrations jusqu’à `0010` et le job de sauvegarde actualisé. Quatre groupes de recette authentifiée et dix contrôles publics ont réussi. Aucun e-mail, campagne ou contenu éditorial existant n’a été modifié, aucun service ni abonnement ajouté. [Migration et exploitation](docs/MIGRATION.md) · [Preuves et limites](docs/VALIDATION.md).
+
+### Support PowerPoint et partage Zoom/Teams — préparation du 4 décembre
+
+Le PowerPoint **Stress et émotions au travail** fourni par Paul est converti en un support préparé de 30 écrans : 24 pages PDF privées conservant leur graphisme, une page de participation au code dynamique et cinq questions interactives modifiables. Les notes extraites restent dans la régie. Les objets des pages PDF ne sont pas éditables dans Calas et les animations PowerPoint ne sont pas conservées ; modifier la source puis réimporter son PDF pour changer ces pages.
+
+La régie rapproche les commandes et le compteur de la question courante des boutons Précédent/Suivant. La présentation s’ouvre dans une fenêtre dédiée à partager dans Zoom ou Teams, avec un lien de secours si le navigateur bloque l’ouverture ; la régie et ses notes restent privées. **L’import en production, le déploiement et la recette standalone de cette évolution restent à vérifier.** Les contrôles locaux disponibles et leur portée figurent dans [VALIDATION.md](docs/VALIDATION.md) ; le [guide des conférences](docs/CONFERENCES.md#partager-dans-zoom-ou-teams) décrit les étapes de partage.
 
 ## Commandes principales
 
