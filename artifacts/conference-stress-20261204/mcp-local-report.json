@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-04T04:55:07.345Z",
+  "sourceRevision": "c8e95f293a668c1343c8d884454932dd372a2485",
+  "uncommittedSecurityFixIncluded": true,
+  "workingTreeSha256": {
+    "apps/web/src/server/agent/tools.ts": "e9ef246e323435f26e32c33f6853955ffd8518c18b6a454aa901d592d868b4ef",
+    "tests/agent-access.test.ts": "62692f2836c911d68a53b789a79dbc4adf071d10b094f72004f68e22316427c8"
+  },
+  "nodeVersion": "24.19.0",
+  "compiled": [],
+  "reusedStdioBuild": "apps/mcp/dist/index.mjs",
+  "webDistRebuilt": false,
+  "suites": [
+    "tests/agent-access.test.ts",
+    "tests/agent-mcp.test.ts",
+    "tests/agent-oauth.test.ts",
+    "tests/conference-mcp.test.ts"
+  ],
+  "testConcurrency": 1,
+  "tests": 32,
+  "passed": 32,
+  "failed": 0,
+  "skipped": 0,
+  "cancelled": 0,
+  "durationMs": 15610.7923,
+  "postgresql": {
+    "host": "127.0.0.1",
+    "port": 55439,
+    "isolatedDatabases": true,
+    "remainingIsolatedTestDatabases": []
+  },
+  "checks": [
+    "Personal access tokens are stored as hashes, bounded by the owner session, revocable and role/scope checked for every request.",
+    "The actual MCP SDK exchanges initialize, discovery and tool calls through the previously rebuilt stdio bridge against a loopback HTTP fixture; its catalogue is served dynamically.",
+    "Publishing a page with an enabled card PDF download requires separate pdfDownloadConfirmed; refusal preserves the published revision and private PDF. Explicit confirmation publishes the download; disabling it removes public access without requiring confirmation.",
+    "OAuth registration, exact redirect and audience, PKCE S256, consent, confidential clients, one-use codes, refresh rotation and immediate revocation pass.",
+    "The actual MCP SDK completes Streamable HTTP discovery and calls; per-tool rate limits are enforced.",
+    "Conference scopes never widen legacy grants; confirmations and version checks remain required.",
+    "Editors and administrators create, control, compare and archive isolated conference fixtures over personal access and OAuth, with privacy thresholds and revocation checked.",
+    "All isolated PostgreSQL databases created by these suites have been removed."
+  ],
+  "smtp": false,
+  "externalEmailSent": false,
+  "productionRequests": false,
+  "productionWrites": false,
+  "codeChangesByThisCheck": false,
+  "limitations": [
+    "The access and OAuth database suites seed authentication fixture rows; this report does not claim a browser Better Auth login flow.",
+    "No connection to a personal ChatGPT, Claude or Codex account is established by these protocol tests.",
+    "These local tests do not attest production availability or a real conference load."
+  ]
+}

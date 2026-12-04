@@ -9,6 +9,7 @@ import { createAgentToken, listAgentTokens, requireAgentAccess, revokeAgentToken
 import { availableAgentTools, callAgentTool } from '../apps/web/src/server/agent/tools';
 import type { Actor } from '../apps/web/src/server/auth/permissions';
 import { HttpError } from '../apps/web/src/server/http';
+import { getContent, isMediaPublished, saveContent, seedDocuments } from '../apps/web/src/server/content/repository';
 
 try { loadEnvFile(fileURLToPath(new URL('../apps/web/.env', import.meta.url))); } catch { /* CI provides its environment. */ }
 const original = process.env.DATABASE_URL;
@@ -71,6 +72,38 @@ test('accès IA : session réelle, droits actuels, expiration et révocation Pos
       const created = await callAgentTool(access, 'calas_create_draft', args, async () => { checks++; });
       assert.equal((created as { id: string }).id, resourceId); assert.equal(checks, 2);
       await revokeAgentToken(editor, drafting.item.id);
+    });
+    await suite.test('publier une plaquette de carte exige sa confirmation PDF distincte, sans exposer les téléchargements désactivés', async () => {
+      const pdfId = randomUUID(), pageId = randomUUID();
+      await getPool().query('INSERT INTO media (id,storage_key,upload_key,original_filename,mime_type,size_bytes,metadata,created_by) VALUES ($1,$2,$3,$4,$5,1000,$6,$7)',
+        [pdfId, 'tests/' + pdfId, 'test:' + pdfId, 'plaquette.pdf', 'application/pdf', { checksum: 'test-only' }, editor.id]);
+      const page = (allowed: boolean) => ({ slug: 'equipes', title: 'Page de recette', intro: 'Présentation de recette.', sections: [
+        { key: 'introduction', title: 'Introduction' },
+        { key: 'formats', items: [{ key: 'sans-document', title: 'Autre format', text: 'Contenu sans fichier.' },
+          { key: 'conference', title: 'Conférence', text: 'Contenu de recette.', download: { file: { mediaId: pdfId }, label: 'Télécharger la plaquette', allowDownload: allowed } }] },
+      ] });
+      await seedDocuments([{ id: pageId, kind: 'page', content: page(false) }], { publish: false });
+      const publishing = await createAgentToken(editor, 'session-' + editor.id, { name: 'Publication PDF', scopes: ['read', 'publish'] });
+      const access = await requireAgentAccess(request(publishing.token));
+      try {
+        const privateDraft = await getContent(pageId);
+        await callAgentTool(access, 'calas_publish_content', { id: pageId, expectedVersion: privateDraft.version, confirmation: true });
+        assert.equal(await isMediaPublished(pdfId, { download: true }), false);
+        const before = await getContent(pageId);
+        const draft = await saveContent(pageId, page(true), before.version, editor);
+        await assert.rejects(callAgentTool(access, 'calas_publish_content', { id: pageId, expectedVersion: draft.version, confirmation: true }),
+          (error: unknown) => error instanceof HttpError && error.status === 422 && error.code === 'PDF_CONFIRMATION');
+        const refused = await getContent(pageId);
+        assert.equal(refused.version, draft.version);
+        assert.equal(refused.publishedRevisionId, before.publishedRevisionId);
+        assert.equal(await isMediaPublished(pdfId, { download: true }), false);
+        await callAgentTool(access, 'calas_publish_content', { id: pageId, expectedVersion: draft.version, confirmation: true, pdfDownloadConfirmed: true });
+        assert.equal(await isMediaPublished(pdfId, { download: true }), true);
+        const published = await getContent(pageId);
+        const disabled = await saveContent(pageId, page(false), published.version, editor);
+        await callAgentTool(access, 'calas_publish_content', { id: pageId, expectedVersion: disabled.version, confirmation: true });
+        assert.equal(await isMediaPublished(pdfId, { download: true }), false);
+      } finally { await revokeAgentToken(editor, publishing.item.id); }
     });
     await suite.test('seul le propriétaire révoque et la révocation est immédiate', async () => {
       await assert.rejects(revokeAgentToken(admin, issued.item.id), denied(404));

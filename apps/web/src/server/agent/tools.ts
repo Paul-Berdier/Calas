@@ -16,6 +16,7 @@ import { createConferenceSession, createConferenceTemplate, controlConferenceSes
 import { conferenceInputSchema, conferenceUpdateSchema, controlSchema, sessionInputSchema } from '../conferences/validation';
 import { conferenceComparisonSchema, getConferenceComparison } from '../conferences/comparison';
 import type {ConferenceSession} from '../../lib/conferences';
+import type { Section } from '../../lib/cms/types';
 
 const id = z.string().uuid();
 const version = z.number().int().nonnegative();
@@ -114,11 +115,13 @@ const definitions: Definition[] = [
   defineTool('calas_save_draft', 'draft', 'Enregistrer une version de travail avec la version relue dans calas_get_content. La version publiée conserve son propre contenu.',
     z.object({ id, expectedVersion: version, content }).strict(),
     async (input, access) => { await accessibleContent(input.id, access); return saveContent(input.id, input.content, input.expectedVersion, access.actor); }),
-  defineTool('calas_publish_content', 'publish', 'Publier la version de contenu expressément approuvée par l’utilisateur. Cette action modifie le site public. Si le PDF source est téléchargeable, obtenir aussi son autorisation de diffusion explicite via pdfDownloadConfirmed.',
+  defineTool('calas_publish_content', 'publish', 'Publier la version de contenu expressément approuvée par l’utilisateur. Cette action modifie le site public. Pour tout PDF téléchargeable (source d’article ou plaquette d’une carte de page), obtenir aussi son autorisation de diffusion explicite via pdfDownloadConfirmed.',
     z.object({ id, expectedVersion: version, confirmation, pdfDownloadConfirmed: z.literal(true).optional() }).strict(),
     async (input, access) => {
       const detail = await accessibleContent(input.id, access);
-      if (detail.kind === 'article' && detail.content.sourcePdf && detail.content.allowPdfDownload === true && !input.pdfDownloadConfirmed) throw new HttpError(422, 'PDF_CONFIRMATION', 'La diffusion du PDF source exige une autorisation explicite.');
+      const articleDownload = detail.kind === 'article' && detail.content.sourcePdf && detail.content.allowPdfDownload === true;
+      const cardDownload = detail.kind === 'page' && (detail.content.sections as Section[]).some(section => section.items?.some(item => item.download?.allowDownload === true));
+      if ((articleDownload || cardDownload) && !input.pdfDownloadConfirmed) throw new HttpError(422, 'PDF_CONFIRMATION', 'La diffusion des PDF téléchargeables exige une autorisation explicite.');
       return publishContent(input.id, input.expectedVersion, access.actor);
     },
     { external: true }),
