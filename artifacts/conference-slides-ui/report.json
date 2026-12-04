@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "at": "2026-12-04T04:29:27.601Z",
+  "at": "2026-12-04T04:42:42.074Z",
   "checks": [
     "native-editor-1440",
     "native-editor-390",
@@ -39,19 +39,31 @@
     "results-and-explanation-390",
     "reveal-closes-vote-and-explanation-hidden-until-reveal",
     "return-preserves-answers-and-network-error-hides-results",
+    "stress-q1-vote-1280x720",
+    "stress-q1-vote-1920x1080",
+    "stress-q1-results-1280x720",
+    "stress-q1-results-1920x1080",
+    "stress-q2-vote-1280x720",
+    "stress-q2-vote-1920x1080",
+    "stress-q2-results-1280x720",
+    "stress-q2-results-1920x1080",
+    "stress-q4-vote-1280x720",
+    "stress-q4-vote-1920x1080",
+    "stress-q4-results-1280x720",
+    "stress-q4-results-1920x1080",
     "ended-session-disables-navigation"
   ],
   "uploadAttempts": [
     {
-      "key": "e993ef01-0465-4041-901d-3b7a06854f26",
+      "key": "44f3498b-fef9-49f1-a546-baccd56ef97f",
       "name": "atelier.pdf"
     },
     {
-      "key": "e993ef01-0465-4041-901d-3b7a06854f26",
+      "key": "44f3498b-fef9-49f1-a546-baccd56ef97f",
       "name": "atelier.pdf"
     },
     {
-      "key": "c0e2610e-a610-4da3-82d6-fc2938d1a883",
+      "key": "a51876a1-00c6-4908-a2f9-b3b78858b481",
       "name": "illustration.png"
     }
   ],
