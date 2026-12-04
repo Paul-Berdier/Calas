@@ -16,7 +16,7 @@ Les notes des 26 pages sont extraites du PowerPoint et intégrées dans la régi
 
 Les pages PDF préservent les graphiques et la mise en page, mais ne permettent pas de modifier chaque texte, forme ou objet dans Calas et ne conservent pas les animations PowerPoint. Pour changer ces pages, modifier le PowerPoint puis réimporter son PDF. Les cinq questions, leurs choix, leurs explications facultatives et les notes de régie restent éditables dans le modèle Calas. Créer ensuite une nouvelle session pour utiliser les modifications : les sessions déjà créées gardent leur copie d’origine.
 
-Les évolutions de pilotage direct dans la projection et d’ajout automatique des diapositives de question décrites ci-dessous sont en cours de vérification locale. Leur déploiement n’est pas encore attesté ; voir [VALIDATION.md](VALIDATION.md) pour distinguer ces changements du support déjà importé.
+Le pilotage direct en plein écran et l’ajout automatique des diapositives de question sont déployés sous `143c2a0` le 4 décembre 2026. Une nouvelle répétition a vérifié les 30 écrans en vrai plein écran et les cinq questions depuis cette fenêtre, avec deux participants fictifs ; voir [VALIDATION.md](VALIDATION.md). Recharger une fenêtre de présentation déjà ouverte pour recevoir ces commandes.
 
 ## Préparer puis animer
 

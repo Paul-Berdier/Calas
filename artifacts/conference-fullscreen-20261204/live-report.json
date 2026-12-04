@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-12-04T16:19:53.676Z",
+  "status": "passed",
+  "checks": [
+    "Native Fullscreen API entered; navigation visible; first-slide boundary enforced",
+    "All 30 real fullscreen screens fit 1280×720; visible/hidden controls, mouse/keyboard, QR and notes privacy verified",
+    "Five questions opened and revealed from presentation; ten rehearsal answers retained, live phone and regie synchronized",
+    "Regie navigation synchronized; refresh preserves slide and votes; source template unchanged"
+  ],
+  "externalEmails": 0,
+  "realSessionsCreated": 0,
+  "existingResourcesMutated": 0,
+  "slides": 30,
+  "questions": 5,
+  "rehearsalSessionId": "dcd857e5-6348-453f-b0d4-c0bdb47557b1",
+  "syntheticResponses": 10,
+  "ownedRehearsalsEnded": true,
+  "signedOut": true,
+  "finishedAt": "2026-12-04T16:21:38.437Z",
+  "browserErrors": []
+}

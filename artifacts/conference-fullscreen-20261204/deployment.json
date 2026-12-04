@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-04T16:20:40.287Z",
+  "commit": "143c2a0fa82243369ad5a4f9718a3917e3ed60c6",
+  "deployment": "b8935f08-c9ad-40f3-a390-c5adf9994dd5",
+  "results": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/equipes/",
+      "status": 200
+    },
+    {
+      "path": "/diagnostic-rps/",
+      "status": 200
+    },
+    {
+      "path": "/admin/login/",
+      "status": 200
+    },
+    {
+      "path": "/participer/",
+      "status": 200
+    },
+    {
+      "path": "/api/health/",
+      "status": 200
+    },
+    {
+      "path": "/api/ready/",
+      "status": 200
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200
+    }
+  ]
+}
