@@ -1,5 +1,17 @@
 # Revue éditoriale et autorisation de publication
 
+## Navigation en plein écran et audit conférences — 4 décembre 2026
+
+**État : corrections validées localement ; déploiement et recette distante à consigner.** Le défaut initial a été reproduit sur le site : le navigateur entre réellement en plein écran, mais aucun bouton précédent/suivant n’existe et Flèche droite ne change pas la diapositive. La répétition de reproduction est terminée ; rapport sans secrets `artifacts/conference-fullscreen-20261204/before.json`.
+
+La projection propose désormais précédent/suivant, Flèches gauche/droite, Page précédente/suivante et Espace, y compris avec les commandes masquées. Le focus est replacé après un clic souris pour ne pas rendre les raccourcis inopérants. Ouverture/fermeture et révélation/masquage des votes sont accessibles dans cette même fenêtre ; le compteur des réponses s’actualise avant révélation sans exposer la répartition. Les notes et la fin définitive de session restent dans la régie.
+
+Deux défauts supplémentaires sont corrigés : ajouter une question dans une présentation ajoute maintenant sa diapositive liée, et une question en première diapositive peut être ouverte sans proposer une révélation encore impossible. Une réserve de questions non placées est signalée dans l’éditeur et avant création de session ; aucune donnée existante n’est supprimée.
+
+Les 50 tests métier/PostgreSQL/import/sauvegarde/restauration/rétention passent, ainsi que 33 contrôles de régie, 28 parcours téléphone (12 audits Axe), 22 comparaisons et 58 contrôles de diapositives. La recette dédiée au plein écran utilise la vraie Fullscreen API Chromium : navigation, focus, double clic, répétition clavier, deux contrôleurs concurrents, perte réseau, commande appliquée avec confirmation perdue et reprise par lecture sans double envoi. Les cinq questions et leurs résultats sont contrôlés à 1280 × 720 et 1920 × 1080. Rapports : `artifacts/conference-fullscreen-ui/`, `artifacts/conference-stress-20261204/functional-audit.json` et recettes historiques ; aucune requête ni aucun e-mail externe dans les recettes locales.
+
+Astro check (174 fichiers, zéro erreur/avertissement, 36 indications), ESLint et compilation SSR/runner passent. Les deux recettes standalone passent avec base isolée et authentification réelle ; celle des présentations teste désormais aussi le plein écran natif, les raccourcis, le QR et les votes directement depuis la projection. Le nouveau script est intégré à `check:conferences-ui` et à la collecte des preuves CI ; cette mention n’atteste pas une exécution GitHub. Pas de migration SQL ni de nouveau service. Aucun test de réunion Zoom/Teams réelle ni de charge de production n’est revendiqué. Les gros PDF restent un suivi d’optimisation : le fichier est actuellement relu à chaque changement de page, sans défaut constaté sur le support fourni.
+
 ## Audit des connexions IA/MCP — 4 décembre 2026
 
 **État : correctif de sécurité déployé, deux transports MCP vérifiés en production.** Code `81c412f563930ca1cc4017a5ec120eea6258145c`, déploiement `85bfad31-6701-4cd5-8f46-233aeb814fb6`. Les versions du web et de la sauvegarde sont associées à ce commit ; aucun changement de schéma ni nouveau service.

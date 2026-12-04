@@ -103,7 +103,7 @@ try {
   assert.equal((await json<ConferenceDetail>(await admin.get(detailPath))).session.slides.length, 4);
   pass('Session snapshot survives editing; private assets remain referenced and undeletable');
   browser = await chromium.launch();
-  const context = await browser.newContext({ storageState: await admin.storageState() });
+  const context = await browser.newContext({ storageState: await admin.storageState(), viewport: { width: 1280, height: 720 } });
   await context.route('**/*', route => { if (new URL(route.request().url()).origin !== base) { report.externalRequests++; return route.abort(); } return route.continue(); });
   const page = await context.newPage(); page.on('pageerror', error => report.errors.push(error.message));
   await mkdir(resolve('artifacts/conference-presentations-http'), { recursive: true });
@@ -121,20 +121,58 @@ try {
     await expect(page.getByAltText('Fond de recette')).toBeVisible();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
   }
-  await control('navigate', { slideId: slides[3].id }); await control('open', { questionId: question.id });
+  await control('navigate', { slideId: slides[0].id });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.getByText('Diapositive 1 / 4', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Plein écran', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Quitter le plein écran', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Diapositive précédente', exact: true })).toBeDisabled();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Diapositive 2 / 4', { exact: true })).toBeVisible();
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.getByRole('button', { name: 'Diapositive suivante', exact: true }).click();
+  await expect(page.getByText('Diapositive 3 / 4', { exact: true })).toBeVisible();
+  // The preceding mouse click must leave keyboard navigation usable without an artificial blur.
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Diapositive 4 / 4', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Diapositive suivante', exact: true })).toBeDisabled();
+  await page.keyboard.press('PageUp');
+  await expect(page.getByText('Diapositive 3 / 4', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Afficher le QR de participation', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Participer à la conférence', exact: true })).toBeVisible();
+  await page.keyboard.press('PageDown');
+  await expect(page.getByText('Diapositive 4 / 4', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Participer à la conférence', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: /^(Ouvrir|Rouvrir) le vote$/ }).click();
+  await expect.poll(async () => (await json<ConferenceDetail>(await admin.get(detailPath))).session.status).toBe('open');
   const publicPath = '/api/conferences/' + session.code + '/';
   await json(await anon.post(publicPath + 'join/', { data: {} }));
   let state = await json<Record<string, unknown>>(await anon.get(publicPath)); assert.equal(state.explanation, null); assert.equal(state.result, null); assert(!JSON.stringify(state).includes('SECRET NOTES')); assert(!JSON.stringify(state).includes(question.explanation));
   await json(await anon.post(publicPath + 'vote/', { data: { questionId: question.id, optionIds: [question.options[0].id] } }));
-  await control('reveal');
+  await page.getByRole('button', { name: 'Révéler les résultats', exact: true }).click();
+  await expect.poll(async () => (await json<ConferenceDetail>(await admin.get(detailPath))).session.resultsVisible).toBe(true);
   state = await json<Record<string, unknown>>(await anon.get(publicPath)); assert.equal(state.status, 'closed'); assert.equal(state.explanation, question.explanation); assert(state.result);
   await expect(page.getByText(question.explanation, { exact: true })).toBeVisible();
   const current = await json<ConferenceDetail>(await admin.get(detailPath));
   assert.equal((await admin.post(detailPath + 'control/', { data: { version: current.session.version, action: 'open', questionId: question.id } })).status(), 409);
+  await expect(page.getByRole('button', { name: 'Vote terminé', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Masquer les commandes de présentation', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Diapositive précédente', exact: true })).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('Diapositive 3 / 4', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Afficher les commandes de présentation', exact: true }).click();
+  await page.getByRole('button', { name: 'Quitter le plein écran', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  await expect(page.getByRole('button', { name: 'Plein écran', exact: true })).toBeVisible();
+  pass('Actual browser fullscreen: mouse/keyboard navigation, focus, first/last limits, QR return, direct voting and hidden controls');
   await control('navigate', { slideId: slides[0].id }); state = await json<Record<string, unknown>>(await anon.get(publicPath)); assert.equal(state.result, null); assert.equal(state.explanation, null);
   pass('Real PDF projection, native text/image, private notes and revealed results/explanation with vote closure');
   assert.deepEqual(report.errors, []); assert.equal(report.externalRequests, 0); report.status = 'passed';
   await admin.post('/api/auth/sign-out/', { data: {} });
+} catch (error) {
+  report.status = 'failed'; report.errors.push(error instanceof Error ? error.message : 'Unknown failure');
+  throw error;
 } finally {
   await browser?.close(); await Promise.all(clients.map(client => client.dispose()));
   if (server && server.exitCode === null) { server.kill(); await new Promise(resolve => { server!.once('exit', resolve); setTimeout(resolve, 3000); }); }

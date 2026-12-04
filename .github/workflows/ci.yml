@@ -107,6 +107,7 @@ jobs:
             artifacts/conferences-http/
             artifacts/conference-presentations-http/
             artifacts/conference-slides-ui/
+            artifacts/conference-fullscreen-ui/
             artifacts/conference-comparison-ui/
             artifacts/logo-coil/report*.json
           retention-days: 7

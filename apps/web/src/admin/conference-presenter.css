@@ -1,0 +1,19 @@
+.conference-presenter-header{gap:16px;flex-wrap:wrap}
+.conference-presenter-header img{width:160px;flex:none}
+.conference-presenter-navigation{display:flex;align-items:center;gap:8px}
+.conference-presenter .conference-screen-toolbar{margin-left:auto;gap:8px}
+.conference-presenter .conference-screen-actions{gap:8px}
+.conference-presenter .conference-screen-button,.conference-presenter-navigation button{padding:8px 11px}
+.conference-presenter-vote{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.conference-presenter-vote button{font-size:12px;padding:7px 10px}
+.conference-vote-count{font-size:.75em;white-space:nowrap}
+.conference-presenter .conference-deck-projection-meta{flex-wrap:wrap;gap:8px 14px}
+.conference-presenter-navigation[hidden],.conference-presenter-vote[hidden]{display:none}
+.conference-presenter button:disabled{opacity:.5;cursor:not-allowed}
+.conference-presenter-error{margin-top:12px;padding:12px 16px;border:1px solid #a34932;background:#fff2ec;border-radius:6px;color:#742e1e;font-size:14px}
+.conference-presenter-error button{margin-top:8px}
+.conference-presenter-error button+button{margin-left:8px}
+.conference-presenter:focus{outline:none}
+@media(max-width:900px){.conference-presenter-header{gap:10px}.conference-presenter-header img{width:140px}.conference-presenter .conference-screen-toolbar{max-width:none}.conference-presenter .conference-screen-actions{flex-direction:row;align-items:center}.conference-presenter-vote{justify-content:flex-start}.conference-presenter .conference-deck-projection-meta{align-items:flex-start}}
+@media(max-width:600px){.conference-presenter-header img{width:125px}.conference-presenter .conference-screen-toolbar{width:100%;justify-content:space-between;margin-left:0}.conference-presenter-navigation{margin-left:auto}.conference-presenter-navigation button{font-size:12px;padding:8px}.conference-presenter .conference-screen-actions{gap:6px}.conference-presenter .conference-controls-toggle{text-align:center}.conference-presenter-vote{gap:6px}}
+@media print{.conference-presenter-navigation,.conference-presenter-vote,.conference-presenter-error{display:none}}

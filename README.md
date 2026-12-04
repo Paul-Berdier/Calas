@@ -67,6 +67,8 @@ Le PowerPoint **Stress et émotions au travail** fourni par Paul est converti en
 
 La régie rapproche les commandes et le compteur de la question courante des boutons Précédent/Suivant. La présentation s’ouvre dans une fenêtre dédiée à partager dans Zoom ou Teams, avec un lien de secours si le navigateur bloque l’ouverture ; la régie et ses notes restent privées. **Support importé en privé et vérifié en production : 30 écrans et cinq questions fonctionnelles.** Les contrôles locaux disponibles et leur portée figurent dans [VALIDATION.md](docs/VALIDATION.md) ; le [guide des conférences](docs/CONFERENCES.md#partager-dans-zoom-ou-teams) décrit les étapes de partage.
 
+Une évolution en vérification locale ajoute le pilotage directement dans la fenêtre partagée : navigation au clavier ou avec les boutons, ouverture/fermeture du vote et révélation/masquage des résultats, y compris en plein écran. Les notes restent réservées à la régie. Dans l’éditeur, ajouter une question crée aussi sa diapositive lorsque le support en contient déjà ; les anciennes questions non placées sont signalées avant création d’une session et peuvent rester en réserve. **Le déploiement de ces nouveaux contrôles n’est pas encore attesté.** Leur état est distinct du support déjà en ligne et figure dans [VALIDATION.md](docs/VALIDATION.md).
+
 ## Commandes principales
 
 Le sélecteur **Campagne analysée** permet de consulter les résultats de chaque lien séparément, avec recherche et pagination. Le graphique, les pages, la file et l’export suivent la sélection ; **Toutes les campagnes** restaure la vue d’ensemble.

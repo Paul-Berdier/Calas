@@ -1,0 +1,82 @@
+{
+  "status": "passed-with-follow-up-optimization",
+  "checkedAt": "2026-12-04T16:01:43.934Z",
+  "nodeVersion": "24.19.0",
+  "workingTreeSha256": {
+    "apps/web/src/admin/Conferences.tsx": "0d5a1185b345be249911209a908c587f1523326dda5565af1f515b3f9235eaa6",
+    "scripts/conferences-admin-ui-check.mjs": "9aaf065fc446a9cbb52ec208fc7e51ee9e9e8282fab7b4b6b9d0b93941d1fbc8"
+  },
+  "databaseTests": {
+    "suites": [
+      "tests/conferences.test.ts",
+      "tests/conference-retention-runner.test.ts",
+      "tests/conference-comparison.test.ts",
+      "tests/conference-presentations.test.ts",
+      "tests/conference-assets.test.ts"
+    ],
+    "tests": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 40255.9032,
+    "postgresql": "127.0.0.1:55439",
+    "isolatedDatabases": true,
+    "remainingIsolatedTestDatabases": [],
+    "storage": "in-memory protocol fixture",
+    "realDumpEncryptedBackupAndIsolatedRestore": true
+  },
+  "ui": [
+    {
+      "report": "artifacts/conferences-admin-ui/report.json",
+      "checks": 33,
+      "status": "passed"
+    },
+    {
+      "report": "artifacts/conferences-participant-ui/report.json",
+      "checks": 28,
+      "accessibilityAudits": 12,
+      "status": "passed"
+    },
+    {
+      "report": "artifacts/conference-comparison-ui/report.json",
+      "checks": 22,
+      "status": "passed"
+    }
+  ],
+  "fixedFindings": [
+    {
+      "priority": "P2",
+      "problem": "The lower Add question action left questions unplaced in an existing deck, making them unavailable to the session control.",
+      "reproductionBeforeFix": "Actual UI test expected two slides after creating a presentation and adding a question, but found one.",
+      "fix": "Adding a question now inserts its linked slide when a deck exists. Legacy question-only mode stays unchanged. Existing unplaced questions are listed in the editor and session dialog, with a route back to placement, without blocking intentional question reserves.",
+      "verified": "Automatic link, legacy mode, preserved question content at 1280/390 px, accessible warning and the eighty-slide cap."
+    },
+    {
+      "priority": "P2",
+      "problem": "A session beginning with a question slide offered Reveal before activeQuestionId was selected; the server correctly rejected that command.",
+      "fix": "The control room disables Reveal until the displayed question is active, while keeping Open vote available.",
+      "verified": "Initial question slide cannot reveal; opening activates it and enables revealing."
+    }
+  ],
+  "followUps": [
+    {
+      "priority": "P3",
+      "file": "apps/web/src/admin/conference-assets-client.ts",
+      "finding": "Each PDF page render fetches and parses the complete private PDF again with cache:no-store, then closes the document. Navigating a large PDF can repeat transfers in the control room and projection.",
+      "scope": "Code-level performance observation, not a measured outage or confidentiality defect.",
+      "recommendation": "Consider a bounded in-memory cache per authenticated window with explicit cleanup and preserved access/error handling; do not make private assets publicly cacheable."
+    }
+  ],
+  "lint": "Conferences.tsx passed",
+  "diffCheck": "passed",
+  "standaloneStartedByThisAudit": false,
+  "webDistRebuiltByThisAudit": false,
+  "smtp": false,
+  "productionRequests": false,
+  "productionWrites": false,
+  "limitations": [
+    "Standalone verification after the root build is reported separately.",
+    "Component UI tests use mocked APIs and synthetic participants; database tests use separate local databases.",
+    "No actual Zoom or Teams meeting or production load test was performed."
+  ]
+}

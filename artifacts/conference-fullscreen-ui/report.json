@@ -1,0 +1,273 @@
+{
+  "status": "passed",
+  "at": "2026-12-04T16:06:06.757Z",
+  "browser": {
+    "name": "Chromium",
+    "version": "156.0.8078.4",
+    "headless": true,
+    "nativeFullscreen": true,
+    "fullscreenEvents": [
+      true,
+      false
+    ]
+  },
+  "checks": [
+    "native-fullscreen-entered-headless-chromium",
+    "first-slide-limits-no-request",
+    "modified-keys-do-not-navigate",
+    "focused-toolbar-control-preserves-keyboard-behavior",
+    "focused-participation-link-does-not-navigate",
+    "arrow-page-and-space-shortcuts-control-server-state",
+    "held-key-repeat-produces-one-command",
+    "double-click-produces-one-command",
+    "mouse-next-then-space-without-manual-refocus",
+    "qr-overlay-return-preserves-active-slide",
+    "keyboard-navigation-with-toolbar-hidden",
+    "question-and-navigation-fit-in-native-fullscreen",
+    "native-fullscreen-exit-and-label-synchronized",
+    "separate-control-room-navigation-synchronizes-projection",
+    "q1-open-counter-zero-1280x720",
+    "q1-open-counter-zero-1920x1080",
+    "q1-open-counter-one-1280x720",
+    "q1-open-counter-one-1920x1080",
+    "live-count-zero-to-one-with-no-premature-results",
+    "projection-controls-vote-mobile-results-regie-and-immutable-answer",
+    "two-projections-version-conflict-recovers-without-double-navigation",
+    "failed-command-is-not-replayed-automatically",
+    "network-outage-blocks-commands-and-restores-current-state",
+    "dismiss-warning-after-resync-without-replaying-a-command",
+    "applied-command-with-lost-response-times-out-and-resyncs-with-one-post",
+    "q1-vote-1280x720",
+    "q1-vote-1920x1080",
+    "q1-results-1280x720",
+    "q1-results-1920x1080",
+    "q2-vote-1280x720",
+    "q2-vote-1920x1080",
+    "q2-results-1280x720",
+    "q2-results-1920x1080",
+    "q3-vote-1280x720",
+    "q3-vote-1920x1080",
+    "q3-results-1280x720",
+    "q3-results-1920x1080",
+    "q4-vote-1280x720",
+    "q4-vote-1920x1080",
+    "q4-results-1280x720",
+    "q4-results-1920x1080",
+    "q5-vote-1280x720",
+    "q5-vote-1920x1080",
+    "q5-results-1280x720",
+    "q5-results-1920x1080",
+    "projection-controls-accessible",
+    "last-slide-limits-no-request",
+    "ended-session-disables-buttons-and-shortcuts",
+    "question-as-first-slide-opens-from-waiting-with-no-active-question",
+    "expired-session-disables-buttons-and-shortcuts"
+  ],
+  "commands": [
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "close",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "hide",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 409,
+      "view": "secondary"
+    },
+    {
+      "action": "navigate",
+      "status": 503,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "reveal",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "navigate",
+      "status": 200,
+      "view": "projection"
+    },
+    {
+      "action": "end",
+      "status": 200,
+      "view": "regie"
+    },
+    {
+      "action": "open",
+      "status": 200,
+      "view": "projection"
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "database": false,
+  "smtp": false,
+  "production": false
+}

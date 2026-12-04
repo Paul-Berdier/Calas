@@ -3,6 +3,7 @@
   "checks": [
     "Private PDF/image upload, idempotent retry, anonymous/origin refusal and editor read",
     "Session snapshot survives editing; private assets remain referenced and undeletable",
+    "Actual browser fullscreen: mouse/keyboard navigation, focus, first/last limits, QR return, direct voting and hidden controls",
     "Real PDF projection, native text/image, private notes and revealed results/explanation with vote closure"
   ],
   "errors": [],

@@ -1,7 +1,15 @@
 {
   "status": "passed",
-  "checkedAt": "2026-12-04T04:26:10.056Z",
+  "checkedAt": "2026-12-04T16:00:41.223Z",
   "checks": [
+    "adding-question-to-existing-deck-also-inserts-its-slide",
+    "adding-question-preserves-legacy-question-only-mode",
+    "unplaced-question-before-session-1280",
+    "existing-question-bank-warned-and-placed-without-data-loss-1280",
+    "unplaced-question-before-session-390",
+    "existing-question-bank-warned-and-placed-without-data-loss-390",
+    "question-auto-insertion-respects-eighty-slide-limit",
+    "initial-question-slide-opens-before-reveal-is-available",
     "templates-1440",
     "editor-1440",
     "create-session-1440",
@@ -28,7 +36,7 @@
     "compact-vote-guards-conflict-and-recovery-390",
     "separate-window-noopener-noreferrer-and-blocked-popup-fallback"
   ],
-  "commandCount": 18,
+  "commandCount": 19,
   "pageErrors": [],
   "realEmailSent": false,
   "productionWrites": false

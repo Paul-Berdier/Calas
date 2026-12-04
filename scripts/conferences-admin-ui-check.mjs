@@ -65,6 +65,61 @@ async function visual(label, target = page) {
   await target.screenshot({ path: resolve(output, `${label}.png`), fullPage: true }); checks.push(label);
 }
 try {
+  // The familiar questionnaire action must not strand a new question outside an existing deck.
+  const originalTemplate=structuredClone(template);
+  await page.setViewportSize({width:1280,height:900});await page.goto(origin);
+  await page.getByRole('button',{name:'Nouvelle conférence',exact:true}).click();
+  await page.getByRole('textbox',{name:'Titre de la conférence',exact:true}).fill('Nouvelle présentation de recette');
+  await page.getByRole('button',{name:'Ajouter une question',exact:true}).click();
+  await page.getByRole('textbox',{name:'Texte de la question 1',exact:true}).fill('Quelle proposition choisissez-vous ?');
+  await page.getByRole('textbox',{name:'Réponse 1 · question 1',exact:true}).fill('Première proposition');
+  await page.getByRole('textbox',{name:'Réponse 2 · question 1',exact:true}).fill('Deuxième proposition');
+  await expect(page.getByRole('navigation',{name:'Diapositives de la présentation'}).getByRole('button')).toHaveCount(2);
+  await page.getByRole('button',{name:'Enregistrer la conférence',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Conférence enregistrée'})).toBeVisible();
+  assert.equal(template.slides.length,2);assert.equal(template.slides[1].kind,'question');assert.equal(template.slides[1].questionId,template.questions[0].id);
+  checks.push('adding-question-to-existing-deck-also-inserts-its-slide');
+  // Old question-only sessions retain their existing flow without implicit slides.
+  template={...structuredClone(originalTemplate),slides:[],questions:[structuredClone(preset.questions[0])]};
+  await page.goto(origin);await page.getByRole('button',{name:'Modifier',exact:true}).click();
+  await page.getByRole('button',{name:'Ajouter une question',exact:true}).click();
+  await page.getByRole('textbox',{name:'Texte de la question 2',exact:true}).fill('Un autre choix sans présentation ?');
+  await page.getByRole('textbox',{name:'Réponse 1 · question 2',exact:true}).fill('Oui');await page.getByRole('textbox',{name:'Réponse 2 · question 2',exact:true}).fill('Non');
+  await expect(page.getByRole('navigation',{name:'Diapositives de la présentation'})).toHaveCount(0);
+  await expect(page.getByRole('status',{name:'Questions non placées'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Enregistrer la conférence',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Conférence enregistrée'})).toBeVisible();
+  assert.equal(template.questions.length,2);assert.deepEqual(template.slides,[]);checks.push('adding-question-preserves-legacy-question-only-mode');
+  const bankQuestions=structuredClone(preset.questions.slice(0,2));
+  const bankSlides=[{id:'33333333-3333-4333-8333-333333333333',kind:'title',title:'Introduction',body:'Bienvenue',notes:''},{id:'44444444-4444-4444-8444-444444444444',kind:'question',title:'Question 1',notes:'',questionId:bankQuestions[0].id}];
+  for(const width of [1280,390]){
+    template={...structuredClone(originalTemplate),questions:structuredClone(bankQuestions),slides:structuredClone(bankSlides)};
+    await page.setViewportSize({width,height:900});await page.goto(origin);await page.getByRole('button',{name:'Créer une session',exact:true}).click();
+    const dialog=page.getByRole('dialog'),notice=dialog.getByRole('status',{name:'Questions non placées'});
+    await expect(notice).toBeVisible();await expect(notice).toContainText(bankQuestions[1].title);await expect(notice).toContainText('ne sera pas posée');
+    await expect(dialog.getByRole('button',{name:'Créer la répétition',exact:true})).toBeEnabled();await visual(`unplaced-question-before-session-${width}`);
+    await dialog.getByRole('button',{name:'Placer les questions dans la présentation',exact:true}).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page.getByRole('status',{name:'Questions non placées'})).toBeVisible();
+    await page.getByRole('button',{name:'Insérer la question 2',exact:true}).click();await expect(page.getByRole('status',{name:'Questions non placées'})).toHaveCount(0);
+    await page.getByRole('button',{name:'Enregistrer la conférence',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Conférence enregistrée'})).toBeVisible();
+    assert.deepEqual(template.questions,bankQuestions);assert.equal(template.slides.length,3);assert.equal(template.slides[2].questionId,bankQuestions[1].id);
+    checks.push(`existing-question-bank-warned-and-placed-without-data-loss-${width}`);
+  }
+  template={...structuredClone(originalTemplate),questions:[structuredClone(preset.questions[0])],slides:[...structuredClone(bankSlides),...Array.from({length:78},(_,index)=>({id:crypto.randomUUID(),kind:'text',title:`Repère ${index+1}`,body:'Contenu court',notes:''}))]};
+  await page.goto(origin);await page.getByRole('button',{name:'Modifier',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Ajouter une question',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Créer une nouvelle question avec sa diapositive',exact:true})).toBeDisabled();
+  await expect(page.getByText('La limite de 80 diapositives est atteinte',{exact:false})).toBeVisible();checks.push('question-auto-insertion-respects-eighty-slide-limit');
+  template=structuredClone(originalTemplate);
+  // A freshly created session can start with a question slide before it has an active vote.
+  const originalSession=structuredClone(session),openingSlide={id:crypto.randomUUID(),kind:'question',title:'Question initiale',notes:'',questionId:session.questions[0].id};
+  session={...session,slides:[openingSlide],activeSlideId:openingSlide.id,activeQuestionId:null,status:'waiting',revealedQuestionIds:[]};sessions=[session];
+  await page.goto(origin);await page.getByRole('button',{name:'Sessions et bilans',exact:true}).click();await page.getByRole('button',{name:'Ouvrir la session et son bilan',exact:true}).click();
+  const openingPanel=page.getByRole('region',{name:'Question en cours',exact:true});
+  await expect(openingPanel.getByRole('button',{name:'Révéler les résultats à l’écran',exact:true})).toBeDisabled();
+  await expect(openingPanel.getByRole('button',{name:'Fermer le vote',exact:true})).toBeDisabled();
+  await openingPanel.getByRole('button',{name:'Ouvrir le vote',exact:true}).click();
+  await expect(openingPanel.getByRole('button',{name:'Révéler les résultats à l’écran',exact:true})).toBeEnabled();
+  assert.equal(session.activeQuestionId,openingSlide.questionId);checks.push('initial-question-slide-opens-before-reveal-is-available');
+  session=originalSession;sessions=[];
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 }); await page.goto(origin);
     await expect(page.getByRole('heading', { name: preset.title, exact: true })).toBeVisible(); await visual(`templates-${width}`);
