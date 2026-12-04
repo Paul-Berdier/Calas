@@ -13,6 +13,9 @@ export interface ContentImage {
 export interface ContentFile {
   mediaId: string; originalFilename?: string; size?: number; mimeType?: string;
 }
+export interface ContentDownload {
+  file: ContentFile; label: string; allowDownload: boolean;
+}
 export interface Statistic {
   id: string; value: string; label: string; source: string; sourceUrl: string;
   year: string; note: string; verified: boolean; group?: 'people' | 'cost' | 'financial';
@@ -23,7 +26,7 @@ export interface Section {
   kind?: 'text' | 'steps' | 'list' | 'split' | 'notice';
   presentation?: 'default' | 'method' | 'faq' | 'deliverables';
   navigationLabel?: string; instruction?: string; image?: ContentImage;
-  items?: Array<{ key?: string; title: string; text: string; number?: string }>;
+  items?: Array<{ key?: string; title: string; text: string; number?: string; download?: ContentDownload }>;
   body?: RichDocument;
 }
 export interface Page {

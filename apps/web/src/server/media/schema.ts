@@ -10,6 +10,7 @@ export interface MediaMetadata {
   crop?:{top:number;bottom:number;left:number;right:number};
   hotspot?:{x:number;y:number;width:number;height:number};
   retiredKeys?:string[];
+  lastReplacement?:{key:string;actorId:string;expectedUpdatedAt:string};
 }
 
 /** Storage keys and checksums are server-only. Publication grants live in

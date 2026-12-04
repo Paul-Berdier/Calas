@@ -64,6 +64,20 @@ Les médias restent privés tant qu’ils ne sont pas utilisés par un contenu p
 
 ![La médiathèque](../artifacts/custom-cms/admin/media-1440.png)
 
+## Mettre une plaquette PDF sur une carte
+
+La **Médiathèque** accueille aussi les PDF : choisissez **Documents PDF** dans le filtre, puis **Ajouter des PDF** et **Importer les fichiers**. Le document est conservé sur Calas Conseil, sans créer d’article. Limites : **20 Mo et 40 pages**, sans mot de passe.
+
+1. Ouvrez **Pages du site → Compétences relationnelles → Trois formats pour apprendre et agir**.
+2. Dans la carte de la conférence, descendez jusqu’à **Document à télécharger**, puis **Choisir un PDF**. Sélectionnez votre fichier ; vous pouvez aussi l’importer depuis cette fenêtre.
+3. Renseignez le **Libellé du bouton**, par exemple « Télécharger la plaquette ».
+4. Cochez **J’autorise la mise à disposition de ce PDF sur le site public** après avoir vérifié que cette version peut être diffusée.
+5. Enregistrez, vérifiez l’aperçu, puis publiez la page. Le bouton ouvre le PDF dans un nouvel onglet. La même procédure fonctionne sur les autres cartes, notamment celle de la Boussole émotionnelle.
+
+Pour une nouvelle version **en conservant le même lien**, ouvrez **Médiathèque → Documents PDF → Détails** sur le fichier existant. Dans **Remplacer le fichier**, choisissez le nouveau PDF, confirmez sa relecture et cliquez sur **Vérifier le remplacement**, puis **Confirmer le remplacement**. Le changement s’applique immédiatement à toutes les utilisations de ce PDF déjà publiques. Sara et Agnès peuvent remplacer une plaquette publiée, même si Paul l’a importée. Aucun changement de bouton ni nouvelle publication de page n’est nécessaire pour ce remplacement.
+
+**Choisir un autre PDF** dans la carte associe un autre document, avec son propre lien, et demande une nouvelle autorisation. **Retirer le document** retire le bouton du brouillon ; publiez pour le retirer du site. Le fichier conservé dans la médiathèque ou dans l’historique n’est pas supprimé.
+
 ## Créer une réflexion à partir d’un PDF
 
 1. Depuis le tableau de bord ou **Réflexions**, cliquez sur **Importer un PDF** et choisissez votre document.

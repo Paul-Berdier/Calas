@@ -1,5 +1,13 @@
 # Migration vers le CMS Calas Conseil
 
+## PDF dans les cartes et remplacement à adresse stable — 4 décembre 2026
+
+Cette évolution n’ajoute ni table ni colonne : les documents versionnés JSONB et les références de médias existantes portent `sections[].items[].download`. Le champ est facultatif, sans modification automatique des anciens contenus. Les métadonnées JSONB d’un média peuvent conserver `lastReplacement` pour la reprise idempotente ; les sauvegardes conservent cet objet et les clés privées retirées. Aucun seed, import ou publication n’est exécuté au démarrage.
+
+Déployer d’abord le code compatible, puis importer explicitement la plaquette fournie dans la médiathèque privée. Vérifier ses octets et son refus d’accès anonyme avant publication. Relire la dernière version de `/equipes/`, ajouter uniquement le téléchargement à la carte de la conférence et publier avec la version attendue ; préserver tout brouillon concurrent. Le PDF source du 3 décembre, version 2, est autorisé à la publication par la demande de Sara transmise par Paul. Aucun nouvel hébergement ni service n’est créé.
+
+Un retour à l’ancien code masquerait les boutons et refuserait l’accès public à ces PDF de page. Garder les données et le stockage, puis rétablir une version compatible. Ne pas supprimer les champs ou les fichiers pour revenir en arrière. État de validation et déploiement : VALIDATION.md.
+
 ## Présentations privées et réponses révélées — 2 décembre 2026
 
 **État : migration 0010 appliquée, déploiement et recette de production réussis.** La demande complémentaire remplace le périmètre initial limité aux votes : diapositives créées ou importées, notes privées, copie figée par session, résultats sur téléphone et explication facultative.

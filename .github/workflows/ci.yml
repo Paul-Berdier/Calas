@@ -60,6 +60,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium firefox
       - run: node scripts/home-journey-admin-ui-check.mjs
       - run: node scripts/home-journey-public-check.mjs --local
+      - run: node scripts/card-download-admin-ui-check.mjs
+      - run: pnpm --filter @calas/web exec tsx ../../scripts/page-downloads-http-check.ts
       - run: pnpm --filter @calas/web exec tsx ../../scripts/outreach-http-check.ts
       - run: node scripts/outreach-ui-check.mjs
       - run: node scripts/dashboard-ui-check.mjs
@@ -94,6 +96,8 @@ jobs:
             artifacts/custom-cms/editorial-e2e/*.png
             artifacts/screenshots/
             artifacts/home-journey/
+            artifacts/card-downloads/
+            artifacts/page-downloads-http/
             artifacts/outreach/
             artifacts/outreach-ui/
             artifacts/dashboard-ui/

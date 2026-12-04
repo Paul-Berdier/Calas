@@ -11,6 +11,7 @@ import { Button, Field, Modal } from "./ui";
 import { RichEditor } from "./RichEditor";
 import { MediaPicker } from "./components/MediaPicker";
 import { MediaLibrary } from "./components/MediaLibrary";
+import { DocumentDownload } from "./components/DocumentDownload";
 import { ArticleReadiness } from "./components/ArticleReadiness";
 import { fileFromMedia } from "./components/media-client";
 import { homeCaptions } from "../lib/cms/home-captions";
@@ -362,6 +363,7 @@ export function ContentForm({
                   ...path,
                   index,
                 ])}
+              {kind === "page" && path[0] === "sections" && <DocumentDownload value={item.download} disabled={disabled} fieldPath={[...path,index,"download"].join(".")} onChange={next=>update([...path,index,"download"],next)}/>}
             </div>
           </div>
         ))}

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "width": 390,
+      "addChooseRemove": true,
+      "freshConsent": true,
+      "readonly": true,
+      "pdfUploadWithoutArticle": true,
+      "sharedPdfReplacement": true,
+      "retrySameKey": true,
+      "stableLink": true,
+      "axeViolations": 0,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "addChooseRemove": true,
+      "freshConsent": true,
+      "readonly": true,
+      "pdfUploadWithoutArticle": true,
+      "sharedPdfReplacement": true,
+      "retrySameKey": true,
+      "stableLink": true,
+      "axeViolations": 0,
+      "overflow": false
+    }
+  ]
+}

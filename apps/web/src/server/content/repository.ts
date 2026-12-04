@@ -5,7 +5,7 @@ import { getDb, type DatabaseExecutor, type Transaction } from '../db';
 import { articleRevisions, articles, auditLogs, categories, documents, mediaReferences, pageRevisions, pages, people, revisionReferences, revisions, siteSettings, statistics } from '../db/schema';
 import { media } from '../media/schema';
 import { publishedMediaFilter, visibleMediaFilter } from '../media/visibility';
-import type { SiteContent } from '../../lib/cms/types';
+import type { Section, SiteContent } from '../../lib/cms/types';
 import { assertPublishable, ContentError, contentTitle, parseContent, type ArticleDraft, type ContentDetail, type ContentKind, type ContentRevision, type EditorialActor } from './models';
 
 type DocumentRow = typeof documents.$inferSelect;
@@ -79,12 +79,24 @@ async function validateReferences(tx: Transaction, kind: ContentKind, content: R
     if (publishing && ['author', 'category', 'qualification'].includes(reference.relation) && target.status !== 'published') throw new ContentError(422, 'UNPUBLISHED_REFERENCE', 'Publiez d’abord la personne ou la catégorie utilisée par ce contenu.');
   }
   const { sourcePdf, ...imageContent } = content;
-  const pdfId = (sourcePdf as { mediaId?: string } | undefined)?.mediaId;
+  const sourcePdfId = (sourcePdf as { mediaId?: string } | undefined)?.mediaId;
+  const pdfIds = new Map<string, boolean>();
+  if (sourcePdfId) pdfIds.set(sourcePdfId, content.allowPdfDownload === true);
+  if (kind === 'page') {
+    // Files in card downloads are PDF references, never illustration references.
+    // Keep every selected file referenced, including a private or disabled download.
+    imageContent.sections = (content.sections as Section[]).map(section => ({ ...section,
+      items: section.items?.map(({ download, ...card }) => {
+        if (download) pdfIds.set(download.file.mediaId, pdfIds.get(download.file.mediaId) === true || download.allowDownload === true);
+        return card;
+      }),
+    }));
+  }
   const mediaIds = new Map<string, boolean>();
   collectImages(imageContent, mediaIds);
-  if (pdfId) {
+  for (const [pdfId, allowed] of pdfIds) {
     if (mediaIds.has(pdfId)) throw new ContentError(422, 'INVALID_IMAGE', 'Le PDF original ne peut pas servir d’illustration.');
-    mediaIds.set(pdfId, content.allowPdfDownload === true);
+    mediaIds.set(pdfId, allowed);
   }
   for (const [id] of mediaIds) {
     const [asset] = await tx.select().from(media).where(eq(media.id, id)).for('share');
@@ -93,8 +105,8 @@ async function validateReferences(tx: Transaction, kind: ContentKind, content: R
       const [publicUse] = await tx.select({ id: media.id }).from(media).where(and(eq(media.id, id), publishedMediaFilter())).limit(1);
       if (!publicUse) throw new ContentError(403, 'PRIVATE_MEDIA', 'Ce média privé n’appartient pas à votre espace autorisé.');
     }
-    if (id === pdfId && asset.mimeType !== 'application/pdf') throw new ContentError(422, 'INVALID_PDF', 'La pièce jointe doit être un PDF.');
-    if (id !== pdfId && !asset.mimeType.startsWith('image/')) throw new ContentError(422, 'INVALID_IMAGE', 'Une illustration doit être une image.');
+    if (pdfIds.has(id) && asset.mimeType !== 'application/pdf') throw new ContentError(422, 'INVALID_PDF', 'La pièce jointe doit être un PDF.');
+    if (!pdfIds.has(id) && !asset.mimeType.startsWith('image/')) throw new ContentError(422, 'INVALID_IMAGE', 'Une illustration doit être une image.');
   }
   return { references, mediaIds };
 }
@@ -375,7 +387,16 @@ export async function readSiteContent(options: { preview?: boolean } = {}): Prom
     const rows = await tx.select({ document: documents, revision: revisions }).from(documents).innerJoin(revisions, eq(pointer, revisions.id)).where(options.preview ? undefined : eq(documents.status, 'published'));
     const assets = await tx.select().from(media);
     const byId = new Map(rows.map(row => [row.document.id, row]));
-    const contentOf = (row: typeof rows[number]) => hydrateMedia(clean(row.revision.content), new Map(assets.map(asset => [asset.id, asset]))) as Record<string, unknown>;
+    const contentOf = (row: typeof rows[number]) => {
+      const content = hydrateMedia(clean(row.revision.content), new Map(assets.map(asset => [asset.id, asset]))) as Record<string, unknown>;
+      if (!options.preview && row.document.kind === 'page') {
+        // A selected PDF is not itself permission to disclose its name or URL.
+        for (const section of content.sections as Section[]) for (const item of section.items ?? []) {
+          if (item.download?.allowDownload !== true) delete item.download;
+        }
+      }
+      return content;
+    };
     const homeRow = rows.find(row => row.document.kind === 'home');
     const settingsRow = rows.find(row => row.document.kind === 'settings');
     if (!homeRow || !settingsRow) throw new ContentError(503, 'CONTENT_NOT_PUBLISHED', 'L’accueil et les paramètres ne sont pas encore publiés.');

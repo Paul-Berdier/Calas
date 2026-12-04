@@ -1,5 +1,17 @@
 # Revue éditoriale et autorisation de publication
 
+## Plaquettes PDF dans les cartes — 4 décembre 2026
+
+La Médiathèque propose un filtre Documents PDF et l’import direct sans création d’article. Chaque élément de section de page dispose d’un document facultatif, d’un libellé et d’une autorisation explicite de mise à disposition publique. Le bouton ouvre le PDF du domaine Calas dans un nouvel onglet. Un éditeur peut remplacer une plaquette déjà publiée par un autre membre de l’équipe, après confirmation, en conservant son identifiant et son URL. Les fichiers privés, la suppression et les métadonnées conservent leurs restrictions antérieures.
+
+Validation locale avec Node 24.19.0 : sept tests de références/publication des cartes, neuf tests de remplacement PDF et sept tests médias passent. Le remplacement concurrent, les versions périmées, la reprise idempotente et les anciens fichiers sont vérifiés. Un véritable dump PostgreSQL, son archive chiffrée et sa restauration dans une base isolée vérifient également les nouvelles métadonnées et les anciennes versions des fichiers ; le stockage de cette recette est un serveur S3 de protocole en mémoire. Les 39 tests de non-régression de contenu/schéma/visuels passent.
+
+L’interface React réelle est vérifiée à 390/1440 px : sélection, import, retrait, consentement renouvelé, lecture seule et remplacement partagé avec reprise après réponse perdue. Deux audits Axe passent. Le serveur standalone recompilé passe quatre groupes HTTP avec vraie authentification, PostgreSQL isolé et stockage local de recette : import privé, séparation entre sauvegarde et publication, ouverture effective du PDF dans un nouvel onglet, remplacement par un éditeur et retrait public. Le rendu est contrôlé à 390/1440 px, avec et sans JavaScript, sans débordement ; deux audits Axe supplémentaires passent. Aucun e-mail externe. Rapports : `artifacts/card-downloads/admin/` et `artifacts/page-downloads-http/`.
+
+Astro check : 174 fichiers, zéro erreur, zéro avertissement, 36 indications. TypeScript MCP, ESLint, assets PDF et compilations web/traitement passent. Les suites sont inscrites dans la CI ; cette mention n’atteste pas encore une exécution GitHub.
+
+La plaquette fournie est récupérée depuis le lien Drive de Sara : deux pages visuellement relues, 573 631 octets, SHA-256 `04b8d6432f93af0457d61cae232c465e5fd03f36cee915459a160bd6f97263d1`. Paul autorise explicitement sa publication. Le plan de production cible uniquement la carte conférence de `/equipes/`, sans brouillon en attente en version 8. Aucune migration SQL ni nouveau service n’est nécessaire. Déploiement et publication restent à consigner après leur vérification réelle.
+
 ## Pont entre les étapes de l’accueil — 3 décembre 2026
 
 L’accueil conserve trois cartes. Un encadré facultatif entre les étapes 2 et 3 affiche le titre, le texte et la phrase en italique fournis par Sara, avec une flèche vers la troisième étape. L’administration permet de modifier ces trois champs et de retirer le pont. Les anciennes révisions sans pont restent valides ; aucune valeur n’est injectée à leur lecture.

@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "checks": [
+    "Auth/origin, idempotent private import, separate consent and publication, inline PDF bytes",
+    "SSR card button desktop/mobile/no-JS, accessible new tab, same-origin PDF, no overflow",
+    "Editor replaces a published shared PDF after confirmation, same URL, replay and stale version protection",
+    "Removing the published download revokes anonymous access and historical references prevent deletion"
+  ],
+  "errors": [],
+  "externalRequests": 0,
+  "externalEmails": 0
+}

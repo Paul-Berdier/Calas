@@ -32,15 +32,18 @@ export const ALL:APIRoute=async({request,params,url})=>{
     if(!id.success)throw new MediaError(404,'MEDIA_MISSING','Ce média n’est pas disponible.');
     if(path.length===1&&method==='GET'){
       const row=await findMedia(id.data);if(!row)throw new MediaError(404,'MEDIA_MISSING','Ce média n’est plus disponible.');
-      if(actor.role!=='administrator'&&row.createdBy!==actor.id&&!await isMediaPublished(row.id,{download:row.mimeType==='application/pdf'}))throw new MediaError(404,'MEDIA_MISSING','Ce média n’est pas disponible.');
-      return mediaJsonResponse(mediaDto(row,actor));
+      const published=await isMediaPublished(row.id,{download:row.mimeType==='application/pdf'});
+      if(actor.role!=='administrator'&&row.createdBy!==actor.id&&!published)throw new MediaError(404,'MEDIA_MISSING','Ce média n’est pas disponible.');
+      return mediaJsonResponse(mediaDto(row,actor,{publishedPdf:row.mimeType==='application/pdf'&&published}));
     }
     if(path.length===1&&method==='PATCH')return mediaJsonResponse(await editMedia(actor,id.data,await mediaJson(request)));
     if(path.length===2&&path[1]==='replace'&&method==='POST'){
       if(!await consumeRateLimit(`media-upload:${actor.id}`,20,60))throw new MediaError(429,'UPLOAD_RATE','Trop d’imports rapprochés. Patientez une minute.');
       const {file,form}=await mediaForm(request);
       const expectedUpdatedAt=z.string().datetime().parse(form.get('expectedUpdatedAt'));
-      return mediaJsonResponse(await replaceMedia(actor,id.data,{bytes:new Uint8Array(await file.arrayBuffer()),filename:file.name,expectedUpdatedAt,confirmReferences:form.get('confirmReferences')==='true'}));
+      const key=form.get('idempotencyKey');
+      const idempotencyKey=key===null?undefined:z.string().uuid().parse(key);
+      return mediaJsonResponse(await replaceMedia(actor,id.data,{bytes:new Uint8Array(await file.arrayBuffer()),filename:file.name,expectedUpdatedAt,confirmReferences:form.get('confirmReferences')==='true',idempotencyKey}));
     }
     if(path.length===1&&method==='DELETE'){
       const body=z.object({expectedUpdatedAt:z.string().datetime()}).strict().parse(await mediaJson(request));

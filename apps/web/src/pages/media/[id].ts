@@ -15,7 +15,7 @@ export const GET:APIRoute=async({params,request,url})=>{
     const object=selectMediaObject(row,Number.isFinite(requested)&&requested>0?requested:undefined);
     const bytes=await getMediaStorage().get(object.key);
     const asciiName=row.originalFilename.replace(/[^\x20-\x7e]|["\\]/g,'_');
-    const disposition=`${downloadable?'attachment':'inline'}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(row.originalFilename)}`;
+    const disposition=`${downloadable&&url.searchParams.get('inline')!=='1'?'attachment':'inline'}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(row.originalFilename)}`;
     return new Response(bytes as BodyInit,{headers:{
       'Content-Type':object.mimeType,'Content-Length':String(bytes.length),'Content-Disposition':disposition,
       'Cache-Control':published?'public, max-age=0, must-revalidate':'private, no-store',

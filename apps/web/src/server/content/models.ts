@@ -91,10 +91,16 @@ export const richDocumentSchema = richNode.superRefine((value, context) => {
 });
 
 const item = z.object({ key: optionalText(100), title: required(220), text: required(5000), number: optionalText(20) }).strict();
+export const cardDownloadSchema = z.object({
+  file: fileSchema,
+  label: z.string().trim().min(1, 'Renseignez le libellé du bouton.').max(120),
+  allowDownload: z.boolean(),
+}).strict();
+const sectionItem = item.extend({ download: cardDownloadSchema.optional() }).strict();
 export const sectionSchema = z.object({
   key: required(100), title: optionalText(220), eyebrow: optionalText(140), text: optionalText(6000),
   kind: z.enum(['text', 'steps', 'list', 'split', 'notice']).optional(), presentation: z.enum(['default', 'method', 'faq', 'deliverables']).optional(),
-  navigationLabel: optionalText(100), instruction: optionalText(220), image: imageSchema.optional(), items: z.array(item).max(16).optional(), body: richDocumentSchema.optional(),
+  navigationLabel: optionalText(100), instruction: optionalText(220), image: imageSchema.optional(), items: z.array(sectionItem).max(16).optional(), body: richDocumentSchema.optional(),
 }).strict().superRefine((section, context) => {
   if (section.presentation === 'method' && (section.kind !== 'steps' || section.items?.length !== 5)) context.addIssue({ code: 'custom', path: ['items'], message: 'La méthode doit conserver ses cinq étapes.' });
 });

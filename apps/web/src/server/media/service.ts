@@ -1,24 +1,25 @@
 import {randomUUID} from 'node:crypto';
-import {and,desc,eq,ilike,sql} from 'drizzle-orm';
+import {and,desc,eq,ilike,inArray,sql} from 'drizzle-orm';
 import {getDb} from '../db';
 import {mediaReferences,auditLogs} from '../db/schema';
 import {media,mediaDeletions,type MediaRow,type MediaMetadata} from './schema';
-import {visibleMediaFilter} from './visibility';
+import {publishedMediaFilter,visibleMediaFilter} from './visibility';
 import {getMediaStorage,type MediaStorage} from './storage';
 import {MediaError,prepareMedia,createImageVariants,mediaEditSchema,safeFilename,type PreparedMedia} from './validation';
 
 export interface MediaActor {id:string;name?:string;role:'administrator'|'editor'}
 export interface MediaDto {
   id:string;originalFilename:string;mimeType:string;size:number;width?:number;height?:number;altText:string;
-  url:string;thumbnailUrl?:string;createdAt:string;updatedAt:string;canEdit:boolean;
+  url:string;thumbnailUrl?:string;createdAt:string;updatedAt:string;canEdit:boolean;canReplace:boolean;
   crop?:MediaMetadata['crop'];hotspot?:MediaMetadata['hotspot'];pageCount?:number;
 }
-export function mediaDto(row:MediaRow,actor:MediaActor):MediaDto{
+export function mediaDto(row:MediaRow,actor:MediaActor,{publishedPdf=false}:{publishedPdf?:boolean}={}):MediaDto{
   return {id:row.id,originalFilename:row.originalFilename,mimeType:row.mimeType,size:row.sizeBytes,
     width:row.width??undefined,height:row.height??undefined,altText:row.altText,
     url:`/media/${row.id}/`,thumbnailUrl:row.mimeType.startsWith('image/')?`/media/${row.id}/?w=320`:undefined,
     createdAt:row.createdAt.toISOString(),updatedAt:row.updatedAt.toISOString(),
     canEdit:actor.role==='administrator'||row.createdBy===actor.id,
+    canReplace:actor.role==='administrator'||row.createdBy===actor.id||(row.mimeType==='application/pdf'&&publishedPdf),
     crop:row.metadata.crop,hotspot:row.metadata.hotspot,pageCount:row.metadata.pageCount};
 }
 function assertEditable(row:MediaRow,actor:MediaActor){
@@ -32,7 +33,11 @@ export async function listMedia(actor:MediaActor,{search='',offset=0,imagesOnly=
     imagesOnly?sql`${media.mimeType} LIKE 'image/%'`:undefined,
     pdfOnly?eq(media.mimeType,'application/pdf'):undefined,
   )).orderBy(desc(media.createdAt),desc(media.id)).limit(41).offset(Math.min(10000,Math.max(0,offset)));
-  return {items:rows.slice(0,40).map(row=>mediaDto(row,actor)),hasMore:rows.length>40};
+  const page=rows.slice(0,40),pdfIds=page.filter(row=>row.mimeType==='application/pdf').map(row=>row.id);
+  // Keep the authorization expression in WHERE: Drizzle's single-table SELECT
+  // projection dequalifies columns within a raw correlated expression.
+  const shared=new Set(pdfIds.length?(await getDb().select({id:media.id}).from(media).where(and(inArray(media.id,pdfIds),publishedMediaFilter(true)))).map(row=>row.id):[]);
+  return {items:page.map(row=>mediaDto(row,actor,{publishedPdf:shared.has(row.id)})),hasMore:rows.length>40};
 }
 export async function findMedia(id:string):Promise<MediaRow|undefined>{assertUuid(id);return(await getDb().select().from(media).where(eq(media.id,id)).limit(1))[0];}
 function allKeys(row:MediaRow){return [row.storageKey,...(row.metadata.variants??[]).map(variant=>variant.key),...(row.metadata.retiredKeys??[])];}
@@ -90,24 +95,36 @@ export async function editMedia(actor:MediaActor,id:string,input:unknown){
     return mediaDto(updated!,actor);
   });
 }
-export async function replaceMedia(actor:MediaActor,id:string,input:{bytes:Uint8Array;filename:string;expectedUpdatedAt:string;confirmReferences?:boolean},storage:MediaStorage=getMediaStorage()){
-  assertUuid(id);const prepared=await prepareMedia(input.bytes);
+export async function replaceMedia(actor:MediaActor,id:string,input:{bytes:Uint8Array;filename:string;expectedUpdatedAt:string;confirmReferences?:boolean;idempotencyKey?:string},storage:MediaStorage=getMediaStorage()){
+  assertUuid(id);if(input.idempotencyKey!==undefined)assertUuid(input.idempotencyKey);
+  const prepared=await prepareMedia(input.bytes);
   return getDb().transaction(async tx=>{
       const [row]=await tx.select().from(media).where(eq(media.id,id)).for('update');
       if(!row)throw new MediaError(404,'MEDIA_MISSING','Ce média n’est plus disponible.');
-      assertEditable(row,actor);
+      const pdf=row.mimeType==='application/pdf';
+      const publishedPdf=pdf&&(await tx.select({id:media.id}).from(media).where(and(eq(media.id,id),publishedMediaFilter(true))).limit(1)).length>0;
+      // Editing metadata/deleting remain owner/admin actions. An editor may
+      // explicitly update a shared published PDF, never another private file.
+      if(!(pdf&&publishedPdf))assertEditable(row,actor);
+      const filename=safeFilename(input.filename),last=row.metadata.lastReplacement;
+      if(input.idempotencyKey&&last?.key===input.idempotencyKey){
+        if(last.actorId!==actor.id||last.expectedUpdatedAt!==input.expectedUpdatedAt||row.metadata.checksum!==prepared.checksum||row.originalFilename!==filename)
+          throw new MediaError(409,'IDEMPOTENCY_CONFLICT','Cette tentative correspond à un autre remplacement. Rechargez la fiche avant de choisir un nouveau fichier.');
+        return mediaDto(row,actor,{publishedPdf});
+      }
       if(row.updatedAt.toISOString()!==input.expectedUpdatedAt)throw new MediaError(409,'MEDIA_CONFLICT','Ce média a été modifié. Rechargez sa fiche avant le remplacement.');
-      if((row.mimeType==='application/pdf')!==(prepared.mimeType==='application/pdf'))throw new MediaError(422,'MEDIA_KIND','Remplacez une image par une image, ou un PDF par un PDF.');
+      if(pdf!==(prepared.mimeType==='application/pdf'))throw new MediaError(422,'MEDIA_KIND','Remplacez une image par une image, ou un PDF par un PDF.');
       const used=(await tx.select({id:mediaReferences.id}).from(mediaReferences).where(eq(mediaReferences.mediaId,id)).limit(1)).length>0;
-      // A shared image replacement is an explicitly confirmed administrator
-      // operation. PDFs always require a fresh draft/publication authorization.
-      if(used&&(row.mimeType==='application/pdf'||actor.role!=='administrator'||!input.confirmReferences))throw new MediaError(409,'MEDIA_REFERENCED','Ce média est lié à des contenus. Un administrateur doit confirmer le remplacement partagé d’une image. Pour un PDF, importez un nouveau fichier dans le brouillon.');
+      if(used&&(!input.confirmReferences||(!pdf&&actor.role!=='administrator')))throw new MediaError(409,'MEDIA_REFERENCED',pdf
+        ?'Ce PDF est lié à des contenus. Confirmez le remplacement : la nouvelle version remplacera le fichier à la même adresse dans toutes ses utilisations autorisées.'
+        :'Ce média est lié à des contenus. Un administrateur doit confirmer le remplacement partagé d’une image.');
       const objects=await putPrepared(prepared,id,storage);
       const [updated]=await tx.update(media).set({storageKey:objects.key,originalFilename:safeFilename(input.filename),mimeType:prepared.mimeType,sizeBytes:prepared.body.length,
-        width:prepared.width??null,height:prepared.height??null,updatedAt:new Date(),
-        metadata:{checksum:prepared.checksum,pageCount:prepared.pageCount,variants:objects.variants,retiredKeys:allKeys(row)}}).where(eq(media.id,id)).returning();
-      await tx.insert(auditLogs).values({action:'media.replace',actorId:actor.id,actorName:actor.name??'Compte autorisé',resourceType:'media',resourceId:id,title:'Média',metadata:{shared:used}});
-      return mediaDto(updated!,actor);
+        width:prepared.width??null,height:prepared.height??null,updatedAt:new Date(Math.max(Date.now(),row.updatedAt.getTime()+1)),
+        metadata:{checksum:prepared.checksum,pageCount:prepared.pageCount,variants:objects.variants,retiredKeys:allKeys(row),
+          ...(input.idempotencyKey?{lastReplacement:{key:input.idempotencyKey,actorId:actor.id,expectedUpdatedAt:input.expectedUpdatedAt}}:{})}}).where(eq(media.id,id)).returning();
+      await tx.insert(auditLogs).values({action:'media.replace',actorId:actor.id,actorName:actor.name??'Compte autorisé',resourceType:'media',resourceId:id,title:'Média',metadata:{shared:used,confirmedReferences:input.confirmReferences===true,publishedPdf}});
+      return mediaDto(updated!,actor,{publishedPdf});
     });
 }
 export async function deleteMedia(actor:MediaActor,id:string,expectedUpdatedAt:string,storage:MediaStorage=getMediaStorage()){
