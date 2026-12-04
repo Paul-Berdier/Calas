@@ -2,6 +2,8 @@
 
 ## PDF dans les cartes et remplacement à adresse stable — 4 décembre 2026
 
+**État : déployé et vérifié en production.** Code `e22333f`, déploiement `e94553be-0d7d-4b2c-bea9-6ca3586a5e86`. Plaquette de Sara publiée sur `/equipes/` v10 ; autres champs et historique conservés. Preuves détaillées dans VALIDATION.md et `artifacts/plaquette-20261204/`.
+
 Cette évolution n’ajoute ni table ni colonne : les documents versionnés JSONB et les références de médias existantes portent `sections[].items[].download`. Le champ est facultatif, sans modification automatique des anciens contenus. Les métadonnées JSONB d’un média peuvent conserver `lastReplacement` pour la reprise idempotente ; les sauvegardes conservent cet objet et les clés privées retirées. Aucun seed, import ou publication n’est exécuté au démarrage.
 
 Déployer d’abord le code compatible, puis importer explicitement la plaquette fournie dans la médiathèque privée. Vérifier ses octets et son refus d’accès anonyme avant publication. Relire la dernière version de `/equipes/`, ajouter uniquement le téléchargement à la carte de la conférence et publier avec la version attendue ; préserver tout brouillon concurrent. Le PDF source du 3 décembre, version 2, est autorisé à la publication par la demande de Sara transmise par Paul. Aucun nouvel hébergement ni service n’est créé.

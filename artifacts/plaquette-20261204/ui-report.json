@@ -1,0 +1,71 @@
+{
+  "base": "https://www.calas-conseil.fr",
+  "at": "2026-12-04T04:09:25.461Z",
+  "checks": [
+    {
+      "name": "public",
+      "width": 1440,
+      "buttonOnFirstCard": true,
+      "otherCardsUnchanged": true,
+      "sameOrigin": true,
+      "newTab": true,
+      "overflow": false,
+      "axe": "passed"
+    },
+    {
+      "name": "pdf-new-tab",
+      "status": 200,
+      "inline": true,
+      "pdfBytesMatch": true,
+      "nativeViewer": true
+    },
+    {
+      "name": "public",
+      "width": 390,
+      "buttonOnFirstCard": true,
+      "otherCardsUnchanged": true,
+      "sameOrigin": true,
+      "newTab": true,
+      "overflow": false,
+      "axe": "passed"
+    },
+    {
+      "name": "sans-js",
+      "width": 390,
+      "buttonOnFirstCard": true,
+      "otherCardsUnchanged": true,
+      "sameOrigin": true,
+      "newTab": true,
+      "overflow": false,
+      "axe": "not-applicable"
+    },
+    {
+      "name": "admin-editor",
+      "width": 1440,
+      "label": true,
+      "authorization": true,
+      "currentFilename": true,
+      "overflow": false
+    },
+    {
+      "name": "admin-editor",
+      "width": 390,
+      "label": true,
+      "authorization": true,
+      "currentFilename": true,
+      "overflow": false
+    },
+    {
+      "name": "admin-library",
+      "pdfFilter": true,
+      "replacementAvailable": true,
+      "sameLink": true
+    }
+  ],
+  "errors": [],
+  "blockedWrites": 0,
+  "status": "passed",
+  "pageVersion": 10,
+  "unchangedContent": true,
+  "signedOut": true
+}
