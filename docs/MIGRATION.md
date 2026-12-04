@@ -1,5 +1,11 @@
 # Migration vers le CMS Calas Conseil
 
+## Confirmation des plaquettes dans le connecteur IA — 4 décembre 2026
+
+Correctif applicatif `81c412f`, déploiement `85bfad31-6701-4cd5-8f46-233aeb814fb6`, vérifié par la recette MCP distante. Aucune migration SQL ni réécriture de contenu : la confirmation existante `pdfDownloadConfirmed` couvre maintenant les téléchargements des cartes de pages, en plus des articles. Les anciens clients peuvent continuer à lire ; une publication de page contenant un PDF autorisé doit fournir cette confirmation explicite.
+
+La référence `BACKUP_SOURCE_REVISION` du job existant est actualisée, redéploiement `22cafd48-8f4f-4219-88c7-a786aefcd469`. Sa planification et ses données sont conservées ; ce redéploiement ne constitue pas une nouvelle preuve de capture ou de restauration. Un retour à la version précédente réintroduirait l’oubli de confirmation des PDF de cartes : suspendre l’usage de cette publication MCP plutôt que retirer les données. Preuves et limites dans VALIDATION.md.
+
 ## Support PowerPoint et régie de visioconférence — 4 décembre 2026
 
 **État : déployé et vérifié en production le 4 décembre 2026.** Code `31e1ac9`, déploiement `2f8742e5-b967-4315-af50-cb68fa277e7b`. Le support privé de 30 écrans est disponible dans Conférences. Recette des cinq questions réussie ; détails et limites dans VALIDATION.md.

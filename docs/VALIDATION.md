@@ -1,5 +1,17 @@
 # Revue éditoriale et autorisation de publication
 
+## Audit des connexions IA/MCP — 4 décembre 2026
+
+**État : correctif de sécurité déployé, deux transports MCP vérifiés en production.** Code `81c412f563930ca1cc4017a5ec120eea6258145c`, déploiement `85bfad31-6701-4cd5-8f46-233aeb814fb6`. Les versions du web et de la sauvegarde sont associées à ce commit ; aucun changement de schéma ni nouveau service.
+
+La publication MCP d’une page contenant une plaquette téléchargeable exige désormais `pdfDownloadConfirmed: true`. Le test reproduisait auparavant une publication sans cette confirmation distincte. Après correction, le refus conserve version, révision publiée et confidentialité du PDF ; l’accord explicite autorise la diffusion, et retirer le téléchargement la révoque. Les articles conservent leur garde existante.
+
+Les quatre suites accès/stdio/OAuth/conférences passent : **32 tests, aucun échec ni test ignoré**, PostgreSQL local isolé et bases nettoyées. Astro check, ESLint et compilation SSR/runner passent. Rapport : `artifacts/conference-stress-20261204/mcp-local-report.json` ; les empreintes des fichiers identifient le correctif avant son commit.
+
+Recette distante après déploiement : catalogue identique de 48 outils sur stdio et OAuth, neuf outils conférences, lectures des pages/révisions/médias PDF/campagnes/statistiques/utilisateurs, lecture identique du support privé de 30 écrans, sessions et comparaison. DCR, consentement navigateur, PKCE, renouvellement et révocation immédiate réussissent. La clé locale est refusée par le transport OAuth. Aucun courriel ni changement éditorial ; les accès temporaires sont révoqués et la session opérateur fermée. Rapport : `artifacts/mcp-check/20261204.json`.
+
+L’inventaire personnel initial ne trouve aucun accès actif pour Paul, Sara ou Agnès ; seul un ancien accès Codex expiré d’Agnès subsiste, sans droit Conférences. Aucun serveur Calas n’est configuré dans les fichiers Codex personnel/projet de ce PC, et aucun fichier Claude Desktop n’est présent. Aucun réglage client n’est modifié. La compatibilité technique du service est prouvée ; une connexion effective dans les comptes personnels ChatGPT/Claude/Codex reste à établir par OAuth. Les applications web de ces fournisseurs n’ont pas été pilotées pendant cette recette.
+
 ## Support PowerPoint et régie Zoom/Teams — 4 décembre 2026
 
 **État : déployé et vérifié en production le 4 décembre 2026.** Code `31e1ac9`, déploiement `2f8742e5-b967-4315-af50-cb68fa277e7b`. Le support privé de 30 écrans est disponible dans Conférences. Recette des cinq questions réussie ; détails et limites dans VALIDATION.md.

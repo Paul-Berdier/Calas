@@ -1,5 +1,13 @@
 # Connexion IA à l’administration Calas Conseil
 
+## Vérification du 4 décembre 2026
+
+Le service déployé `81c412f` expose les mêmes **48 outils** sur le pont local stdio et le transport distant OAuth, dont neuf outils de conférences. La recette distante vérifie l’authentification, DCR/PKCE et le consentement navigateur, les lectures de contenu et médias PDF, la prospection, l’état technique, les utilisateurs, le support privé de 30 écrans, les sessions et leur comparaison, puis le renouvellement et la révocation. Les accès de recette sont révoqués et la session opérateur est fermée ; aucun contenu ni courriel n’est créé par ces lectures. Preuve : `artifacts/mcp-check/20261204.json`.
+
+La publication MCP exige `pdfDownloadConfirmed: true` dès qu’une page comporte une plaquette autorisée au téléchargement, comme pour le PDF source d’un article. Les tests vérifient que l’absence de cette confirmation ne change ni la version publiée ni l’accès au fichier. L’import et le remplacement des fichiers restent disponibles dans l’administration ; l’IA sélectionne les médias déjà importés.
+
+L’inventaire des trois comptes n’a trouvé aucune connexion IA personnelle active au moment de ce contrôle. Un ancien accès Codex d’Agnès était expiré, sans permission `conferences`. Aucune configuration Calas n’était présente dans les fichiers Codex personnel/projet de ce PC ; aucun fichier de configuration Claude Desktop n’a été trouvé. Cela ne permet pas de déduire les réglages de Claude ou ChatGPT dans leurs interfaces web. Les tests du protocole ne connectent pas ces comptes personnels : ajouter ou reconnecter le serveur distant ci-dessous, puis accorder les permissions souhaitées, dont Conférences. Aucun fichier de configuration personnel n’a été modifié.
+
 ## Conférences et bilans
 
 Le catalogue ajoute neuf outils de conférences sur les deux transports :
